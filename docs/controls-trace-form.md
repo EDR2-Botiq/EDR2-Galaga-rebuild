@@ -24,13 +24,12 @@ the bottom of the SVG diagram.
 | Plug ID | Location / what it plugs into | Pins | Wire colors | Photo taken |
 |---------|-------------------------------|------|-------------|-------------|
 | P1 (joystick) | joystick — LEFT + RIGHT pairs (2-way stick confirmed) | 4 | | |
-| P2 (joystick, if present) | second plug — only if U/D switches exist under restrictor | 4? | | |
-| P3 | FIRE button (red) | 2 | | |
-| P4 | START 1P (yellow) | 2 | | |
-| P5 | START 2P (yellow) | 2 | | |
-| P6 | speaker | 2 | | |
-| P7 | VOL+ / VOL- buttons | ? | | |
-| P8 | OFF/ON power switch | 2? | | |
+| P2 | FIRE button (red) | 2 | | |
+| P3 | START 1P (yellow) | 2 | | |
+| P4 | START 2P (yellow) | 2 | | |
+| P5 | speaker | 2 | | |
+| P6 | VOL+ / VOL- buttons | ? | | |
+| P7 | OFF/ON power switch | 2? | | |
 | P__ | ______________________ | __ | | |
 | P__ | ______________________ | __ | | |
 
@@ -41,11 +40,9 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 
 | Signal | Deck plug | Wire color | Ribbon pin # | Re-checked Y/N | Notes |
 |--------|-----------|------------|--------------|----------------|-------|
-| Joystick LEFT | | | | | **2-way stick confirmed — left/right only** |
-| Joystick RIGHT | | | | | **2-way stick confirmed — left/right only** |
-| Joystick UP (if switches exist) | | | | | only if U/D microswitches found under restrictor |
-| Joystick DOWN (if switches exist) | | | | | only if U/D microswitches found under restrictor |
-| Joystick common (per plug) | | | | | |
+| Joystick LEFT | | | | | **2-way stick — left/right only, no UP/DOWN** |
+| Joystick RIGHT | | | | | **2-way stick — left/right only, no UP/DOWN** |
+| Joystick common | | | | | |
 | FIRE switch | | | | | one FIRE button visible in panel photo — verify if there are two |
 | FIRE common | | | | | |
 | START 1P switch (yellow) | | | | | |
@@ -65,10 +62,9 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 | GND | | | | | |
 | GND | | | | | |
 
-Joystick tip: **2-way confirmed (left/right only — Swee Seng).** Each 4-pin
-plug carries TWO directions; find the shared pin of each pair first. Check
-whether UP/DOWN microswitches physically exist under the restrictor — if
-they do, trace them as spare inputs.
+Joystick tip: **2-way confirmed — LEFT and RIGHT only, no UP/DOWN.** The
+plug carries two pairs (one per direction); find the shared pin of each
+pair, then tilt the stick to confirm which pair is which.
 
 ## Table 3 — anything extra found (unused / unknown pins)
 

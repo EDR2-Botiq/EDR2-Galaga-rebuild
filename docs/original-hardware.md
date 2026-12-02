@@ -23,10 +23,9 @@ Main board (photos/stock-board-top.png)
 - The Gen 1 cab uses a separate **control deck PCB** inside the control panel;
   it is a known spare part ("Galaga Control Deck & PCB"). Failures of either
   the main board or the deck kill the machine; ours' main board is dead.
-- Stock joystick wiring: the stick has **two 4-pin connectors** = 8 wires =
-  4 direction microswitches, each with its own **switch + common pair**.
-  **2-way movement confirmed (left/right only, per Swee Seng)** — correct
-  for Galaga; UP/DOWN switches may still exist under the restrictor.
+- Stock joystick wiring: **2-way, left/right only (confirmed)** — expected
+  one 4-pin plug carrying the LEFT and RIGHT switch pairs. The trace session
+  confirms the exact plug count.
 - Stock buttons: **2-pin connectors** each (switch + common). Galaga deck has
   3 buttons (2 fire + 1 start/coin per A1Up layout).
 - Speakers: audio runs through the deck; common mod = cut a yellow speaker

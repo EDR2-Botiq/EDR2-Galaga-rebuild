@@ -23,8 +23,8 @@ the bottom of the SVG diagram.
 
 | Plug ID | Location / what it plugs into | Pins | Wire colors | Photo taken |
 |---------|-------------------------------|------|-------------|-------------|
-| P1 (joy half 1) | joystick 4-pin | 4 | | |
-| P2 (joy half 2) | joystick 4-pin | 4 | | |
+| P1 (joystick) | joystick — LEFT + RIGHT pairs (2-way stick confirmed) | 4 | | |
+| P2 (joystick, if present) | second plug — only if U/D switches exist under restrictor | 4? | | |
 | P3 | FIRE button (red) | 2 | | |
 | P4 | START 1P (yellow) | 2 | | |
 | P5 | START 2P (yellow) | 2 | | |

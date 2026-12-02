@@ -42,8 +42,10 @@ We are actively looking for people with the following skills.
 
 ## Roles
 
-- **Project lead:** Tang Swee Seng — final decisions, write access, merges
-- **Support:** Terence Ang — review, coordination, day-to-day assistance
+- **Project lead:** Tang Swee Seng ([@sweesengtang](https://github.com/sweesengtang)) — final decisions, write access, merges
+- **Support:** Terence Ang ([@terenceang](https://github.com/terenceang)) — review, coordination, day-to-day assistance
+
+Current contributors: [@the-observer07](https://github.com/the-observer07)
 
 ## How to contribute
 

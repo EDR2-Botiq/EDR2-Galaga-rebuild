@@ -25,9 +25,9 @@ The project covers two workstreams:
 | Host | **EDR2-Botiq** — github.com/EDR2-Botiq ("EDR² — Eat, Drink, Repair and Repeat", Singapore) |
 | Web / community | edr2.sg · facebook.com/edr2community |
 | Version | **v0.1.0** (docs milestone — see CHANGELOG.md) |
-| Project lead | Tang Swee Seng |
-| Support | Terence Ang |
-| Contributors | Registered contributors welcome — see Contributing below |
+| Project lead | Tang Swee Seng ([@sweesengtang](https://github.com/sweesengtang)) |
+| Support | Terence Ang ([@terenceang](https://github.com/terenceang)) |
+| Contributors | [@the-observer07](https://github.com/the-observer07) · new members welcome — see Contributing below |
 
 Contributor access is managed by the project lead. All work goes through pull
 requests reviewed by the lead or support.

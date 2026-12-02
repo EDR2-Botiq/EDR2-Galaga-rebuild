@@ -48,6 +48,37 @@ All external facts used in this repo, with sources. Accessed 2026-12-02.
 - Official pin-assignment work must use Sipeed's 9K bit-map + schematic:
   https://dl.sipeed.com/shareURL/TANG/Nano%209K/
 
+### Tang Nano 9K direct download links (also cached locally in docs/tang-nano-9k/, gitignored)
+
+Board documents:
+
+| Doc | Link |
+|-----|------|
+| Schematic rev 3674 | https://dl.sipeed.com/fileList/TANG/Nano%209K/2_Schematic/Tang_nano_9K_3674_schematics.pdf |
+| Schematic rev 3672 | https://dl.sipeed.com/fileList/TANG/Nano%209K/2_Schematic/Tang_Nano_9k_3672_Schematic.pdf |
+| Board datasheet (EN) | https://dl.sipeed.com/fileList/TANG/Nano%209K/1_Specification/Sipeed_Tang_nano_9K_Datasheet_ENV1.0.pdf |
+| Top designator drawing | https://dl.sipeed.com/fileList/TANG/Nano%209K/3_Bit_number_map/Tang_Nano_9K_3672_Top_Designator_Drawing.pdf |
+| Bottom designator drawing | https://dl.sipeed.com/fileList/TANG/Nano%209K/3_Bit_number_map/Tang_Nano_9K_3672_Bot_Designator_Drawing.pdf |
+| Interactive BOM (rev 3672) | https://dl.sipeed.com/fileList/TANG/Nano%209K/3_Bit_number_map/Tang_Nano_9K_3672_ibom.html |
+| Dimensions (PDF / DXF / DWG) | https://dl.sipeed.com/fileList/TANG/Nano%209K/4_Dimensional_drawing/Tang_Nano_9K_3672_size.pdf |
+
+Chip manuals (Gowin GW1NR-9):
+
+| Doc | Link |
+|-----|------|
+| GW1NR-9 pinout (PDF) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/UG803-1.6E_GW1NR-9%20Pinout.pdf |
+| GW1NR-9 pinout (XLSX) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/UG803-1.6E_GW1NR-9%20Pinout.xlsx |
+| GW1NR series datasheet (DS117) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/DS117-2.9.3E_GW1NR%20series%20of%20%20FPGA%20Products%20DataSheet.pdf |
+| Package & pinout (UG119) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/UG119-1.6E_GW1NR%20series%20of%20FPGA%20Products%20Package%20and%20Pinout.pdf |
+| Schematic manual (UG284) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/UG284-1.8E_GW1NR%20Series%20of%20FPGA%20Products%20Schematic%20Manual.pdf |
+| Gowin software user guide (SUG100) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/General%20Guide/SUG100-2.6E_Gowin%20Software%20User%20Guide.pdf |
+| Clock user guide (UG286) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/General%20Guide/UG286-1.9.1E_Gowin%20Clock%20User%20Guide.pdf |
+| GPIO user guide (UG289) | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/General%20Guide/UG289-1.9.2E_Gowin%20Programmable%20IO%20_GPIO_%20User%20Guide.pdf |
+| All EN manuals bundled | https://dl.sipeed.com/fileList/TANG/Nano%209K/6_Chip_Manual/EN/General%20Guide/PackAll-en.tar.gz |
+
+Note: two PCB revisions exist (3672 vs 3674) — check the board's silkscreen
+when the 9K arrives and use the matching schematic/designator set.
+
 ## Arcade1Up Gen1 Galaga (community research)
 
 - **r/Arcade1Up** threads: stock joystick = 2x 4-pin plugs (8 wires, keep

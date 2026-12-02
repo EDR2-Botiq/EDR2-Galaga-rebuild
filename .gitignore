@@ -1,0 +1,17 @@
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temp files
+*.tmp
+*.bak
+~$*
+
+# FPGA tooling (Gowin EDA) build output — keep sources and constraints only
+fpga/impl/
+fpga/project/
+*.fs
+*.bit
+*.bin
+!docs/datasheets/*.pdf

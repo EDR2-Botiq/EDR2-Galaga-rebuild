@@ -1,0 +1,184 @@
+# Carrier board ("deck-to-9K" baseboard)
+
+Goal: one neat, mountable board that replaces the dead main board mechanically
+and electrically. The Tang Nano 9K plugs onto it; the cabinet's original
+40-pin IDC deck plug, power, and speakers plug into it. No cutting, fully
+reversible, stock-looking install for public display.
+
+**Toolchain: EasyEDA** (standard edition, online editor). Design files will
+live in `hardware/` as EasyEDA project exports (JSON) plus PDF/Gerber
+snapshots for people without the tool. EasyEDA's LCSC integration lets us
+pick in-stock parts for the BOM directly.
+
+**Fabrication: JLCPCB** (EasyEDA exports go straight to JLCPCB ordering).
+Proposed fab specs:
+
+| Parameter | Value | Why |
+|-----------|-------|-----|
+| Layers | 2 | Nothing needs more |
+| Material / thickness | FR-4, 1.6 mm | Standard, sturdy for a machine that gets touched |
+| Copper | 1 oz | Fine for our currents (worst rail ~2 A on the buck output) |
+| Surface finish | ENIG | Public machine longevity, flat pads for the socketed modules |
+| Solder mask | Black | Matches the Arcade1Up cab internals; silkscreen white |
+| Min trace/space | 6/6 mil default | No high-speed constraints on this board |
+| Quantity | 5 | Public machine = spares on the shelf |
+
+Assembly is ours (through-hole + socketed modules only), so no JLCPCB
+SMT service needed — order bare PCBs.
+
+## Proposed board description (v1.0 concept)
+
+A single 2-layer, through-hole-friendly PCB (~100 x 80 mm, 4 mounting holes)
+that mounts on the cabinet's board shelf and presents every connection the
+dead main board used to provide:
+
+```
+                 12 V brick (existing)
+                        |
+                [J1] 12 V IN (2.1 mm barrel or screw terminal)
+                        |
+                   fuse + reverse protection
+                   /                    \
+        [J2] 12 V OUT             [U1] LM2596-5.0 buck
+        to HDMI-LVDS              12 V -> 5.0 V (2 A)
+        driver board                  |
+                                   5 V rail
+                                   |          \
+                 Schottky SS34     |           +---------------+
+                 -> 9K 5 V pin     |           | U4 PAM8403    |
+                                   |           | amp module    |
+                         +---------+-------+   | with built-in |
+                         | U2 Tang Nano 9K |   | volume pot    |
+                         | module (2x24    |   +-------+-------+
+                         | pads = J3)      |           |  speaker out
+                         +---+---------+---+           |
+                I2S BCLK/LRCLK/DATA |         +-------+-------+
+                                    +-------->| U3 PCM5102    |
+                                              | I2S DAC       |
+                                              +---------------+
+
+        [J4] 2x20 shrouded box header (keyed) —— original deck ribbon
+             |- control switch lines -> 330R + ESD -> 9K GPIO (pull-ups)
+             |- speaker pair          <- PAM8403 output
+             |- 12 V / 5 V / GND      <- carrier rails
+             `- unused conductors     -> test pads (v0.9 breakout)
+```
+
+### Connectors and controls
+
+| Ref | Item | Purpose |
+|-----|------|---------|
+| J1 | 12 V DC in | From the original Arcade1Up brick (fuse + reverse protection) |
+| J2 | 12 V out (pigtail/2-pin) | Feeds the HDMI->LVDS driver board |
+| J3 | 2x24-pin 2.54 mm pads | Tang Nano 9K module socket (removable, USB-C programming) |
+| J4 | 2x20 shrouded box header, keyed | Mates the cabinet's original deck ribbon |
+| U3 | PCM5102 I2S DAC module | 9K I2S -> line-level audio |
+| U4 | PAM8403 amp module w/ integrated volume pot | Line audio -> 8 ohm speaker; knob reachable via rear extension shaft or internal access hole |
+| SW1 | (optional) service switch | Spare input wired like a deck button |
+| LED1 | Power LED | 5 V rail indication |
+
+### Electrical summary
+
+- Input: 11-13 V DC (stock 12 V brick; label rating to be verified)
+- 5 V rail: LM2596-5.0, derated ~2 A (loads: 9K ~0.3-0.5 A, amp peaks ~1 A)
+- Control inputs: 3.3 V logic, internal + external 10 k pull-ups, 330 R
+  series + ESD array per line; switches close to GND
+- Audio: mono, PCM5102 line out -> PAM8403 module's integrated volume pot ->
+  8 ohm speaker (via IDC)
+- No mains anywhere on the board; total draw budget ~2.2 A peak at 12 V
+
+### Assembly philosophy
+
+Hand-solderable through-hole parts and socketed modules only (LM2596 module,
+PCM5102 module, PAM8403 module, 9K board) — any contributor can rebuild or
+repair it without SMD equipment. v0.9 of the same layout doubles as the
+multimeter tracing tool (breakout pads on every IDC pin).
+
+Status: **proposed** — layout starts after the trace session fills
+`docs/controls-pinout.md` and the 9K bit-map pin assignment is done.
+
+## On the carrier
+
+1. **Tang Nano 9K footprint** — 2x24-pin 2.54 mm header pads (two headers);
+   board is removable and programmed through its own USB-C. Physical
+   clearance needed for the 9K's onboard HDMI + USB-C connectors (edge
+   overhang or cutout).
+2. **40-pin IDC routing** — shrouded box header (2x20, 2.54 mm) mating the
+   cabinet's original deck ribbon plug; GPIO router per the traced pin map
+   (`docs/controls-pinout.md`, pending).
+3. **Power** (original 12 V brick stays, so bucking happens on the carrier)
+   - In: cabinet 12 V brick -> 2 A polyfuse + reverse-protection MOSFET/diode
+   - 12 V pass-through -> HDMI->LVDS driver board (~1.0-1.5 A with backlight)
+   - **5 V buck**: LM2596-5.0 modules (decided). Notes: true 3 A only with
+     good airflow/heatsink — derate to ~2 A continuous (our rail draws
+     ~0.5-1 A, fine). Adjust trimpot to 5.0-5.1 V under load before first
+     9K power-up, and verify output ripple on the bench.
+   - 9K injection: buck -> Schottky (SS34) -> 9K 5 V header pin, so the 9K's
+     own USB-C stays usable for programming with no supply fighting (verify
+     9K schematic: if VBUS already diode-ORed, the extra Schottky is belt and
+     braces; keep it either way)
+   - Budget check: brick label must be verified (12 V/2 A typical A1Up) —
+     driver ~1.3 A + 5 V rail ~1 A reflected to 12 V side ~= 2.2 A peak.
+     If the stock brick is only 2 A, either downsize expectations or swap to
+     a quality 12 V 3-4 A brick (record decision).
+4. **Audio** (decided design)
+   - 9K I2S (BCLK/LRCLK/DATA, 3.3 V logic, PCM5102's internal PLL means no
+     MCLK needed) -> **PCM5102 DAC module** -> **PAM8403 amp module with
+     built-in volume pot** (the common green 5 V board, PAM8403 数字功放板,
+     photo: `photos/amp-pam8403-module.png`) -> IDC speaker pins (stock mono speaker,
+     ~8 ohm; one amp channel, second channel spare — use both if the cab
+     turns out to have two speakers)
+   - Volume = the amp module's own integrated pot: no separate pot needed on
+     the carrier. Mount the module so the knob is reachable (rear-panel
+     extension shaft or an internal access hole) for venue set-and-forget.
+   - HDMI audio considered and dropped: would require audio clock/CUI packet
+     generation in the core plus audio-out support on the LCD scaler board —
+     complexity and unknowns for zero benefit over I2S.
+5. **Protection (public-use machine)** — 220-470 R series + ESD/TVS arrays on
+   every control input from the IDC; reverse-polarity/fuse on 12 V in.
+6. **Extras** — power LED, spare IDC pins broken out for volume pot / marquee
+   LEDs / future service buttons.
+
+## Why this beats rewiring
+
+- Cabinet harness, deck, joystick, buttons, speakers all stay stock
+- The core becomes a plug-in module: swap/upgrade the 9K without touching the cab
+- v0.9 of this same carrier doubles as the tracing tool: 40-pin IDC + breakout
+  pads, multimeter-map the ribbon before final v1.0 layout
+
+## 9K pin budget (verified against Sipeed wiki)
+
+Board facts: 2x24P 2.54 mm headers, ~35 usable GPIO; onboard HDMI connector
+on dedicated pins; 2 user buttons + 6 LEDs onboard; 27 MHz osc + 2 PLLs;
+BL702 gives USB-JTAG **and** USB-UART.
+
+| Function | 9K pins |
+|---|---|
+| HDMI video | 0 (onboard connector) |
+| Controls in (L/R/U/D, FIRE A, FIRE B, START) | 7 |
+| Spare controls (volume +/- if found, service, coin) | 3 |
+| I2S audio (BCLK/LRCLK/DATA) | 3 |
+| Debug UART (BL702) | 2 |
+| Status LED out | 1 |
+| **Used** | **~16 of ~35** |
+
+Constraints: avoid JTAG/MODE0/1/DONE pins; exclude header pins multiplexed
+with the RGB LCD FPC (we don't use the FPC); every control input gets
+internal pull-up + external 10k on carrier; series 330R + ESD array per line.
+Final pin assignment from the official 9K bit-map before layout.
+
+## Open items before layout
+
+- [x] Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed
+      IDC socket** -> carrier needs a 2x20 shrouded box header (keyed)
+- [x] 9K pin budget check — done, ~16 of ~35 pins used (see table above)
+- [ ] Trace: deck plug -> ribbon conductor -> function -> `docs/controls-pinout.md`
+- [ ] Tabulate all 40 ribbon conductors during the trace (used vs unused)
+- [ ] Speaker impedance/rating
+- [ ] Mounting: hole pattern / standoffs to the cab's board shelf
+- [ ] Create EasyEDA project: schematic from this doc's block diagram, LCSC
+      part selection (LM2596 module or discrete, PCM5102, PAM8403 w/ pot,
+      2x20 box header, SS34, ESD arrays), board outline per mounting holes
+
+Rules: no mains on this board (external 12 V brick); every 9K input
+series-resistor'd; stock harness untouched.

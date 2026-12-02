@@ -1,0 +1,87 @@
+# CONTROL PIN TRACE FORM — Arcade1Up Galaga (EDR2 rebuild)
+
+**Technician:** ______________________ **Date:** ____________ **Tools:** multimeter (continuity + ohms), phone camera
+
+**Connector:** 40-pin IDC (2x20, 2.54 mm). Diagram: `docs/img/idc40-pinout.svg`
+(print it and keep it beside the meter)
+
+```
+  key ▼
+ ODD :  ▲1  3  5  7  9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39
+ EVEN :  2  4  6  8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40
+        (red stripe edge)                    (plain edge)
+```
+
+**Before you start:** main board unplugged (it is dead anyway = safe).
+Photograph EVERY plug before disconnecting anything. Find pin 1 via the
+moulded triangle mark / red stripe. If neither is visible, see the note at
+the bottom of the SVG diagram.
+
+## Table 1 — plug inventory
+
+| Plug ID | Location / what it plugs into | Pins | Wire colors | Photo taken |
+|---------|-------------------------------|------|-------------|-------------|
+| P1 (joy half 1) | joystick 4-pin | 4 | | |
+| P2 (joy half 2) | joystick 4-pin | 4 | | |
+| P3 | fire button | 2 | | |
+| P4 | fire button | 2 | | |
+| P5 | start / coin | 2 | | |
+| P6 | speaker | 2 | | |
+| P__ | ______________________ | __ | | |
+| P__ | ______________________ | __ | | |
+
+## Table 2 — signal trace sheet
+
+Beep from the deck plug contact through to the IDC plug contact. Write the
+pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
+
+| Signal | Deck plug | Wire color | Ribbon pin # | Re-checked Y/N | Notes |
+|--------|-----------|------------|--------------|----------------|-------|
+| Joystick UP | | | | | |
+| Joystick DOWN | | | | | |
+| Joystick LEFT | | | | | |
+| Joystick RIGHT | | | | | |
+| Joystick common (per plug) | | | | | |
+| Joystick common (per plug) | | | | | |
+| FIRE A switch | | | | | |
+| FIRE A common | | | | | |
+| FIRE B switch | | | | | |
+| FIRE B common | | | | | |
+| START switch | | | | | |
+| START common | | | | | |
+| Speaker + | | | | | |
+| Speaker - | | | | | |
+| +12 V rail | | | | | |
+| +5 V rail | | | | | |
+| GND | | | | | |
+| GND | | | | | |
+| GND | | | | | |
+
+Joystick tip: each 4-pin plug carries TWO directions; find the shared pin of
+each pair first, then tilt the stick to tell the pairs apart.
+
+## Table 3 — anything extra found (unused / unknown pins)
+
+| Ribbon pin # | Where it traces to | Guess | Measured (ohms / volts) |
+|--------------|--------------------|-------|-------------------------|
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+
+Speaker sanity check: ohms across the speaker pair should read roughly
+4-8 ohm. Record: ________ ohm.
+
+Power rails: do NOT apply power. Identify 12 V / 5 V by tracing from the
+LED-kit splitter connector or deck power traces instead. If the old board
+must be powered to find them, disconnect everything else first.
+
+## Sign-off
+
+- [ ] All pins re-checked twice
+- [ ] Plug photos saved to `photos/`
+- [ ] Results transcribed to `docs/controls-pinout.md`
+
+**Done by:** ______________

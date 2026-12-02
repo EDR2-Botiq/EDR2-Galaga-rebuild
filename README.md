@@ -1,0 +1,88 @@
+# EDR2 Galaga Rebuild
+
+Rebuild of a dead Galaga arcade machine for public display and use. The original
+electronic core is replaced with a **Tang Nano 9K** FPGA board driving **HDMI**.
+
+The project covers two workstreams:
+
+- **Electronics rebuild** — FPGA core (CPU, video, sound, I/O) on a Tang Nano 9K with HDMI output
+- **Cabinet modifications** — monitor mounting, control panel, power, and cosmetic restoration
+
+## Project
+
+| | |
+|---|---|
+| Host | **EDR2-Botiq** — github.com/EDR2-Botiq ("EDR² — Eat, Drink, Repair and Repeat", Singapore) |
+| Web / community | edr2.sg · facebook.com/edr2community |
+| Version | **v0.1.0** (docs milestone — see CHANGELOG.md) |
+| Project lead | Tang Swee Seng |
+| Support | Terence Ang |
+| Contributors | Registered contributors welcome — see Contributing below |
+
+Contributor access is managed by the project lead. All work goes through pull
+requests reviewed by the lead or support.
+
+**Contributors wanted:** PCB designer (EasyEDA), FPGA/Verilog, electronics,
+woodwork, artist (original artwork only). To join, email **contact@edr2.sg**
+with your GitHub username and skill — see `CONTRIBUTING.md`.
+
+Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
+(VHDL) — working Tang Nano 9K HDMI output examples we can build on.
+
+## Roadmap
+
+| Phase | Goal | Status |
+|-------|------|--------|
+| 1. Identify the machine | Cabinet type, manufacturer, board set, ROM set | **Done — Arcade1Up Galaga cabinet, 2018 (see docs/findings.md)** |
+| 2. Display | Identified: AUO M170ETN01.1 17" 1280x1024 LVDS panel; drive via HDMI->LVDS board | **Done (docs/display.md)** |
+| 3. FPGA core | Tang Nano 9K: 3x Z80, video timing, Namco customs (51xx I/O, 54xx explosions, 05xx starfield, WSG), HDMI out | Pending |
+| 4. Integration | Carrier board, HDMI->LVDS driver board, controls, power, cabinet work | Pending |
+
+Note: this is an Arcade1Up replica, so there is no original Namco board to
+dump. The core will load game ROMs from files provided by the user (ROMs are
+not distributed in this public repo).
+
+## Reference specs — original Namco Galaga (1981)
+
+- CPU: **3x Z80 @ 3.072 MHz** (main + motion sub-CPU + sound), XTAL 18.432 MHz
+- Video: raster 288x224 native (rotated 90 deg in cabinet = 224x288 portrait), 60.606 Hz, pixel clock 6.144 MHz
+- Monitor: 19" 15.7 kHz RGB CRT in upright cabinet (13" in cabaret versions)
+- Namco customs: 06xx (bus interface), 07xx (clock divider), 08xx (bus controller), 51xx (I/O MCU), 54xx (explosion sound); video board: 02xx, 04xx, 05xx (starfield); 3-voice WSG (sound)
+- Controls: 2-way joystick (left/right) + fire button + start button
+
+Source: MAME driver `galaga.cpp` — see `docs/references.md` for all attributions.
+
+## Repo layout
+
+```
+docs/            design notes: machine ID, display, carrier board, pinouts
+docs/datasheets/ panel datasheets
+docs/img/        connector diagrams
+docs/references.md   sources & attributions
+docs/chronology.md   build timeline
+photos/          machine photos (build log evidence)
+hardware/        carrier board (EasyEDA design files, Gerbers) — phase 4
+fpga/            Tang Nano 9K core (phase 3)
+```
+
+## Getting started
+
+1. Machine and display identified — see `docs/findings.md` and `docs/display.md`.
+2. Current actions: control trace session (`docs/controls-trace-form.md`),
+   driver-board bench test on arrival (`docs/display.md`), power brick label photo.
+3. Carrier board design: `docs/adapter-pcb.md`. Original hardware notes:
+   `docs/original-hardware.md`. Build timeline: `docs/chronology.md`.
+4. Project tracking: org-level GitHub Project board — setup guide in
+   `docs/project-board.md`.
+
+## Trademark note
+
+*Galaga* is a trademark of Bandai Namco Entertainment Inc.; *Arcade1Up* of
+Arcade1Up GP LLC. This project only nominatively references the hardware the
+team owns; it is not affiliated with or endorsed by either company. No
+copyrighted game ROMs are distributed here.
+
+## License
+
+- Code & hardware design files (when added): **MIT** — see `LICENSE`
+- Docs & photos: **CC BY-SA 4.0** — see `docs/licensing.md`

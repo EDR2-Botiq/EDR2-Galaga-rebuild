@@ -2,8 +2,10 @@
 
 **Technician:** ______________________ **Date:** ____________ **Tools:** multimeter (continuity + ohms), phone camera
 
-**Connector:** 40-pin IDC (2x20, 2.54 mm). Diagram: `docs/img/idc40-pinout.svg`
-(print it and keep it beside the meter)
+**Connector:** 40-pin IDC (2x20, 2.54 mm). Diagram below (printable copy:
+`docs/img/idc40-pinout.svg`)
+
+![40-pin IDC connector pin numbering — odd pins on the red-stripe edge, even pins on the plain edge, key notch at center](img/idc40-pinout.svg)
 
 ```
   key ▼
@@ -39,11 +41,10 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 
 | Signal | Deck plug | Wire color | Ribbon pin # | Re-checked Y/N | Notes |
 |--------|-----------|------------|--------------|----------------|-------|
-| Joystick UP | | | | | |
-| Joystick DOWN | | | | | |
-| Joystick LEFT | | | | | |
-| Joystick RIGHT | | | | | |
-| Joystick common (per plug) | | | | | |
+| Joystick LEFT | | | | | **2-way stick confirmed — left/right only** |
+| Joystick RIGHT | | | | | **2-way stick confirmed — left/right only** |
+| Joystick UP (if switches exist) | | | | | only if U/D microswitches found under restrictor |
+| Joystick DOWN (if switches exist) | | | | | only if U/D microswitches found under restrictor |
 | Joystick common (per plug) | | | | | |
 | FIRE switch | | | | | one FIRE button visible in panel photo — verify if there are two |
 | FIRE common | | | | | |

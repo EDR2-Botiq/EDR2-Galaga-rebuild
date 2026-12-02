@@ -10,22 +10,28 @@ and Ribbon-pin columns. Nothing gets trusted until it beeps.
 
 ## Signal guess table
 
+> **Confirmed by Swee Seng:** joystick moves **left/right only** (2-way, as
+> Galaga should be). UP/DOWN microswitches may or may not exist under the
+> restrictor — check during the trace; if present they are spare inputs.
+
 | # | Signal | Wires (guess) | How to verify | Ribbon pins | Status |
 |---|--------|----------------|---------------|-------------|--------|
-| 1 | Joystick UP | pair: switch + common | tilt stick up, beep | | |
-| 2 | Joystick DOWN | pair | tilt down | | |
+| 1 | Joystick UP | pair: switch + common | tilt stick up, beep | | likely absent (2-way confirmed) |
+| 2 | Joystick DOWN | pair | tilt down | | likely absent (2-way confirmed) |
 | 3 | Joystick LEFT | pair | tilt left | | |
 | 4 | Joystick RIGHT | pair | tilt right | | |
-| 5 | FIRE A (deck button) | 2-pin plug | press button | | |
-| 6 | FIRE B (deck button) | 2-pin plug | press button | | |
-| 7 | START | 2-pin plug, on deck or front panel | press | | |
+| 5 | FIRE A (deck button) | 2-pin plug | press button | | seen in panel photo |
+| 6 | FIRE B (deck button) | 2-pin plug | press button | | only ONE fire button visible in panel photo — verify |
+| 7a | START 1P | 2-pin plug, yellow | press | | seen in panel photo ("start game" x2) |
+| 7b | START 2P | 2-pin plug, yellow | press | | seen in panel photo |
 | 8 | Speaker + | pair to speaker (yellow wires per volume mod) | low-ohms to speaker cone tag / measure ~4-8 ohm | | |
 | 9 | Speaker - | pair | | | |
 | 10 | +12 V rail | 1+ pins, shared with LED-button kits | volts mode vs GND | | |
 | 11 | +5 V rail | 1+ pins | volts mode vs GND | | |
 | 12 | GND (common return) | likely 2-4 pins, all beeping together | beep between GND pins | | |
-| 13 | Volume +/- (if fitted) | 2 x 2-pin | look for extra deck buttons | | |
-| 14 | Power switch? | 2 wires | rocker at rear — trace whether it joins this ribbon or is separate | | |
+| 13a | VOL+ | 2-pin | press | | CONFIRMED on deck (panel photo) |
+| 13b | VOL- | 2-pin | press | | CONFIRMED on deck (panel photo) |
+| 14 | Power switch OFF/ON | 2 wires | rocker on deck | | CONFIRMED on deck (panel photo); check if it rides this ribbon or the brick |
 
 Expected usage: ~19-22 of 40 pins. Unused pins: note but don't assume spare.
 

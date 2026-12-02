@@ -25,11 +25,12 @@ for vertical games like Galaga.
 The 9K cannot serialize LVDS directly at the required per-lane rates, so the
 chain is: **Tang Nano 9K HDMI out -> HDMI-to-LVDS LCD driver board -> panel**.
 
-### Driver board: acquired
+### Driver board: ordered
 
-Bought by Swee Seng (listing photo: `photos/driver-board-kit.png`): Chinese
+Ordered by Swee Seng (listing photo: `photos/driver-board-kit.png`): Chinese
 "液晶屏改装HDMI显示器 驱动板套件" kit, ~¥36.80, marketed **specifically for
-M170ETN01.1** (also lists M190PW01V8, T215HVN01.1). Kit contents per photo:
+M170ETN01.1** (also lists M190PW01V8, T215HVN01.1). **Status: ordered,
+awaiting delivery.** Kit contents per photo:
 
 - Main scaler board: HDMI + VGA input, DC barrel power input, LVDS header
 - "恒流一体" = built-in constant-current WLED backlight driver (panel

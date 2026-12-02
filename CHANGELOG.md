@@ -31,6 +31,11 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- Project repositioned as a **community build**: community ethos section in
+  CONTRIBUTING (beginner tracks, mentoring, teach-back), learning/workshop
+  labels on GitHub, ongoing community-activities section in roadmap
+- Roadmap expanded into full working breakdown with acceptance criteria and
+  milestone ladder (`docs/roadmap.md`); README roadmap now covers 6 phases
 - GitHub Project board setup guide (`docs/project-board.md`): org-level
   kanban, phases, starter issues, labels
 - Host confirmed: github.com/EDR2-Botiq (org already has TN9K_HDMI and

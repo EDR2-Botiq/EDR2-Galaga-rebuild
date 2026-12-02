@@ -23,10 +23,12 @@ the bottom of the SVG diagram.
 |---------|-------------------------------|------|-------------|-------------|
 | P1 (joy half 1) | joystick 4-pin | 4 | | |
 | P2 (joy half 2) | joystick 4-pin | 4 | | |
-| P3 | fire button | 2 | | |
-| P4 | fire button | 2 | | |
-| P5 | start / coin | 2 | | |
+| P3 | FIRE button (red) | 2 | | |
+| P4 | START 1P (yellow) | 2 | | |
+| P5 | START 2P (yellow) | 2 | | |
 | P6 | speaker | 2 | | |
+| P7 | VOL+ / VOL- buttons | ? | | |
+| P8 | OFF/ON power switch | 2? | | |
 | P__ | ______________________ | __ | | |
 | P__ | ______________________ | __ | | |
 
@@ -43,12 +45,17 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 | Joystick RIGHT | | | | | |
 | Joystick common (per plug) | | | | | |
 | Joystick common (per plug) | | | | | |
-| FIRE A switch | | | | | |
-| FIRE A common | | | | | |
-| FIRE B switch | | | | | |
-| FIRE B common | | | | | |
-| START switch | | | | | |
-| START common | | | | | |
+| FIRE switch | | | | | one FIRE button visible in panel photo — verify if there are two |
+| FIRE common | | | | | |
+| START 1P switch (yellow) | | | | | |
+| START 1P common | | | | | |
+| START 2P switch (yellow) | | | | | |
+| START 2P common | | | | | |
+| VOL+ switch | | | | | confirmed on deck |
+| VOL+ common | | | | | |
+| VOL- switch | | | | | confirmed on deck |
+| VOL- common | | | | | |
+| Power switch OFF/ON | | | | | rocker on deck — check if it rides this ribbon |
 | Speaker + | | | | | |
 | Speaker - | | | | | |
 | +12 V rail | | | | | |
@@ -57,8 +64,10 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 | GND | | | | | |
 | GND | | | | | |
 
-Joystick tip: each 4-pin plug carries TWO directions; find the shared pin of
-each pair first, then tilt the stick to tell the pairs apart.
+Joystick tip: **2-way confirmed (left/right only — Swee Seng).** Each 4-pin
+plug carries TWO directions; find the shared pin of each pair first. Check
+whether UP/DOWN microswitches physically exist under the restrictor — if
+they do, trace them as spare inputs.
 
 ## Table 3 — anything extra found (unused / unknown pins)
 

@@ -1,7 +1,14 @@
 # GitHub Project board setup
 
-Recommended: create an **org-level project** so it can track issues across
-all EDR2-Botiq repos (the TN9K repos and this one).
+**Board is live: https://github.com/orgs/EDR2-Botiq/projects/1**
+
+- Name: "Galaga rebuild" (org-level, board layout)
+- Status field: Backlog / In progress / In review / Done
+- Phase field: ID / Display / FPGA core / Integration / Docs
+- All 14 starter issues created in the repo and linked as cards, each with
+  its Phase set (issues #1-#14)
+
+The reference below documents the setup used, for recreating on a new org.
 
 ## How to create (by an org admin)
 

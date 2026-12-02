@@ -3,6 +3,16 @@
 Rebuild of a dead Galaga arcade machine for public display and use. The original
 electronic core is replaced with a **Tang Nano 9K** FPGA board driving **HDMI**.
 
+<p align="center">
+  <img src="photos/cabinet-front-full.png" alt="The machine — Arcade1Up Galaga/Galaxian cabinet" width="420">
+</p>
+
+> **This is a community build.** Members of the public — beginners welcome —
+> work together to bring the machine back to life, learning electronics, FPGA
+> development, PCB design, woodwork and design along the way. Everything is
+> documented here so anyone can follow along, contribute, or rebuild one
+> themselves. Hosted by **EDR² — Eat, Drink, Repair and Repeat** (Singapore).
+
 The project covers two workstreams:
 
 - **Electronics rebuild** — FPGA core (CPU, video, sound, I/O) on a Tang Nano 9K with HDMI output
@@ -23,8 +33,10 @@ Contributor access is managed by the project lead. All work goes through pull
 requests reviewed by the lead or support.
 
 **Contributors wanted:** PCB designer (EasyEDA), FPGA/Verilog, electronics,
-woodwork, artist (original artwork only). To join, email **contact@edr2.sg**
-with your GitHub username and skill — see `CONTRIBUTING.md`.
+woodwork, artist (original artwork only). **No experience needed to join the
+learning track** — experienced members mentor newcomers. To join, email
+**contact@edr2.sg** with your GitHub username and skill (or "beginner") —
+see `CONTRIBUTING.md`.
 
 Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
 (VHDL) — working Tang Nano 9K HDMI output examples we can build on.
@@ -36,7 +48,11 @@ Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
 | 1. Identify the machine | Cabinet type, manufacturer, board set, ROM set | **Done — Arcade1Up Galaga cabinet, 2018 (see docs/findings.md)** |
 | 2. Display | Identified: AUO M170ETN01.1 17" 1280x1024 LVDS panel; drive via HDMI->LVDS board | **Done (docs/display.md)** |
 | 3. FPGA core | Tang Nano 9K: 3x Z80, video timing, Namco customs (51xx I/O, 54xx explosions, 05xx starfield, WSG), HDMI out | Pending |
-| 4. Integration | Carrier board, HDMI->LVDS driver board, controls, power, cabinet work | Pending |
+| 4. Carrier board | EasyEDA design, JLCPCB fab, trace + assemble | Pending |
+| 5. Cabinet integration | Mounting, wiring, controls, audio, safety review | Pending |
+| 6. Public deployment | Endurance test, artwork, signage, maintenance guide | Pending |
+
+Full breakdown with acceptance criteria: **`docs/roadmap.md`**
 
 Note: this is an Arcade1Up replica, so there is no original Namco board to
 dump. The core will load game ROMs from files provided by the user (ROMs are
@@ -72,8 +88,19 @@ fpga/            Tang Nano 9K core (phase 3)
    driver-board bench test on arrival (`docs/display.md`), power brick label photo.
 3. Carrier board design: `docs/adapter-pcb.md`. Original hardware notes:
    `docs/original-hardware.md`. Build timeline: `docs/chronology.md`.
-4. Project tracking: org-level GitHub Project board — setup guide in
-   `docs/project-board.md`.
+4. Project tracking: **github.com/orgs/EDR2-Botiq/projects/1** ("Galaga
+   rebuild") — setup reference in `docs/project-board.md`.
+
+## Photo gallery
+
+| | | |
+|---|---|---|
+| <img src="photos/control-panel-top.png" width="280" alt="Control panel"> | <img src="photos/stock-board-top-cropped.png" width="280" alt="Dead stock board"> | <img src="photos/panel-back-label.png" width="280" alt="Panel label"> |
+| **Control panel** (2-way stick, FIRE, 2x start, VOL±, OFF/ON) | **Dead stock board** (being replaced by the 9K) | **Panel label** AUO M170ETN01.1 |
+| <img src="photos/driver-board-kit.png" width="280" alt="HDMI driver board kit"> | <img src="photos/ribbon-connector-idc40.png" width="280" alt="40-pin IDC ribbon"> | <img src="photos/amp-pam8403-module.png" width="280" alt="PAM8403 amp module"> |
+| **HDMI→LVDS driver board kit** (for M170ETN01.1) | **40-pin IDC deck ribbon** (feeds the new carrier board) | **PAM8403 amp module** (integrated volume pot) |
+
+Full set in `photos/`.
 
 ## Trademark note
 

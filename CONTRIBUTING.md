@@ -2,6 +2,20 @@
 
 This is a public repo hosted under EDR2's GitHub, with registered contributors.
 
+## Community ethos
+
+This is a **community build** — the machine is the excuse; learning together
+is the point.
+
+- **Beginners welcome.** Every task has a mentor; claim a task and ask.
+- **Document as you go.** Photos, notes, and "what I learned" belong in your
+  PRs — the next newcomer learns from them.
+- **Teach-back.** If you learned something, run a short session (at the EDR²
+  space or as a written doc) for the next person.
+- **No gatekeeping.** Questions are never dumb; answers are never condescending.
+- **Safety first, always.** Mains, CRT-era voltages, and structural work are
+  mentor-supervised activities only.
+
 ## Contributors wanted
 
 We are actively looking for people with the following skills.
@@ -10,13 +24,15 @@ We are actively looking for people with the following skills.
 
 1. **Email `contact@edr2.sg`** or message us on Facebook
    (**facebook.com/edr2community**) with your GitHub username, the skill you
-   bring (see table below), and availability. The project lead will invite
-   your GitHub account to the EDR2-Botiq org.
+   bring (see table below) — or just say **"beginner, want to learn"** — and
+   your availability. The project lead will invite your GitHub account to the
+   EDR2-Botiq org.
 2. Alternatively, fork + PR without membership — registered status is only
    needed for write access and merges.
 
 | Skill | Work |
 |-------|------|
+| **Beginner / learning track** | Pick a `good first issue` or `learning`-labeled task — a mentor works it with you and explains every step |
 | **PCB designer** | Carrier board in EasyEDA (schematic + layout), JLCPCB production files |
 | **FPGA / HDL** | Galaga core in Verilog for Tang Nano 9K (Z80 cores, video timing, Namco custom re-implementation, HDMI out, I2S audio) |
 | **Electronics** | Power/buck rails, audio path, LCD driver-board interfacing, bench testing, fault-finding on the dead board |

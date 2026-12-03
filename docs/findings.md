@@ -52,14 +52,13 @@ control harness and panel feed, so cabinet wiring can be reused.
 1. Stock board **solder side** + close-ups of chip markings (flash, SoC)
 2. **The power brick label** (output volts/amps — decides whether the stock
    brick can run driver board + 9K) + silkscreen near the DC jack
-3. Control trace session with the form: `docs/controls-trace-form.md`
-   (deck plugs + wire colors + ribbon conductor map)
-4. Failure symptoms of the stock board (no power? boot loop? no video?)
+3. Failure symptoms of the stock board (no power? boot loop? no video?)
 
 Done: cabinet front (`photos/cabinet-front-full.png`), control panel
 (`photos/control-panel-top.png` — 2-way stick, FIRE, 2x start, VOL+/VOL-,
 OFF/ON switch), panel front/back (`photos/panel-front.png`,
-`photos/panel-back-label-2.png`).
+`photos/panel-back-label-2.png`), **control trace session completed by
+Swee Seng 2026-12-03 — 18/40 pins mapped** (`docs/controls-pinout.md`).
 
 ## Reference: original Namco Galaga (1981) hardware (for the FPGA core)
 

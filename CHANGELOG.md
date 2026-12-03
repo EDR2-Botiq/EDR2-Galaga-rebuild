@@ -31,6 +31,10 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **Control pinout traced by Swee Seng** (2026-12-03): 18/40 ribbon pins
+  mapped — first public documentation of the Arcade1Up Gen1 deck ribbon.
+  `docs/controls-pinout.md` rewritten with traced results + credits;
+  raw log kept as `docs/controls-pinout-trace-log.md`; README credits added
 - Project repositioned as a **community build**: community ethos section in
   CONTRIBUTING (beginner tracks, mentoring, teach-back), learning/workshop
   labels on GitHub, ongoing community-activities section in roadmap

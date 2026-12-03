@@ -102,6 +102,13 @@ fpga/            Tang Nano 9K core (phase 3)
 
 Full set in `photos/`.
 
+## Credits
+
+- **Control pinout traced by Tang Swee Seng** ([@sweesengtang](https://github.com/sweesengtang)), Dec 2026 — first public documentation of the Arcade1Up Gen1 deck ribbon (`docs/controls-pinout.md`)
+- Machine photos: Tang Swee Seng, Terence Ang
+- Original Galaga hardware facts: MAME project (`docs/references.md`)
+- Panel interface: AUO datasheet + community research (`docs/references.md`)
+
 ## Trademark note
 
 *Galaga* is a trademark of Bandai Namco Entertainment Inc.; *Arcade1Up* of

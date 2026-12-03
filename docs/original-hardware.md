@@ -33,13 +33,12 @@ Main board (photos/stock-board-top.png)
 - LED button upgrade kits ship a **12 V -> 5 V board + power splitter**,
   confirming 12 V and 5 V are both available on the deck harness.
 - Main board CON8 (left header, ~40 pin) + right header: **no public pinout
-  exists (searched Dec 2026 — modders swap to USB encoders instead of
-  documenting the ribbon; Arcade1Up's own service docs just say "trace the
-  wires")**. Expected on the ribbon per community data: 4 joystick switches +
-  commons, 3-5 buttons (fire x2, start, volume +/-), speaker pair, 12 V + 5 V
-  rails, grounds — roughly 15-20 of 40 pins used. Panel LVDS is NOT on this
-  ribbon (separate header on the board). Pinout = trace with multimeter; we
-  document it here first.
+  existed — traced by Tang Swee Seng, 2026-12-03, first public documentation**.
+  Result: 18/40 pins mapped — 2 starts (11/12), FIRE (23), L/R (21/22),
+  VOL +/- (37/38), power switch (35/36), speaker (39/40), grounds
+  (14, 18, 29-32); no power rails on the ribbon. Canonical map:
+  `docs/controls-pinout.md`; raw log: `docs/controls-pinout-trace-log.md`.
+  Panel LVDS is NOT on this ribbon (separate header on the board).
 
 ## How the stock controls are read
 

@@ -78,6 +78,9 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [ ] Public-facing GitHub Pages site (QR target; decision deferred until
   phase 6 — Settings -> Pages, served from /docs or Actions build;
   content = rebuild story, photos, credits, link to repo)
+- [ ] NFC coin insert (concept, `docs/nfc-coin.md`): tap-to-play tokens —
+  3D-printed shells with embedded NFC stickers, 1 tap = 1 credit, special
+  tokens = 3 credits; reader on the carrier's reserved J5 header
 - [ ] Maintenance guide (docs/): how to power-cycle, replace modules, ROM reload
 - [ ] Handover: play test by non-team members, feedback round
 

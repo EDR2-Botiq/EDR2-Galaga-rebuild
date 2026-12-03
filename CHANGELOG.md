@@ -31,6 +31,9 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **NFC coin insert proposed** (`docs/nfc-coin.md`): tap-to-play tokens
+  (3D-printed shell + NFC sticker), 1 tap = 1 credit / special tokens = 3
+  credits; carrier reserves J5 reader header, pin budget now ~21/35
 - **Control pinout traced by Swee Seng** (2026-12-03): 18/40 ribbon pins
   mapped — first public documentation of the Arcade1Up Gen1 deck ribbon.
   `docs/controls-pinout.md` rewritten with traced results + credits;

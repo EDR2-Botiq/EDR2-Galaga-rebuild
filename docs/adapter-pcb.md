@@ -136,8 +136,9 @@ Status: **proposed** — layout starts after the trace session fills
      complexity and unknowns for zero benefit over I2S.
 5. **Protection (public-use machine)** — 220-470 R series + ESD/TVS arrays on
    every control input from the IDC; reverse-polarity/fuse on 12 V in.
-6. **Extras** — power LED, spare IDC pins broken out for volume pot / marquee
-   LEDs / future service buttons.
+6. **Extras** — power LED, spare IDC pins broken out for marquee LEDs /
+   future service buttons, **J5: NFC reader header** (3.3 V, GND, SPI/UART,
+   IRQ) reserved for the proposed NFC coin insert (`docs/nfc-coin.md`)
 
 ## Why this beats rewiring
 
@@ -160,7 +161,8 @@ BL702 gives USB-JTAG **and** USB-UART.
 | I2S audio (BCLK/LRCLK/DATA) | 3 |
 | Debug UART (BL702) | 2 |
 | Status LED out | 1 |
-| **Used** | **~16 of ~35** |
+| NFC reader header (reserved, J5) | 5 |
+| **Used** | **~21 of ~35** |
 
 Constraints: avoid JTAG/MODE0/1/DONE pins; exclude header pins multiplexed
 with the RGB LCD FPC (we don't use the FPC); every control input gets

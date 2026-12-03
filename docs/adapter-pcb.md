@@ -172,8 +172,11 @@ Final pin assignment from the official 9K bit-map before layout.
 - [x] Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed
       IDC socket** -> carrier needs a 2x20 shrouded box header (keyed)
 - [x] 9K pin budget check — done, ~16 of ~35 pins used (see table above)
-- [ ] Trace: deck plug -> ribbon conductor -> function -> `docs/controls-pinout.md`
-- [ ] Tabulate all 40 ribbon conductors during the trace (used vs unused)
+- [x] Trace session (Swee Seng, 2026-12-03): 18 pins mapped —
+      `docs/controls-pinout.md`; 4 small open items remain (pin-1 orientation,
+      L/R direction, VOL polarity, grounds 29-32)
+- [x] Ribbon carries **no power rails** — carrier takes 12 V straight from
+      the brick (as designed)
 - [ ] Speaker impedance/rating
 - [ ] Mounting: hole pattern / standoffs to the cab's board shelf
 - [ ] Create EasyEDA project: schematic from this doc's block diagram, LCSC

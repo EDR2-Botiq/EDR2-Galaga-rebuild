@@ -49,8 +49,9 @@ Order matters: video path first (visible progress), then CPU, then sound.
 
 ## Phase 4 — Carrier board — [NEXT, parallel with 3.1-3.5]
 
-- [ ] **4.1 Trace session** — Swee Seng fills `docs/controls-trace-form.md`;
-  results into `docs/controls-pinout.md` (BLOCKED-BY cab access)
+- [x] **4.1 Trace session** — done 2026-12-03 (Swee Seng): 18/40 pins mapped,
+  `docs/controls-pinout.md`; 4 small bench items remain (pin-1 orientation,
+  L/R direction, VOL polarity, grounds 29-32)
 - [ ] **4.2 Brick label** — 12 V rating confirmed (swap decision if 2 A only)
 - [ ] **4.3 EasyEDA schematic** — from `docs/adapter-pcb.md` block diagram;
   9K pin assignment from official bit-map

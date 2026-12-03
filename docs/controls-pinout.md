@@ -1,57 +1,67 @@
 # Controls pinout — Arcade1Up Galaga Gen1 deck ribbon (40-pin IDC)
 
-**Field worksheet for the trace session:** `docs/controls-trace-form.md`
-(printable, with connector diagram `docs/img/idc40-pinout.svg`). Results get
-transcribed here after sign-off.
+**TRACED** — measured by continuity testing by **Swee Seng, 2026-12-03**.
+Raw field log: `docs/controls-pinout-trace-log.md`. Method: continuity mode,
+power off, probe connector pin -> IDC pin. Worksheet was
+`docs/controls-trace-form.md`.
 
-Method: **guess then verify.** Guess table below from community teardowns;
-verify each line with a multimeter (continuity mode) and fill in the Status
-and Ribbon-pin columns. Nothing gets trusted until it beeps.
+## Board
 
-## Signal guess table
+- Control-deck PCB silkscreen: **"Galaga / Pac-Man / Space Invader"** — one
+  shared board across three cabinet types (explains unused pins)
+- 40-pin IDC header: **CON1** (2 rows of 20)
+- Galaga deck: 2-way joystick + FIRE + 2x START + VOL +/- + OFF/ON + speaker
 
-> **Confirmed:** the joystick is **2-way — left/right only**. There are no
-> UP/DOWN switches to trace. Galaga reads left/right anyway.
+## Traced signals
 
-| # | Signal | Wires (guess) | How to verify | Ribbon pins | Status |
-|---|--------|----------------|---------------|-------------|--------|
-| 1 | Joystick LEFT | pair: switch + common | tilt stick left, beep | | |
-| 2 | Joystick RIGHT | pair | tilt right | | |
-| 3 | FIRE (deck button) | 2-pin plug | press button | | seen in panel photo |
-| 4 | START 1P | 2-pin plug, yellow | press | | seen in panel photo ("start game" x2) |
-| 5 | START 2P | 2-pin plug, yellow | press | | seen in panel photo |
-| 6 | Speaker + | pair to speaker (yellow wires per volume mod) | low-ohms to speaker cone tag / measure ~4-8 ohm | | |
-| 7 | Speaker - | pair | | | |
-| 8 | +12 V rail | 1+ pins, shared with LED-button kits | volts mode vs GND | | |
-| 9 | +5 V rail | 1+ pins | volts mode vs GND | | |
-| 10 | GND (common return) | likely 2-4 pins, all beeping together | beep between GND pins | | |
-| 11 | VOL+ | 2-pin | press | | CONFIRMED on deck (panel photo) |
-| 12 | VOL- | 2-pin | press | | CONFIRMED on deck (panel photo) |
-| 13 | Power switch OFF/ON | 2 wires | rocker on deck | | CONFIRMED on deck (panel photo); check if it rides this ribbon or the brick |
+| IDC pin | Connector | Conn pin | Function | Status |
+|---|---|---|---|---|
+| 11 | Start P2 | 1 | START 2P | Confirmed |
+| 12 | Start P1 | 1 | START 1P | Confirmed |
+| 21 | Right/Left | 3 | Left **or** Right | direction unconfirmed |
+| 22 | Right/Left | 1 | Right **or** Left | direction unconfirmed |
+| 23 | P1-A | 1 | FIRE | Confirmed |
+| 35 | Power | 1 | Power switch side A | Confirmed |
+| 36 | Power | 2 | Power switch side B | Confirmed |
+| 37 | VOL | 1 | Volume signal | up/down unconfirmed |
+| 38 | VOL | 2 | Volume signal | up/down unconfirmed |
+| 39 | SPK | 2 | Speaker + | Confirmed |
+| 40 | SPK | 1 | Speaker - | Confirmed |
 
-Expected usage: ~15-18 of 40 pins. Unused pins: note but don't assume spare.
+## Ground
 
-## Verification procedure
+Shared ground net: IDC **14, 18** confirmed; **29, 30, 31, 32** probable
+(each still needs a beep-to-14 check).
 
-1. Unplug ribbon from main board (dead board = safe, no power).
-2. Work deck-side: identify each white plug, photograph it with wire colors.
-3. Joystick: the plug carries the LEFT and RIGHT switch pairs. Find the
-   shared pin of each pair, then tilt the stick to confirm which pair is
-   which direction.
-4. Buttons: beep each 2-pin plug, press to confirm.
-5. Speaker: measure resistance across the pair (~4-8 ohm = speaker, not a
-   switch).
-6. Power rails: with ribbon unplugged there is no voltage — identify 12 V/5 V
-   pins by tracing deck traces from the LED-kit/power splitter connector
-   instead, or power up briefly with the old board if it still runs.
-7. Map each deck signal to its ribbon conductor by beeping deck plug pin ->
-   ribbon contact at the IDC end. Record conductor numbers here.
-8. Cross-check: two independent mappings before trusting a pin (typo guard).
+Connector ground pins: Start P1 pin 2, Start P2 pin 2, FIRE pin 2,
+Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 
-## 9K mapping (draft, after verification)
+## Unused / not on the ribbon
 
-- Every switch line -> 9K GPIO, 3.3 V, internal pull-up enabled, switch closes
-  to GND. Commons -> GND.
-- Speaker pair -> carrier amp output (stock speaker is 8 ohm).
-- +12 V -> carrier power in. +5 V -> spare/ignore (carrier makes its own).
-- Galaga game needs: LEFT/RIGHT + FIRE + START. Everything else is bonus.
+- IDC 19, 20: Down/UP connector switches — **not used on Galaga** (2-way)
+- IDC 1-10, 13, 15-17, 24-28, 33, 34: not traced, probably unused (shared
+  board: Pac-Man 4-way stick and Space Invaders use some of these)
+- **No +12 V / +5 V on the ribbon** — the deck is passive switches only.
+  Power rails seen on decks (LED-button kits) must arrive by a separate
+  path. Consequence for the rebuild: **carrier takes 12 V straight from the
+  brick** (as designed) and makes its own 5 V.
+
+## Open items (close these on the bench)
+
+1. **Pin-1 orientation of CON1** — critical: if flipped, all numbers mirror.
+   Confirm against the ribbon's red stripe / connector triangle mark.
+2. Left vs Right: tilt the stick left/right while beeping IDC 21/22 to
+   connector 5 pin 1/3.
+3. VOL+ vs VOL-: press each button while beeping IDC 37/38.
+4. Grounds: beep IDC 29-32 to IDC 14.
+
+## 9K mapping (draft)
+
+- Switch lines (11, 12, 21, 22, 23) -> 9K GPIO, 3.3 V, internal + external
+  10 k pull-up, switch closes to GND (14/18/29-32) -> GND.
+- LEFT/RIGHT + FIRE + START1 are all Galaga needs; START2 and VOL +/- are
+  spares (carrier uses the amp's own analog pot for volume).
+- Speaker pair (39/40) -> carrier PAM8403 output.
+- Power switch (35/36) -> in series with the carrier's 12 V input, so the
+  deck's OFF/ON rocker stays the machine's power switch.
+- Galaga game needs: LEFT/RIGHT + FIRE + START 1P. Everything else is bonus.

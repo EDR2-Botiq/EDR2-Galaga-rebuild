@@ -50,23 +50,12 @@ Build the bitstream (converts ROMs from `ROMS/galaga` and runs Gowin synthesis +
 
 Output bitstream: `build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
 
-Program Tang Nano 9K SRAM (volatile) or internal Flash:
+Program the Tang Nano 9K with the **Gowin Programmer GUI** (verified working on this board, 2026-12-05):
+Access Mode **Embedded Flash Mode**, Operation **embFlash Erase,Program**, file `build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
+(see `docs/img/gowin-programmer-embflash.png`). The GUI reaches the board as cable `USB Debugger A` at 15 MHz.
 
-```powershell
-# SRAM (fast test)
-& 'C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe' --device GW1NR-9C --operation_index 2 --fsFile 'build\galaga_tn9k\impl\pnr\galaga_tn9k.fs'
-
-# External SPI Flash (persistent, bscan)
-& 'C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe' --device GW1NR-9C --operation_index 13 --fsFile 'build\galaga_tn9k\impl\pnr\galaga_tn9k.fs'
-
-# Internal Flash (persistent)
-& 'C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe' --device GW1NR-9C --operation_index 6 --fsFile 'build\galaga_tn9k\impl\pnr\galaga_tn9k.fs'
-```
-
-## ROMs
-
-Not included. Copy your own Galaga ROM set into `ROMS/galaga/` (git-ignored) before building.
-
-## Provenance / licensing
-
-RTL was ported from the ACG525 Galaga project; `rtl/third_party/hdmi` is MIT (see its `LICENSE-MIT`). Confirm the upstream license of the ported core before redistributing.
+Notes from bring-up:
+- The board boots from the **embedded** flash. Writing the external SPI flash (operation 13) verifies but the board does not boot from it.
+- `programmer_cli` with its default cable (`Gowin USB Cable(FT2CH)` at 2.5 MHz) failed embedded-flash writes. Close the GUI first (it holds the USB cable), then use `--cable-index 4 --location <usb location from --scan-cables F> --frequency 15000000`. The CLI route is untested end to end.
+- SRAM load (volatile, quick test): `--operation_index 2`.
+- Set `PYTHONIOENCODING=utf-8` if the CLI crashes with a `surrogateescape` error.

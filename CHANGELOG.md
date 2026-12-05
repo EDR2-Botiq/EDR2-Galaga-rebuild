@@ -31,6 +31,12 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **FPGA core integrated** (`fpga/tn9k/`): standalone Tang Nano 9K Galaga
+  prototype (3x TV80 Z80, 06xx/51xx/54xx behavioral customs, tilemap +
+  64 sprites + starfield, 3-voice WSG + IIR filter, 720x480p59.94 HDMI with
+  48 kHz HDMI audio, rotated 2x viewport). Builds clean in Gowin
+  (78% logic, 24/26 BSRAM). ROMs not included. Not yet bench-tested on this
+  repo's hardware.
 - **NFC coin insert proposed** (`docs/nfc-coin.md`): tap-to-play tokens
   (3D-printed shell + NFC sticker), 1 tap = 1 credit / special tokens = 3
   credits; carrier reserves J5 reader header, pin budget now ~21/35

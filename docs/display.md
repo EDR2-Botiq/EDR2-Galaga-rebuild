@@ -68,6 +68,10 @@ On-arrival bench test (before any cabinet wiring):
 
 ### Rotation note
 
+> Prototype status (`fpga/tn9k`): renders a 2x pre-rotated 576x448 viewport in a
+> 720x480p59.94 HDMI frame, not the 1280x1024 x4 layout below. Re-targeting to
+> the panel scaler's accepted format awaits the driver-board bench test.
+
 The panel stays rotated 90 deg in the cabinet; the scaler cannot rotate.
 The FPGA video module will render the portrait 224x288 game **pre-rotated**
 into the landscape HDMI frame (x/y swap at VRAM readout) so it appears

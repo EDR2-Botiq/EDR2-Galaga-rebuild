@@ -18,7 +18,7 @@ Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former
 | DSP | 3.25 | 10 | 33% |
 | rPLL | 1 | 2 | 50% |
 
-Timing: **0 setup violations, 0 hold violations** (`pixel_clk` Fmax 41.5 MHz vs 27 MHz, `video_clk` Fmax 42.0 MHz vs 6.75 MHz, `cpu_clk` Fmax 17.6 MHz vs 3.375 MHz).
+Timing: **0 setup violations, 0 hold violations** (`pixel_clk` Fmax 41.5 MHz vs 27 MHz, `video_clk` Fmax 42.0 MHz vs 6.08 MHz, `cpu_clk` Fmax 17.6 MHz vs 3.04 MHz (figures carried over from the original repo; not re-verified after integration)).
 
 ## Tang Nano 9K Pinout
 

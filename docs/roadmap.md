@@ -27,21 +27,25 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [ ] **3.1 Toolchain baseline** — Gowin EDA + programmer running, blink +
   TN9K_HDMI example build passes on our board (prior art: `EDR2-Botiq/TN9K_HDMI`)
   [ACTIVE — board ordered 2026-12-02 by Terence Ang]
-- [ ] **3.2 Clocks** — 27 MHz osc -> PLLs for 3.072 MHz (CPU), 6.144 MHz
-  (pixel), HDMI TMDS clock. Accept: clock-domain report clean
-- [ ] **3.3 HDMI frame** — static test pattern at the chosen format, pre-rotated
+- [x] **3.2 Clocks** — prototype: one rPLL 27 -> 135 MHz TMDS; video 6.0765 MHz /
+  CPU 3.038 MHz via NCO locked to the 59.94 Hz HDMI frame (`fpga/tn9k`).
+  Timing report to be re-checked on hardware
+- [~] **3.3 HDMI frame** — prototype outputs 720x480p59.94, 2x rotated 576x448
+  viewport; panel scaler format (1280x1024) still to be matched/tested.
+  Original item: — static test pattern at the chosen format, pre-rotated
   portrait layout drawn on screen. Accept: correct image on the cab panel
-- [ ] **3.4 Z80 integration** — pick core (TV80/T80-class Verilog), instantiate
+- [x] **3.4 Z80 integration** (prototype: 3x TV80, `galaga_cpu_board.sv`; sim TBs in `fpga/tn9k/sim`) — — pick core (TV80/T80-class Verilog), instantiate
   3x, MAME memory map (galaga_map: ROM at 0x0000, videoram 0x8000, work RAM
   0x8800/9000/9800, I/O 0x7000), shared-bus arbitration for the 3-CPU design
-- [ ] **3.5 Video pipeline** — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
+- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 4-line ring buffer; MAME screenshot comparison still open) — — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
   1-scanline delay), color PROM palette + LUT lookup, starfield per 05xx
   behavior. Accept: matches MAME screenshots on known frames
-- [ ] **3.6 ROM loading** — user-provided ROM set converted to a flash image;
+- [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
+  (`tools/Prepare-GalagaRoms.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
-- [ ] **3.7 Input/I-O** — 51xx register-level re-implementation reading carrier
+- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO, S1 = auto coin+start; DIP defaults via `dip_a/b`) — — 51xx register-level re-implementation reading carrier
   GPIO (pull-ups + debounce); free-play DIP defaults
-- [ ] **3.8 Sound** — WSG 3-voice; 54xx explosion generator via discrete model
+- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio; I2S/PCM5102 not implemented) — — WSG 3-voice; 54xx explosion generator via discrete model
   (MAME `galaga_discrete` as reference); I2S -> PCM5102. Accept: recognizable
   Galaga theme + shots/explosions on real speaker
 - [ ] **3.9 Playable milestone** — attract mode + full game on desk bench

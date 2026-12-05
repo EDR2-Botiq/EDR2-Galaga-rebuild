@@ -3,7 +3,7 @@ Licensing
 
 | Content | License |
 |---------|---------|
-| FPGA RTL, carrier board design files, scripts (future `fpga/`, `hardware/`) | MIT — see `LICENSE` |
+| FPGA RTL, carrier board design files, scripts (`fpga/`, future `hardware/`; `fpga/tn9k/rtl/third_party/` keeps its own MIT notices; upstream license of the ACG525-derived core is unconfirmed) | MIT — see `LICENSE` |
 | Documentation, photos, diagrams (`docs/`, `photos/`) | CC BY-SA 4.0 |
 | Third-party references (panel datasheet, MAME-derived facts) | Remain property of their owners; see `docs/references.md` |
 

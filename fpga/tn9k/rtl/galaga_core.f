@@ -1,0 +1,12 @@
++define+TV80_REFRESH
+rtl/third_party/tv80/tv80s.v
+rtl/third_party/tv80/tv80_core.v
+rtl/third_party/tv80/tv80_alu.v
+rtl/third_party/tv80/tv80_mcode.v
+rtl/third_party/tv80/tv80_reg.v
+rtl/galaga_cpu_board.sv
+rtl/galaga_io_06xx.sv
+rtl/galaga_sound.sv
+rtl/galaga_video.sv
+rtl/galaga_palette.sv
+rtl/galaga_core.sv

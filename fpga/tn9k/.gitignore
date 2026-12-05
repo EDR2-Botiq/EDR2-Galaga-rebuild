@@ -1,0 +1,5 @@
+build/
+*.fs
+*.log
+ROMS/galaga/*
+!ROMS/galaga/README.md

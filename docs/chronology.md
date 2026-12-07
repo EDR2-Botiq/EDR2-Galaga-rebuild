@@ -23,4 +23,5 @@ docs/photos where they live in the repo.
 | 14a | 2026-12-05 | **FPGA core prototype integrated** as `fpga/tn9k/` (from standalone TN9K-Galaga); Gowin build verified from the new location. Differs from earlier plan: 720x480p HDMI + HDMI audio, ROMs baked into BRAM. → `fpga/tn9k/README.md` |
 | 14b | 2026-12-05 | **HDMI→LVDS driver board kit arrived.** Bench test (`docs/display.md`) pending. |
 | 14c | 2026-12-07 | **Controls verified in game** on the actual machine by Victor, Billy and Terence: stick directions correct (`joy_n[0]`/IDC 21 = Left, `joy_n[1]`/IDC 22 = Right), FIRE and START 1P buttons confirmed. L/R bench item closed. → `docs/controls-pin-map.md`, `docs/controls-pinout.md` |
+| 14d | 2026-12-07 | **Field note:** after a few games the direction stick feels a bit sticky. Directions still register correctly, so it is mechanical (stock 2-way stick), not wiring/RTL. Follow-up: clean and silicone-lube the shaft, inspect microswitches and dust cover; replacement stick is the fallback. |
 | 15 | — | **Upcoming:** driver-board bench test · 3 trace bench items (pin-1 orientation, VOL polarity, grounds) · carrier schematic · FPGA core (phase 3) |

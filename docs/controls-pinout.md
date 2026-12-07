@@ -46,6 +46,15 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
   path. Consequence for the rebuild: **carrier takes 12 V straight from the
   brick** (as designed) and makes its own 5 V.
 
+## Physical condition (deck)
+
+- 2026-12-07, after the first few games (Victor, Billy, Terence): the
+  direction stick feels a bit sticky. Electrical directions verified correct,
+  so the cause is mechanical — shaft/bushing friction, gummy factory grease,
+  or the microswitches. Follow-up: clean the shaft, re-lube with silicone
+  spray (not WD-40 on plastic), inspect the dust cover and microswitch
+  actuators; if it stays sticky, budget a replacement 2-way stick.
+
 ## Open items (close these on the bench)
 
 1. **Pin-1 orientation of CON1** — critical: if flipped, all numbers mirror.

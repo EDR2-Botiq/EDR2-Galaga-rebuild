@@ -27,7 +27,7 @@ The project covers two workstreams:
 | Version | **v0.1.0** (docs milestone — see CHANGELOG.md) |
 | Project lead | Tang Swee Seng ([@sweesengtang](https://github.com/sweesengtang)) |
 | Support | Terence Ang ([@terenceang](https://github.com/terenceang)) |
-| Contributors | [@the-observer07](https://github.com/the-observer07) · new members welcome — see Contributing below |
+| Contributors | [@the-observer07](https://github.com/the-observer07) · Victor Wee · Billy Tan · new members welcome — see Contributing below |
 
 Contributor access is managed by the project lead. All work goes through pull
 requests reviewed by the lead or support.
@@ -105,6 +105,7 @@ Full set in `photos/`.
 ## Credits
 
 - **Control pinout traced by Tang Swee Seng** ([@sweesengtang](https://github.com/sweesengtang)), Dec 2026 — first public documentation of the Arcade1Up Gen1 deck ribbon (`docs/controls-pinout.md`)
+- **Controls verified in game by Victor Wee and Billy Tan** (with Terence Ang), Dec 2026 — first bench play sessions on the actual machine: stick directions, FIRE and START 1P confirmed (`docs/controls-pin-map.md`, chronology 14c–14d)
 - Machine photos: Tang Swee Seng, Terence Ang
 - Original Galaga hardware facts: MAME project (`docs/references.md`)
 - Panel interface: AUO datasheet + community research (`docs/references.md`)

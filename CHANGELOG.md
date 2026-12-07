@@ -31,6 +31,26 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **EasyEDA Pro + official MCP adopted** (`docs/easyeda-mcp.md`): carrier
+  board toolchain corrected from the Std/online editor to the **Pro desktop
+  client** (v4.1.70+ required for the built-in `easyeda-pro` CLI; team runs
+  4.1.126). The client's own `--mcp stdio` server is wired into OpenCode and
+  verified live (`easyeda-pro doctor` green, command tree responding).
+  Contributors: use Pro desktop, keep the editor running, follow the CLI-for-AI
+  guide; power path and ribbon protection stay human-reviewed
+- **Audio architecture: dual path** (2026-12-07) — Path 1: HDMI audio
+  extracted by the LCD driver board → jumper → PAM8403 → speaker (primary).
+  Path 2: 9K I2S (RTL keeps driving pins 19/20/21) → PCM5102 module → same
+  jumper → PAM8403 (fallback, **DNP if HDMI audio passes bench**). 1x3
+  jumper header JAUD selects; docs updated (`adapter-pcb.md`, `pin-sheet.md`,
+  roadmap 3.8) — **bench must confirm the driver board exposes an audio
+  output** (`docs/display.md` test)
+- **EasyEDA Pro carrier schematic started** (`hardware/Galaga Rebuild/`,
+  via the official MCP): 5-page structure, power page placed (barrel jack,
+  PTC + SS34 protection, LM2596 module header, 12 V daisy-chain out),
+  J4 IDC40 2.54 mm + full 40-pin breakout headers with net labels,
+  spare headers. Corrected the toolchain line in `docs/adapter-pcb.md`
+  (Pro desktop, not Std/online)
 - **Bench pin sheet** (`docs/pin-sheet.md`): one-page technician reference —
   ribbon hookup table, NFC/I2S wiring, DIP quick tables with factory ON
   patterns, full pin list, bench checklist
@@ -47,8 +67,8 @@ board concept locked, trace session packaged.
   NFC coin tap input (pin 36, PN532 reader circuit) — 1 tap =
   `NFC_COINS_PER_TAP` coins (parameter, default 1), no auto start; two 8-way
   physical DIP banks (16 pins, active-low, latched while the core is in
-  reset) replacing the hardcoded `8'hF4`/`8'h97`; I2S output (pins 19/20/21)
-  for the carrier PCM5102 DAC. Pin budget ~28 of ~35
+  reset); I2S output (pins 19/20/21) kept as spare — audio path now rides
+  the HDMI stream to the driver board. Pin budget ~28 of ~35
 - **Controls verified in game** (2026-12-07, Victor/Billy/Terence) through
   the TN9K prototype on the actual machine: stick L/R directions correct,
   FIRE and START 1P buttons work (`docs/controls-pin-map.md`,

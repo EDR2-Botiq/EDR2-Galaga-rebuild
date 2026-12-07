@@ -5,10 +5,12 @@ and electrically. The Tang Nano 9K plugs onto it; the cabinet's original
 40-pin IDC deck plug, power, and speakers plug into it. No cutting, fully
 reversible, stock-looking install for public display.
 
-**Toolchain: EasyEDA** (standard edition, online editor). Design files will
-live in `hardware/` as EasyEDA project exports (JSON) plus PDF/Gerber
-snapshots for people without the tool. EasyEDA's LCSC integration lets us
-pick in-stock parts for the BOM directly.
+**Toolchain: EasyEDA Pro** (desktop client v4.1.70+, with its built-in
+CLI/MCP server so AI agents can drive schematic/PCB/DRC/Gerber work — setup
+and rules: `docs/easyeda-mcp.md`; installed on Terence's machine 2026-12-07,
+v4.1.126). Design files will live in `hardware/` as EasyEDA project exports
+(JSON) plus PDF/Gerber snapshots for people without the tool. EasyEDA's
+LCSC integration lets us pick in-stock parts for the BOM directly.
 
 **Fabrication: JLCPCB** (EasyEDA exports go straight to JLCPCB ordering).
 Proposed fab specs:
@@ -121,19 +123,31 @@ Status: **proposed** — layout starts after the trace session fills
      driver ~1.3 A + 5 V rail ~1 A reflected to 12 V side ~= 2.2 A peak.
      If the stock brick is only 2 A, either downsize expectations or swap to
      a quality 12 V 3-4 A brick (record decision).
-4. **Audio** (decided design)
-   - 9K I2S (BCLK/LRCLK/DATA, 3.3 V logic, PCM5102's internal PLL means no
-     MCLK needed) -> **PCM5102 DAC module** -> **PAM8403 amp module with
-     built-in volume pot** (the common green 5 V board, PAM8403 数字功放板,
-     photo: `photos/amp-pam8403-module.png`) -> IDC speaker pins (stock mono speaker,
-     ~8 ohm; one amp channel, second channel spare — use both if the cab
-     turns out to have two speakers)
+4. **Audio** (revised 2026-12-07 — dual path, populated per bench result)
+   - **Path 1 (primary):** 9K HDMI audio -> **LCD driver board** (the
+     HDMI/VGA scaler extracts the 48 kHz PCM the TN9K core embeds in the
+     HDMI stream) -> analog audio out -> **J-AMP terminal** -> **PAM8403
+     amp module with built-in volume pot (off the carrier)** -> speaker
+     (stock mono, ~8 ohm)
+   - **Path 2 (fallback, DNP option):** 9K I2S (BCLK/LRCLK/DATA, pins
+     19/20/21, pins stay driven by the RTL) -> **PCM5102 module** ->
+     **SB1 solder jumper** -> same PAM8403. If the bench test confirms the
+     driver board extracts audio, the PCM5102 module is **not populated**
+     (DNP); the carrier still carries the header so it can be fitted later
+   - **PAM8403 amp and speaker are OFF the carrier** (mounted in the cab).
+     The carrier provides two terminals only: **J-AMP** (audio + GND to the
+     amp) and **J-SPK** (speaker return wired to IDC 39/40 nets, so the
+     stock deck speaker harness stays untouched)
+   - Selection: **SB1 solder jumper pads** in series with the PCM path —
+     trace bridged = PCM path active; **cut = HDMI-audio only** (ship
+     bridged only if the PCM5102 is fitted; the driver-board audio path is
+     hard-wired and always live)
+   - Bench decision point (`docs/display.md`): does the driver board expose
+     an audio output? HDMI audio works -> fit nothing extra and **cut SB1**;
+     not -> fit the PCM5102 module and keep SB1 bridged
    - Volume = the amp module's own integrated pot: no separate pot needed on
      the carrier. Mount the module so the knob is reachable (rear-panel
      extension shaft or an internal access hole) for venue set-and-forget.
-   - HDMI audio considered and dropped: would require audio clock/CUI packet
-     generation in the core plus audio-out support on the LCD scaler board —
-     complexity and unknowns for zero benefit over I2S.
 5. **Protection (public-use machine)** — 220-470 R series + ESD/TVS arrays on
    every control input from the IDC; reverse-polarity/fuse on 12 V in.
 6. **Extras** — power LED, spare IDC pins broken out for marquee LEDs /
@@ -155,11 +169,11 @@ BL702 gives USB-JTAG **and** USB-UART.
 
 | Function | 9K pins |
 |---|---|
-| HDMI video | 0 (onboard connector) |
+| HDMI video | 0 (onboard connector) — audio rides the same HDMI stream to the driver board |
 | Controls in (L/R, FIRE, START 1P, START 2P, coin) | 5 |
 | VOL 3-position switch lines A/B | 2 |
 | NFC coin tap pulse (J5; full PN532 interface would add ~3 more) | 1 |
-| I2S audio (BCLK/LRCLK/DATA) | 3 |
+| I2S (spare — audio now via driver board; kept as fallback/debug breakout) | 3 |
 | DIP switch banks 2x8 | 16 |
 | Debug UART (BL702) | 2 |
 | Status LED out | 1 |
@@ -190,7 +204,8 @@ Final pin assignment from the official 9K bit-map before layout.
       the brick (as designed)
 - [ ] Speaker impedance/rating
 - [ ] Mounting: hole pattern / standoffs to the cab's board shelf
-- [ ] Create EasyEDA project: schematic from this doc's block diagram, LCSC
+- [ ] Create EasyEDA **Pro** project (`docs/easyeda-mcp.md`): schematic from
+      this doc's block diagram, LCSC
       part selection (LM2596 module or discrete, PCM5102, PAM8403 w/ pot,
       2x20 box header, SS34, ESD arrays), board outline per mounting holes
 

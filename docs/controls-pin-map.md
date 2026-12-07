@@ -39,7 +39,7 @@ carrier's PCM5102 uses pins 19/20/21.
 | `nfc_coin_n` | 36 | 3.3V | NFC coin tap pulse (PN532 reader circuit) |
 | `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 43, 44 | 3.3V | RTL bank `dip_a_n` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see `docs/dip-switches.md` |
 | `dip_b_n[0..7]` | 45, 46, 47, 51, 27, 28, 29, 30 | 3.3V | RTL bank `dip_b_n` = original **DIPSW A**: coinage, bonus life, lives — see `docs/dip-switches.md` |
-| `i2s_bclk/lrclk/dout` | 19 / 20 / 21 | 3.3V | I2S to carrier PCM5102 (46.875 kHz, 16-bit) |
+| `i2s_bclk/lrclk/dout` | 19 / 20 / 21 | 3.3V | I2S spare output (46.875 kHz) — audio path is now HDMI→driver board; I2S = fallback only |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | PLL lock, Left, Right, Fire, Coin/Start, heartbeat (active-low) |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | TMDS clock |
 | `hdmi_data_p/n[0..2]` | 71/70, 73/72, 75/74 | 3.3V | TMDS data 0, 1, 2 |

@@ -65,18 +65,22 @@ as 50 ms coin pulses 100 ms apart. **Taps never auto-start** — the player
 presses START 1P or 2P. (Full PN532 UART interface is reserved for later;
 pins TBD, see `docs/nfc-coin.md`.)
 
-### I2S audio → carrier PCM5102 DAC
+### I2S audio pins (pins 19/20/21) — dual-path option, DNP per bench
 
-| DAC input | FPGA pin | Signal |
-|---|---:|---|
-| BCK | 19 | `i2s_bclk` — 2.25 MHz |
-| LRCK / WS | 20 | `i2s_lrclk` — 46.875 kHz frame |
-| DIN | 21 | `i2s_dout` — 16-bit data |
-| SCK | **tie to GND** | PCM5102 runs in PLL mode (no MCLK needed) |
-| VIN / GND | 3.3 V / GND | — |
+Audio has **two paths** converging on the **off-board PAM8403 amp** (the
+amp module and speaker mount in the cab, not on the carrier), selected by
+**SB1 solder jumper pads** in series with the PCM path:
 
-HDMI carries audio too; I2S feeds the cabinet speaker chain via the PAM8403
-amp.
+- **Path 1 (default):** HDMI stream → LCD driver board extracts the embedded
+  48 kHz PCM → analog → `J-AMP` terminal → off-board amp → speaker (its
+  speaker return uses `J-SPK` wired to IDC 39/40 — stock deck harness).
+  Always live; hard-wired past SB1.
+- **Path 2 (fallback):** the RTL's I2S transmitter (`i2s_bclk` 19,
+  `i2s_lrclk` 20, `i2s_dout` 21) → PCM5102 module header (carried on the
+  PCB, fitted only if needed) → `SB1` → same amp. **If Path 1 works, leave
+  the PCM5102 unfitted and cut the SB1 trace.**
+
+The bench display test (`docs/display.md`) decides which path ships.
 
 ---
 

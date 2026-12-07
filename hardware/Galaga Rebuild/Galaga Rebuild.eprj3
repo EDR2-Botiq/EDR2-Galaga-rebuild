@@ -1,0 +1,126 @@
+{
+  "name": "Galaga Rebuild",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-07 10:34:36",
+  "updated_at": "2026-12-07 10:34:36",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "5a47eeb4d86c29a1",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "2518d40dddc2ba3e": {
+        "uuid": "2518d40dddc2ba3e",
+        "title": "Carrier",
+        "zIndex": 11
+      }
+    },
+    "schematics": {
+      "599a0f829a42e96e": {
+        "uuid": "599a0f829a42e96e",
+        "name": "Carrier",
+        "board": "2518d40dddc2ba3e",
+        "source": "",
+        "version": "1796623993199",
+        "updateTime": 1796623993199
+      }
+    },
+    "sheets": {
+      "eccb312786969da7": {
+        "uuid": "eccb312786969da7",
+        "title": "01-Power",
+        "schematic_uuid": "599a0f829a42e96e",
+        "zIndex": 1,
+        "source": "",
+        "version": "1796618879629",
+        "updateTime": 1796618879629
+      },
+      "0440bdc6a555bec0": {
+        "uuid": "0440bdc6a555bec0",
+        "title": "02-J3-Socket",
+        "schematic_uuid": "599a0f829a42e96e",
+        "zIndex": 2,
+        "source": "",
+        "version": "1796623993199",
+        "updateTime": 1796623993199
+      },
+      "1eff45ca725c29b5": {
+        "uuid": "1eff45ca725c29b5",
+        "title": "03-J4-Ribbon",
+        "schematic_uuid": "599a0f829a42e96e",
+        "zIndex": 3,
+        "source": "",
+        "version": "1796615006640",
+        "updateTime": 1796615006640
+      },
+      "118e38fc1d91edd4": {
+        "uuid": "118e38fc1d91edd4",
+        "title": "04-Extras",
+        "schematic_uuid": "599a0f829a42e96e",
+        "zIndex": 5,
+        "source": "",
+        "version": "1796618057330",
+        "updateTime": 1796618057330
+      },
+      "f518795ed087c973": {
+        "uuid": "f518795ed087c973",
+        "title": "05-Audio-Optional",
+        "schematic_uuid": "599a0f829a42e96e",
+        "zIndex": 6,
+        "source": "",
+        "version": "1796618900623",
+        "updateTime": 1796618900623
+      }
+    },
+    "pcbs": {
+      "d636d05a8b35cecf": {
+        "uuid": "d636d05a8b35cecf",
+        "title": "PCB1",
+        "board": "2518d40dddc2ba3e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1796625251056",
+        "updateTime": 1796625251056
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "5a47eeb4d86c29a1",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,497 @@
+2026-12-07 12:34:17[Warn] : The wire $1N4 $1N4 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N5 $1N5 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N29 $1N29 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N30 $1N30 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N31 $1N31 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N34 $1N34 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N35 $1N35 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N37 $1N37 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N39 $1N39 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N40 $1N40 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N44 $1N44 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N46 $1N46 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N47 $1N47 is a free network with no pins attached.
+2026-12-07 12:34:17[Warn] : The wire $1N3 $1N3 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N6 $1N6 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N9 $1N9 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N10 $1N10 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N23 $1N23 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N25 $1N25 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N27 $1N27 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N33 $1N33 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N36 $1N36 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $1N42 $1N42 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $6N18 $6N18 is a single network connected to only one component pin.
+2026-12-07 12:34:17[Warn] : The wire $6N20 $6N20 is a single network connected to only one component pin.
+2026-12-07 12:34:18[Info] : NetFlag $1I12 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $1I13 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $1I14 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $1I15 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $1I16 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $1I19 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +12V is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : The property "Designator" of Component CON-PCMAUD doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:34:18[Info] : The property "Designator" of Component J-AMP doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:34:18[Info] : The property "Designator" of Component J-SPK doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins CON-PCMAUD.3(3)、$6I9P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins CON-PCMAUD.4(4)、$6I10P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins J-AMP.3(3)、$6I11P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins J-AMP.4(4)、$6I12P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I22P15(Pin1)、$6I28P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I23P15(Pin1)、$6I29P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I24P15(Pin1)、$6I30P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I25P15(Pin1)、$6I31P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I26P15(Pin1)、$6I32P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Fatal Error] : The endpoints of pins $6I27P15(Pin1)、$6I33P15(Pin1) overlap and are not connected.
+2026-12-07 12:34:18[Info] : NetFlag $6I7 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I8 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I9 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I10 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I11 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I12 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I22 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I23 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I24 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I25 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I26 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I27 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I28 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I29 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I30 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I31 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I32 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I33 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : NetFlag $6I34 is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +5V is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel I2S_BCLK is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel I2S_LRCLK is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel I2S_DOUT is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_L is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_R is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_L is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_L_IN is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_R is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_R_IN is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_L_IN is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel AUD_R_IN is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel I2S_BCLK is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:34:18[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:34:18[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : C2.2,H9.1,H9.2,H9.3,H9.4,H9.5,H9.6,H9.7,H9.8,H10.1,H10.2,H10.3,H10.4,H10.5,H10.6,H10.7,H10.8,CON-PCMAUD.3,CON-PCMAUD.4,J-AMP.3,J-AMP.4,U3.3,U3.9,U3.10,U3.11,U3.12,U3.13,U3.14,U3.15,U3.16
+2026-12-07 12:34:18[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : U3.17,U3.19,J-SPK.1,J-SPK.2
+2026-12-07 12:35:44[Warn] : The wire $1N4 $1N4 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N5 $1N5 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N29 $1N29 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N30 $1N30 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N31 $1N31 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N34 $1N34 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N35 $1N35 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N37 $1N37 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N39 $1N39 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N40 $1N40 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N44 $1N44 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N46 $1N46 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N47 $1N47 is a free network with no pins attached.
+2026-12-07 12:35:44[Warn] : The wire $1N3 $1N3 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N6 $1N6 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N9 $1N9 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N10 $1N10 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N23 $1N23 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N25 $1N25 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N27 $1N27 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N33 $1N33 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N36 $1N36 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $1N42 $1N42 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $6N18 $6N18 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Warn] : The wire $6N20 $6N20 is a single network connected to only one component pin.
+2026-12-07 12:35:44[Info] : NetFlag $1I12 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : NetFlag $1I13 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : NetFlag $1I14 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : NetFlag $1I15 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : NetFlag $1I16 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : NetFlag $1I19 is not connected to wire or bus.
+2026-12-07 12:35:44[Info] : Netlabel +12V is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : The property "Designator" of Component CON-PCMAUD doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:35:45[Info] : The property "Designator" of Component J-AMP doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:35:45[Info] : The property "Designator" of Component J-SPK doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins CON-PCMAUD.3(3)、$6I9P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins CON-PCMAUD.4(4)、$6I10P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins J-AMP.3(3)、$6I11P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins J-AMP.4(4)、$6I12P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I22P15(Pin1)、$6I28P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I23P15(Pin1)、$6I29P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I24P15(Pin1)、$6I30P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I25P15(Pin1)、$6I31P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I26P15(Pin1)、$6I32P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Fatal Error] : The endpoints of pins $6I27P15(Pin1)、$6I33P15(Pin1) overlap and are not connected.
+2026-12-07 12:35:45[Info] : NetFlag $6I7 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I8 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I9 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I10 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I11 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I12 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I22 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I23 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I24 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I25 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I26 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I27 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I28 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I29 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I30 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I31 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I32 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I33 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : NetFlag $6I34 is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +5V is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel I2S_BCLK is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel I2S_LRCLK is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel I2S_DOUT is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_L is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_R is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_L is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_L_IN is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_R is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_R_IN is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_L_IN is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel AUD_R_IN is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel +3V3_ISO is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel I2S_BCLK is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:35:45[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:35:45[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : C2.2,H9.1,H9.2,H9.3,H9.4,H9.5,H9.6,H9.7,H9.8,H10.1,H10.2,H10.3,H10.4,H10.5,H10.6,H10.7,H10.8,CON-PCMAUD.3,CON-PCMAUD.4,J-AMP.3,J-AMP.4,U3.3,U3.9,U3.10,U3.11,U3.12,U3.13,U3.14,U3.15,U3.16
+2026-12-07 12:35:45[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : U3.17,U3.19,J-SPK.1,J-SPK.2
+2026-12-07 12:37:42[Warn] : The wire $1N4 $1N4 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N5 $1N5 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N29 $1N29 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N30 $1N30 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N31 $1N31 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N34 $1N34 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N35 $1N35 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N37 $1N37 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N39 $1N39 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N40 $1N40 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N44 $1N44 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N46 $1N46 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N47 $1N47 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $6N28 $6N28 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $6N29 $6N29 is a free network with no pins attached.
+2026-12-07 12:37:42[Warn] : The wire $1N3 $1N3 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N6 $1N6 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N9 $1N9 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N10 $1N10 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N23 $1N23 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N25 $1N25 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N27 $1N27 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N33 $1N33 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N36 $1N36 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $1N42 $1N42 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $6N18 $6N18 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire $6N20 $6N20 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire I2S_BCLK $6N34 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire SPK_N $6N40 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Warn] : The wire SPK_P $6N39 is a single network connected to only one component pin.
+2026-12-07 12:37:42[Info] : NetFlag $1I12 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $1I13 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $1I14 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $1I15 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $1I16 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $1I19 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel +12V is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC05 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC06 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC24 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC04 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC07 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC27 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC28 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC08 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC10 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel SPK_N is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel SPK_P is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel VOL_B is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC19 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC20 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel VOL_A is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC34 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel PWRSW_A is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel PWRSW_B is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC09 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC15 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC16 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC17 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC33 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC13 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC25 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC26 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel FIRE is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC03 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel START2 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel START1 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel LEFT is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel RIGHT is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC02 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : Netlabel IDC01 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : The property "Designator" of Component CON-PCMAUD doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:37:42[Info] : The property "Designator" of Component J-AMP doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:37:42[Info] : The property "Designator" of Component J-SPK doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I22P15(Pin1)、$6I28P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I23P15(Pin1)、$6I29P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I24P15(Pin1)、$6I30P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I25P15(Pin1)、$6I31P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I26P15(Pin1)、$6I32P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Fatal Error] : The endpoints of pins $6I27P15(Pin1)、$6I33P15(Pin1) overlap and are not connected.
+2026-12-07 12:37:42[Info] : NetFlag $6I7 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I8 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I22 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I23 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I24 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I25 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I26 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I27 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I28 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I29 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I30 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I31 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I32 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I33 is not connected to wire or bus.
+2026-12-07 12:37:42[Info] : NetFlag $6I34 is not connected to wire or bus.
+2026-12-07 12:37:42[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : C2.2,H9.1,H9.2,H9.3,H9.4,H9.5,H9.6,H9.7,H9.8,H10.1,H10.2,H10.3,H10.4,H10.5,H10.6,H10.7,H10.8,U3.14,U3.15
+2026-12-07 12:41:45[Warn] : The wire $1N13 $1N13 is a free network with no pins attached.
+2026-12-07 12:41:45[Warn] : The wire $6N28 $6N28 is a free network with no pins attached.
+2026-12-07 12:41:45[Warn] : The wire $6N29 $6N29 is a free network with no pins attached.
+2026-12-07 12:41:45[Warn] : The wire $1N9 $1N9 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire $1N10 $1N10 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire $6N18 $6N18 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire $6N20 $6N20 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire I2S_BCLK $6N34 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire SPK_N $6N40 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : The wire SPK_P $6N39 is a single network connected to only one component pin.
+2026-12-07 12:41:45[Warn] : Global net +12V,+5V,GND is shorted, please check : $1N3,$1N22,$3N18,$3N29,$3N30,$3N31,$3N32,$3N14,$6N6,$6N16,$6N35,$6N36,$6N37,$6N38
+2026-12-07 12:41:45[Info] : NetFlag $1I12 is not connected to wire or bus.
+2026-12-07 12:41:45[Info] : NetFlag $1I13 is not connected to wire or bus.
+2026-12-07 12:41:45[Warn] : The name of the Netflag +5V($1I17) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag +5V($1I18) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Info] : NetFlag $1I14 is not connected to wire or bus.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I15) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Info] : NetFlag $1I16 is not connected to wire or bus.
+2026-12-07 12:41:45[Info] : NetFlag $1I19 is not connected to wire or bus.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I33) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I35) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I36) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I37) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I40) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I41) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I45) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I46) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:45[Warn] : The name of the Netflag GND($1I47) does not match the name +12V of the connected Wire.
+2026-12-07 12:41:46[Info] : The property "Designator" of Component CON-PCMAUD doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:41:46[Info] : The property "Designator" of Component J-AMP doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:41:46[Info] : The property "Designator" of Component J-SPK doesn't match the suggestion rule. Suggesting the Designator value combine into: English letters + numeric or question mark.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I22P15(Pin1)、$6I28P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I23P15(Pin1)、$6I29P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I24P15(Pin1)、$6I30P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I25P15(Pin1)、$6I31P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I26P15(Pin1)、$6I32P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Fatal Error] : The endpoints of pins $6I27P15(Pin1)、$6I33P15(Pin1) overlap and are not connected.
+2026-12-07 12:41:46[Info] : NetFlag $6I7 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I8 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I22 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I23 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I24 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I25 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I26 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I27 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I28 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I29 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I30 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I31 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I32 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I33 is not connected to wire or bus.
+2026-12-07 12:41:46[Info] : NetFlag $6I34 is not connected to wire or bus.
+2026-12-07 12:41:46[Warn] : Found some components Pins floating, suggest placing No Connect Flag on the Pins : U1.4,H9.1,H9.2,H9.3,H9.4,H9.5,H9.6,H9.7,H9.8,H10.1,H10.2,H10.3,H10.4,H10.5,H10.6,H10.7,H10.8,U3.14,U3.15

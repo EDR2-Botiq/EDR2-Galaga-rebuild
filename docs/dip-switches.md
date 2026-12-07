@@ -14,8 +14,8 @@ The RTL port names are **swapped** relative to the original board silk
 
 | RTL port / pins | Original board bank | Contains |
 |---|---|---|
-| `dip_b_n[0..7]` — 45, 46, 47, 51, 27, 28, 29, 30 | **DIPSW A** | Coinage, bonus life, lives |
-| `dip_a_n[0..7]` — 37, 38, 39, 40, 41, 42, 43, 44 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
+| `dip_b_n[0..7]` — 55, 56, 57, 51, 27, 28, 29, 30 | **DIPSW A** | Coinage, bonus life, lives |
+| `dip_a_n[0..7]` — 37, 38, 39, 40, 41, 42, 53, 54 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
 
 Switch 1 of a bank = bit 0, switch 8 = bit 7. Physical convention for the
 prototype: switch **ON** closes to GND and reads as bit = 1. Values are

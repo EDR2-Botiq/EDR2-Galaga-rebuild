@@ -72,10 +72,10 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 ## 9K mapping (draft)
 
 - Switch lines (11, 12, 21, 22, 23) -> 9K GPIO, 3.3 V, internal + external
-  10 k pull-up, switch closes to GND (14/18/29-32) -> GND.
+  10 k pull-up, switch closes to GND (14/18) -> GND.
 - LEFT/RIGHT + FIRE + START1 are all Galaga needs; START2 and VOL +/- are
   spares (carrier uses the amp's own analog pot for volume).
 - Speaker pair (39/40) -> carrier PAM8403 output.
-- Power switch (35/36) -> in series with the carrier's 12 V input, so the
-  deck's OFF/ON rocker stays the machine's power switch.
+- Power switch (35/36) reaches J9 as isolated dry contacts for an external
+  power-enable circuit.
 - Galaga game needs: LEFT/RIGHT + FIRE + START 1P. Everything else is bonus.

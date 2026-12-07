@@ -25,141 +25,52 @@ Proposed fab specs:
 | Min trace/space | 6/6 mil default | No high-speed constraints on this board |
 | Quantity | 5 | Public machine = spares on the shelf |
 
-Assembly is ours (through-hole + socketed modules only), so no JLCPCB
-SMT service needed — order bare PCBs.
+## Current carrier schematic
 
-## Proposed board description (v1.0 concept)
+The five EasyEDA Pro sheets under `hardware/Galaga Rebuild/sch/Carrier` implement the following connector schedule. Pin lists read from pad 1 upwards. The Tang, LM2596 buck, optional PCM5102 DAC and PAM8403 amplifier are removable modules. The carrier itself uses through-hole connectors, DIP switches and F1, plus surface-mount SS34 diodes, 0805 resistors and SOT-23-6 ESD arrays. Allow for mixed assembly when ordering.
 
-A single 2-layer, through-hole-friendly PCB (~100 x 80 mm, 4 mounting holes)
-that mounts on the cabinet's board shelf and presents every connection the
-dead main board used to provide:
+| Ref | Connection | Pad order or function |
+|---|---|---|
+| J1 | Cabinet brick via barrel-to-terminal pigtail | 1 = positive 11–13 V, 2 = return. Verify the barrel polarity with a meter. |
+| J2 | LCD driver supply | 1 = protected 12 V, 2 = GND. Downstream of F1 and D1. |
+| J6 / J7 | Off-board LM2596 buck | J6 = IN+, IN−. J7 = OUT+, OUT−. Wire both pairs to the module and set 5.0 V under load before fitting the Tang or amp. |
+| JP2 | Tang supply shunt | Fit for cabinet power. Remove before attaching powered USB-C. D2 blocks reverse current into the buck. For USB-only programming disconnect the optional J10 DAC harness to avoid driving an unpowered module. |
+| J3 | Removable Tang Nano 9K | Physical pads below. The Tang provides the 3.3 V pull-up and reader supply. |
+| J4 | Keyed 40-pin deck ribbon | IDC 14 and 18 are GND. Unassigned contacts, including IDC 29–32, are left open. |
+| J5 | NFC pulse interface | 1 = 3.3 V, 2 = GND, 3 = active-low open-drain pulse from the external reader controller. A bare PN532 needs a controller to decode a tap. Verify available 3.3 V current for the chosen reader. |
+| J8 | Off-board PAM8403 power | 1 = regulated 5 V, 2 = GND. |
+| J9 | Deck rocker dry contacts | Pins 1/2 reach IDC 35/36 for an external low-current enable circuit. The stock ribbon carries no supply rail. Brick power at J1 is otherwise always on. |
+| J10 | Optional PCM5102 breakout harness | 1 = 5 V module input, 2 = GND, 3 = BCLK, 4 = LRCLK, 5 = DIN, 6 = line L, 7 = line R, 8 = audio GND. Use a 5 V-input breakout with an onboard regulator, 3.3 V digital inputs and three-wire I²S mode. Wire by signal name. |
+| J11 | Display-driver audio input | 1 = line L, 2 = line R, 3 = analog GND. Verify line-level output on the driver board before connecting. |
+| JP3 / JP4 | Left / right source selectors | Fit one shunt per header. Pins 1–2 select display audio. Pins 2–3 select the PCM5102. The other source is isolated. |
+| J-AMP | PAM8403 line-level inputs | L, R, GND, GND. Use one output channel for the stock mono speaker. |
+| J-SPK | Amplified speaker return | Pin 1 = channel OUT+ to IDC 39. Pin 2 = the same channel OUT− to IDC 40. Both speaker wires are separate from GND. |
 
-```
-                 12 V brick (existing)
-                        |
-                [J1] 12 V IN (2.1 mm barrel or screw terminal)
-                        |
-                   fuse + reverse protection
-                   /                    \
-        [J2] 12 V OUT             [U1] LM2596-5.0 buck
-        to HDMI-LVDS              12 V -> 5.0 V (2 A)
-        driver board                  |
-                                   5 V rail
-                                   |          \
-                 Schottky SS34     |           +---------------+
-                 -> 9K 5 V pin     |           | U4 PAM8403    |
-                                   |           | amp module    |
-                         +---------+-------+   | with built-in |
-                         | U2 Tang Nano 9K |   | volume pot    |
-                         | module (2x24    |   +-------+-------+
-                         | pads = J3)      |           |  speaker out
-                         +---+---------+---+           |
-                I2S BCLK/LRCLK/DATA |         +-------+-------+
-                                    +-------->| U3 PCM5102    |
-                                              | I2S DAC       |
-                                              +---------------+
+### Input protection and fuse estimate
 
-        [J4] 2x20 shrouded box header (keyed) —— original deck ribbon
-             |- control switch lines -> 330R + ESD -> 9K GPIO (pull-ups)
-             |- speaker pair          <- PAM8403 output
-             |- 12 V / 5 V / GND      <- carrier rails
-             `- unused conductors     -> test pads (v0.9 breakout)
-```
+J1 positive feeds F1, then the D1 series Schottky. The protected 12 V rail feeds the LCD driver and buck in parallel. The 5 V output supplies J8 and J10 directly, and feeds the Tang through D2 and JP2. Check D1 temperature at maximum load and the voltage at the LCD driver at minimum brick voltage.
 
-### Connectors and controls
+**F1 is provisionally Bourns MF-RX300/72-0-14.** At 12 V, a 1.3 A display load and a 1 A load at 5 V draw about 1.81 A from the brick assuming 85% buck efficiency and 0.5 V of input-path loss. At 11 V, a 1.5 A display and 1.5 A at 5 V draw approximately 2.39 A assuming 80% efficiency and the same loss. These are design estimates.
 
-| Ref | Item | Purpose |
-|-----|------|---------|
-| J1 | 12 V DC in | From the original Arcade1Up brick (fuse + reverse protection) |
-| J2 | 12 V out (pigtail/2-pin) | Feeds the HDMI->LVDS driver board |
-| J3 | 2x24-pin 2.54 mm pads | Tang Nano 9K module socket (removable, USB-C programming) |
-| J4 | 2x20 shrouded box header, keyed | Mates the cabinet's original deck ribbon |
-| U3 | PCM5102 I2S DAC module | 9K I2S -> line-level audio |
-| U4 | PAM8403 amp module w/ integrated volume pot | Line audio -> 8 ohm speaker; knob reachable via rear extension shaft or internal access hole |
-| SW1 | (optional) service switch | Spare input wired like a deck button |
-| LED1 | Power LED | 5 V rail indication |
+The 3 A PPTC holds 3.00 A at 23 °C, 2.43 A at 40 °C and 2.16 A at 50 °C. Its nominal trip current is 6 A at 23 °C. A current-limited 2 A brick can enter protection before F1 trips and cannot supply the upper load estimate. Confirm the brick rating, cable and connector ratings, measured steady current, startup peak and local fuse temperature before release. If the cabinet sustains the upper load near 50 °C, revisit protection and cooling together. [Bourns thermal derating and time-to-trip curves](https://www.bourns.com/docs/product-datasheets/mf-rx72.pdf)
 
-### Electrical summary
+### Socket and controls
 
-- Input: 11-13 V DC (stock 12 V brick; label rating to be verified)
-- 5 V rail: LM2596-5.0, derated ~2 A (loads: 9K ~0.3-0.5 A, amp peaks ~1 A)
-- Control inputs: 3.3 V logic, internal + external 10 k pull-ups, 330 R
-  series + ESD array per line; switches close to GND
-- Audio: mono, PCM5102 line out -> PAM8403 module's integrated volume pot ->
-  8 ohm speaker (via IDC)
-- No mains anywhere on the board; total draw budget ~2.2 A peak at 12 V
+| Function, in signal order | FPGA package pins | J3 physical pads |
+|---|---|---|
+| Left, right, fire, start 1P, start 2P | 48, 49, 31, 32, 33 | 30, 29, 28, 27, 11 |
+| Volume A, volume B, NFC tap | 34, 35, 36 | 12, 14, 3 |
+| SW1, DIP A bits 0–7 | 37, 38, 39, 40, 41, 42, 53, 54 | 2, 1, 4, 13, 15, 16, 18, 19 |
+| SW2, DIP B bits 0–7 | 55, 56, 57, 51, 27, 28, 29, 30 | 20, 21, 22, 17, 7, 8, 9, 10 |
+| I²S BCLK, LRCLK, DATA | 25, 26, 63 | 5, 6, 48 |
+| Tang 5 V in, GND, 3.3 V out | — | 31, 26, 25 |
 
-### Assembly philosophy
-
-Hand-solderable through-hole parts and socketed modules only (LM2596 module,
-PCM5102 module, PAM8403 module, 9K board) — any contributor can rebuild or
-repair it without SMD equipment. v0.9 of the same layout doubles as the
-multimeter tracing tool (breakout pads on every IDC pin).
-
-Status: **proposed** — layout starts after the trace session fills
-`docs/controls-pinout.md` and the 9K bit-map pin assignment is done.
-
-## On the carrier
-
-1. **Tang Nano 9K footprint** — 2x24-pin 2.54 mm header pads (two headers);
-   board is removable and programmed through its own USB-C. Physical
-   clearance needed for the 9K's onboard HDMI + USB-C connectors (edge
-   overhang or cutout).
-2. **40-pin IDC routing** — shrouded box header (2x20, 2.54 mm) mating the
-   cabinet's original deck ribbon plug; GPIO router per the traced pin map
-   (`docs/controls-pinout.md`, pending).
-3. **Power** (original 12 V brick stays, so bucking happens on the carrier)
-   - In: cabinet 12 V brick -> 2 A polyfuse + reverse-protection MOSFET/diode
-   - 12 V pass-through -> HDMI->LVDS driver board (~1.0-1.5 A with backlight)
-   - **5 V buck**: LM2596-5.0 modules (decided). Notes: true 3 A only with
-     good airflow/heatsink — derate to ~2 A continuous (our rail draws
-     ~0.5-1 A, fine). Adjust trimpot to 5.0-5.1 V under load before first
-     9K power-up, and verify output ripple on the bench.
-   - 9K injection: buck -> Schottky (SS34) -> 9K 5 V header pin, so the 9K's
-     own USB-C stays usable for programming with no supply fighting (verify
-     9K schematic: if VBUS already diode-ORed, the extra Schottky is belt and
-     braces; keep it either way)
-   - Budget check: brick label must be verified (12 V/2 A typical A1Up) —
-     driver ~1.3 A + 5 V rail ~1 A reflected to 12 V side ~= 2.2 A peak.
-     If the stock brick is only 2 A, either downsize expectations or swap to
-     a quality 12 V 3-4 A brick (record decision).
-4. **Audio** (revised 2026-12-07 — dual path, populated per bench result)
-   - **Path 1 (primary):** 9K HDMI audio -> **LCD driver board** (the
-     HDMI/VGA scaler extracts the 48 kHz PCM the TN9K core embeds in the
-     HDMI stream) -> analog audio out -> **J-AMP terminal** -> **PAM8403
-     amp module with built-in volume pot (off the carrier)** -> speaker
-     (stock mono, ~8 ohm)
-   - **Path 2 (fallback, DNP option):** 9K I2S (BCLK/LRCLK/DATA, pins
-     19/20/21, pins stay driven by the RTL) -> **PCM5102 module** ->
-     **SB1 solder jumper** -> same PAM8403. If the bench test confirms the
-     driver board extracts audio, the PCM5102 module is **not populated**
-     (DNP); the carrier still carries the header so it can be fitted later
-   - **PAM8403 amp and speaker are OFF the carrier** (mounted in the cab).
-     The carrier provides two terminals only: **J-AMP** (audio + GND to the
-     amp) and **J-SPK** (speaker return wired to IDC 39/40 nets, so the
-     stock deck speaker harness stays untouched)
-   - Selection: **SB1 solder jumper pads** in series with the PCM path —
-     trace bridged = PCM path active; **cut = HDMI-audio only** (ship
-     bridged only if the PCM5102 is fitted; the driver-board audio path is
-     hard-wired and always live)
-   - Bench decision point (`docs/display.md`): does the driver board expose
-     an audio output? HDMI audio works -> fit nothing extra and **cut SB1**;
-     not -> fit the PCM5102 module and keep SB1 bridged
-   - Volume = the amp module's own integrated pot: no separate pot needed on
-     the carrier. Mount the module so the knob is reachable (rear-panel
-     extension shaft or an internal access hole) for venue set-and-forget.
-5. **Protection (public-use machine)** — 220-470 R series + ESD/TVS arrays on
-   every control input from the IDC; reverse-polarity/fuse on 12 V in.
-6. **Extras** — power LED, spare IDC pins broken out for marquee LEDs /
-   future service buttons, **J5: NFC reader header** (3.3 V, GND, SPI/UART,
-   IRQ) reserved for the proposed NFC coin insert (`docs/nfc-coin.md`)
+The seven deck inputs and the NFC input each have a 330 Ω series resistor, 10 kΩ pull-up and an ESD-array channel. Place the ESD arrays near the incoming connectors with a short ground return. Both DIP banks close to ground through their own 330 Ω series paths and have 10 kΩ pull-ups. The carrier shares several Tang pins with the onboard microSD and LCD functions. Leave the microSD slot and LCD expansion connectors unused in this configuration. Verify header orientation on the physical module before routing the PCB.
 
 ## Why this beats rewiring
 
 - Cabinet harness, deck, joystick, buttons, speakers all stay stock
 - The core becomes a plug-in module: swap/upgrade the 9K without touching the cab
-- v0.9 of this same carrier doubles as the tracing tool: 40-pin IDC + breakout
-  pads, multimeter-map the ribbon before final v1.0 layout
 
 ## 9K pin budget (verified against Sipeed wiki)
 
@@ -179,16 +90,7 @@ BL702 gives USB-JTAG **and** USB-UART.
 | Status LED out | 1 |
 | **Used** | **~30 of ~35** (27 in the RTL today + UART + LED) |
 
-Prototype allocation is in `fpga/tn9k/boards/tn9k/galaga.cst` (new pins
-adjacency-based, unverified until a Gowin build) and the settings each DIP
-switch controls are in `docs/dip-switches.md`. If more lines are needed for
-the full PN532 interface, the DIP banks can move to a 74HC165 shift register
-(3 pins for all 16 switches).
-
-Constraints: avoid JTAG/MODE0/1/DONE pins; exclude header pins multiplexed
-with the RGB LCD FPC (we don't use the FPC); every control input gets
-internal pull-up + external 10k on carrier; series 330R + ESD array per line.
-Final pin assignment from the official 9K bit-map before layout.
+The carrier assignments are recorded in `fpga/tn9k/boards/tn9k/galaga.cst`. New assignments still require a Gowin place-and-route run and hardware bring-up. DIP behavior is documented in `docs/dip-switches.md`.
 
 ## Open items before layout
 
@@ -204,10 +106,5 @@ Final pin assignment from the official 9K bit-map before layout.
       the brick (as designed)
 - [ ] Speaker impedance/rating
 - [ ] Mounting: hole pattern / standoffs to the cab's board shelf
-- [ ] Create EasyEDA **Pro** project (`docs/easyeda-mcp.md`): schematic from
-      this doc's block diagram, LCSC
-      part selection (LM2596 module or discrete, PCM5102, PAM8403 w/ pot,
-      2x20 box header, SS34, ESD arrays), board outline per mounting holes
-
-Rules: no mains on this board (external 12 V brick); every 9K input
-series-resistor'd; stock harness untouched.
+- [x] Capture the carrier in EasyEDA Pro and check the exported schematic connectivity.
+- [ ] Confirm module fit and polarity, measure brick current and fuse temperature, prove the firmware pinout, and review the power and ESD layout before fabrication.

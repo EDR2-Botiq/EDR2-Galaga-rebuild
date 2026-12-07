@@ -18,6 +18,7 @@ wiring anything to them.
    0 = pressed / ON, 1 = released / OFF.
 2. **Never connect anything to the 1.8 V bank** (onboard S1, S2, LEDs —
    pins 3, 4, 10, 11, 13, 14, 15, 16). Cabinet wiring uses 3.3 V pins only.
+   The socket also exposes eight 1.8 V signals on **J3 pads 40–47** (FPGA package pins 79–86). All eight are intentional no-connects on the carrier. The 24 input pull-ups and four ESD-array rail pins use the Tang's 3.3 V output on J3 pad 25. J3 pad 26 is ground and pad 31 is the Tang's 5 V power input. These are **socket pad numbers**. [Sipeed Tang Nano 9K schematic, GW1NR sheet](https://learn.lushaylabs.com/content/files/2022/08/Tang_Nano_9K_3672_schematic.pdf#page=2)
 3. Ribbon ground = IDC **14, 18** (confirmed); **29, 30, 31, 32** probable —
    beep each to 14 before trusting.
 4. If a new pin is rejected by the Gowin build, pick another free pin and
@@ -65,20 +66,9 @@ as 50 ms coin pulses 100 ms apart. **Taps never auto-start** — the player
 presses START 1P or 2P. (Full PN532 UART interface is reserved for later;
 pins TBD, see `docs/nfc-coin.md`.)
 
-### I2S audio pins (pins 19/20/21) — dual-path option, DNP per bench
+### I2S audio pins (pins 25/26/63) — dual-path option, DNP per bench
 
-Audio has **two paths** converging on the **off-board PAM8403 amp** (the
-amp module and speaker mount in the cab, not on the carrier), selected by
-**SB1 solder jumper pads** in series with the PCM path:
-
-- **Path 1 (default):** HDMI stream → LCD driver board extracts the embedded
-  48 kHz PCM → analog → `J-AMP` terminal → off-board amp → speaker (its
-  speaker return uses `J-SPK` wired to IDC 39/40 — stock deck harness).
-  Always live; hard-wired past SB1.
-- **Path 2 (fallback):** the RTL's I2S transmitter (`i2s_bclk` 19,
-  `i2s_lrclk` 20, `i2s_dout` 21) → PCM5102 module header (carried on the
-  PCB, fitted only if needed) → `SB1` → same amp. **If Path 1 works, leave
-  the PCM5102 unfitted and cut the SB1 trace.**
+The off-board PAM8403 takes left and right line inputs from J-AMP and power from J8. JP3 (left) and JP4 (right) select one source each. Fit both shunts at 1–2 for the HDMI display driver's line output on J11. Fit both at 2–3 for the optional PCM5102 module on J10. J-SPK carries one amplifier channel's differential output to IDC 39/40. The I²S package pins are 25 (BCLK), 26 (LRCLK) and 63 (DATA).
 
 The bench display test (`docs/display.md`) decides which path ships.
 
@@ -104,7 +94,7 @@ The bench display test (`docs/display.md`) decides which path ships.
 Switch **ON = closed to GND** (bit = 1). Changes take effect at power-on or
 after **S1 reset** — never mid-game. Full tables: `docs/dip-switches.md`.
 
-### Bank on pins 37–44 (RTL `dip_a_n` = original **DIPSW B**)
+### Bank on pins 37–42, 53, 54 (RTL `dip_a_n` = original **DIPSW B**)
 
 | Switch | Pin | Setting | off | on |
 |---:|---:|---|---|---|
@@ -113,16 +103,16 @@ after **S1 reset** — never mid-game. Full tables: `docs/dip-switches.md`.
 | 4 | 40 | Demo sound | **on** (attract audible) | muted |
 | 5 | 41 | Freeze test | screen freezes | **normal** |
 | 6 | 42 | Rack test | service screens | **normal** |
-| 7 | 43 | unused | | |
-| 8 | 44 | Cabinet | cocktail | **upright** |
+| 7 | 53 | unused | | |
+| 8 | 54 | Cabinet | cocktail | **upright** |
 
-### Bank on pins 45, 46, 47, 51, 27, 28, 29, 30 (RTL `dip_b_n` = original **DIPSW A**)
+### Bank on pins 55, 56, 57, 51, 27, 28, 29, 30 (RTL `dip_b_n` = original **DIPSW A**)
 
 | Switch | Pin | Setting |
 |---:|---:|---|
-| 1–3 | 45, 46, 47, 51 | **Coinage** (see below) |
-| 4–6 | 27, 28, 29 | **Bonus fighter** (see below) |
-| 7–8 | 30 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
+| 1–3 | 55, 56, 57 | **Coinage** (see below) |
+| 4–6 | 51, 27, 28 | **Bonus fighter** (see below) |
+| 7–8 | 29, 30 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
 
 Coinage combos (switches 1/2/3, ON = X):
 
@@ -143,8 +133,8 @@ Bonus fighter combos (switches 4/5/6): none · 30K/every 100K · **20K/70K/every
 
 | Bank | Switches ON | Result |
 |---|---|---|
-| 37–44 bank | 3, 5, 6, 7, 8 | Medium · demo sound · normal · upright |
-| 45–30 bank | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K · 3 lives |
+| 37–42, 53, 54 bank | 3, 5, 6, 7, 8 | Medium · demo sound · normal · upright |
+| SW2 bank | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K · 3 lives |
 
 For the NFC deployment: coinage switches 1–3 **all off = free play**, rest at
 factory.
@@ -158,9 +148,9 @@ factory.
 | 3 | `btn_s2_n` | in | S2 coin+start (onboard) | proven |
 | 4 | `btn_s1_n` | in | S1 soft reset (onboard) | proven |
 | 10–16 | `led_n[0..5]` | out | LEDs (pins 10,11,13,14,15,16) | proven |
-| 19 | `i2s_bclk` | out | I2S bit clock → PCM5102 | new |
-| 20 | `i2s_lrclk` | out | I2S word select | new |
-| 21 | `i2s_dout` | out | I2S data | new |
+| 25 | `i2s_bclk` | out | I2S bit clock → PCM5102 | new |
+| 26 | `i2s_lrclk` | out | I2S word select | new |
+| 63 | `i2s_dout` | out | I2S data | new |
 | 27–30 | `dip_b_n[4..7]` | in | DIP bank B bits 4–7 | new |
 | 31 | `joy_n[2]` | in | FIRE (IDC 23) | in game |
 | 32 | `joy_n[3]` | in | START 1P (IDC 12) | in game |
@@ -168,18 +158,16 @@ factory.
 | 34 | `vol_a_n` | in | VOL line A (IDC 37) | new |
 | 35 | `vol_b_n` | in | VOL line B (IDC 38) | new |
 | 36 | `nfc_coin_n` | in | NFC tap pulse | new |
-| 37–44 | `dip_a_n[0..7]` | in | DIP bank A bits 0–7 | new |
-| 45, 46, 47, 51 | `dip_b_n[0..3]` | in | DIP bank B bits 0–3 | new |
+| 37–42, 53, 54 | `dip_a_n[0..7]` | in | DIP bank A bits 0–7 | new |
+| 55, 56, 57, 51 | `dip_b_n[0..3]` | in | DIP bank B bits 0–3 | new |
 | 48 | `joy_n[0]` | in | LEFT (IDC 21) | in game |
 | 49 | `joy_n[1]` | in | RIGHT (IDC 22) | in game |
-| 50 | `joy_n[4]` | in | Coin 1 (spare, no deck switch) | wired |
+| 50 | `joy_n[4]` | in | Coin 1 (spare, no deck switch) | internal pull-up |
 | 52 | `clk` | in | 27 MHz oscillator | proven |
 | 68/69 | `hdmi_clk_n/p` | out | TMDS clock | proven |
 | 70–75 | `hdmi_data_n/p[0..2]` | out | TMDS data | proven |
 
-Header pins 27–51 are now fully allocated. Any future line (e.g. full PN532
-UART interface) needs pins from elsewhere on the bit-map, or move the DIP
-banks to a 74HC165 shift register (3 pins for all 16 switches).
+See the carrier socket table in `docs/adapter-pcb.md` for physical J3 pad numbers. Package pin 50 is an RTL spare with an internal pull-up and no carrier connection.
 
 ---
 

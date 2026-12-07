@@ -23,8 +23,8 @@ Pin numbers are FPGA package pins.
 
 Onboard buttons: **S2** = auto Insert Coin + Start 1P; **S1** = soft reset
 (also re-latches the DIP banks). Two 8-way DIP banks (16 switches) sit on
-pins 37-44 (bank A) and 45/46/47/51/27/28/29/30 (bank B); I2S audio for the
-carrier's PCM5102 uses pins 19/20/21.
+pins 37–42, 53, 54 (bank A) and 55/56/57/51/27/28/29/30 (bank B); I2S audio for the
+carrier's PCM5102 uses pins 25/26/63.
 
 ## All prototype pins
 
@@ -37,9 +37,9 @@ carrier's PCM5102 uses pins 19/20/21.
 | `btn_start2_n` | 33 | 3.3V | Start 2P |
 | `vol_a_n` / `vol_b_n` | 34 / 35 | 3.3V | VOL 3-position switch lines A/B (LOW/MED/HIGH) |
 | `nfc_coin_n` | 36 | 3.3V | NFC coin tap pulse (PN532 reader circuit) |
-| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 43, 44 | 3.3V | RTL bank `dip_a_n` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see `docs/dip-switches.md` |
-| `dip_b_n[0..7]` | 45, 46, 47, 51, 27, 28, 29, 30 | 3.3V | RTL bank `dip_b_n` = original **DIPSW A**: coinage, bonus life, lives — see `docs/dip-switches.md` |
-| `i2s_bclk/lrclk/dout` | 19 / 20 / 21 | 3.3V | I2S spare output (46.875 kHz) — audio path is now HDMI→driver board; I2S = fallback only |
+| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | RTL bank `dip_a_n` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see `docs/dip-switches.md` |
+| `dip_b_n[0..7]` | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | RTL bank `dip_b_n` = original **DIPSW A**: coinage, bonus life, lives — see `docs/dip-switches.md` |
+| `i2s_bclk/lrclk/dout` | 25 / 26 / 63 | 3.3V | I2S spare output (46.875 kHz) — audio path is now HDMI→driver board; I2S = fallback only |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | PLL lock, Left, Right, Fire, Coin/Start, heartbeat (active-low) |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | TMDS clock |
 | `hdmi_data_p/n[0..2]` | 71/70, 73/72, 75/74 | 3.3V | TMDS data 0, 1, 2 |
@@ -51,5 +51,5 @@ internal pull-ups. Do not connect the 1.8 V pins (S1, S2, LEDs) to the cabinet.
 Left, Right, FIRE and START 1P all verified in game on the actual machine
 2026-12-07 by Victor, Billy and Terence: `joy_n[0]` = Left, `joy_n[1]` = Right.
 All pins added on 2026-12-07 (START 2P, VOL, NFC, DIP banks, I2S) are
-adjacency-based and unverified — run a Gowin build and check the Sipeed
+mapped to carrier J3 pads and unverified on the bench — run a Gowin build and check the Sipeed
 bit-map before wiring them.

@@ -42,11 +42,11 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `joy_n[2]` | 31 | 3.3V | External **Fire** (RGB LCD J4 pin 38, YD) |
 | `joy_n[3]` | 32 | 3.3V | External **Start 1P** (RGB LCD J4 pin 37, XR) |
 | `joy_n[4]` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
-| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 43, 44 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
-| `dip_b_n[0..7]` | 45, 46, 47, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
-| `i2s_bclk` | 19 | 3.3V | I2S bit clock (2.25 MHz) to carrier PCM5102 |
-| `i2s_lrclk` | 20 | 3.3V | I2S word select (46.875 kHz frame) |
-| `i2s_dout` | 21 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
+| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
+| `dip_b_n[0..7]` | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
+| `i2s_bclk` | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier PCM5102 |
+| `i2s_lrclk` | 26 | 3.3V | I2S word select (46.875 kHz frame) |
+| `i2s_dout` | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | Active-low LEDs: PLL Lock, Left, Right, Fire, Coin/Start, Heartbeat |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | HDMI TMDS Clock |
 | `hdmi_data_p/n[0]` | 71 / 70 | 3.3V | HDMI TMDS Data 0 |
@@ -62,8 +62,7 @@ Factory-default ON patterns: bank `dip_b_n` = switches 1, 2, 3, 5, 8
 (`8'h97`); bank `dip_a_n` = switches 3, 5, 6, 7, 8 (`8'hF4`).
 
 **Unverified pins:** `btn_start2_n` (33), `vol_high_n`/`vol_low_n` (34/35),
-`nfc_coin_n` (36), the DIP banks and I2S (19/20/21) were assigned by
-adjacency to the proven pins and have not been through a Gowin P&R run yet
+`nfc_coin_n` (36), the DIP banks and I2S (25/26/63) are mapped to carrier J3 pads and have not been through a Gowin P&R run yet
 (PnR rejects invalid `IO_LOC` pins immediately). Cross-check the Sipeed
 9K bit-map and the header positions before wiring; remap as needed if the
 build flags any pin.

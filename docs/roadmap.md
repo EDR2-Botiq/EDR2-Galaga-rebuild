@@ -45,7 +45,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
 - [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO; S2 = auto coin+start, S1 = soft reset; START 2P button; 3-position VOL switch lines; NFC tap pulse input with `NFC_COINS_PER_TAP` coins per tap, no auto start; two 8-way physical DIP banks latched at reset, settings in `docs/dip-switches.md`) — — 51xx register-level re-implementation reading carrier
   GPIO (pull-ups + debounce); free-play DIP default for NFC deployment
-- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio — the primary path; audio extracted by the LCD driver board -> PAM8403. Fallback path: RTL I2S transmitter -> PCM5102 module (DNP unless needed) -> same PAM8403; 1x3 jumper JAUD selects. Bench: confirm the driver board exposes audio out) — — WSG 3-voice; 54xx explosion generator via discrete model
+- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio — the primary path; audio extracted by the LCD driver board -> PAM8403. Fallback path: RTL I2S transmitter -> PCM5102 module (DNP unless needed) -> same PAM8403; JP3/JP4 select the left/right source. Bench: confirm the driver board exposes audio out) — — WSG 3-voice; 54xx explosion generator via discrete model
   (MAME `galaga_discrete` as reference); I2S -> PCM5102. Accept: recognizable
   Galaga theme + shots/explosions on real speaker
 - [ ] **3.9 Playable milestone** — attract mode + full game on desk bench

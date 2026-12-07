@@ -8,8 +8,8 @@ Pin numbers are FPGA package pins.
 
 | Control | IDC pin | FPGA pin | Signal | Bank | Note |
 |---|---:|---:|---|---|---|
-| Left or Right | 21 | 48 or 49 | `joy_n[0]` / `joy_n[1]` | 3.3V | Direction unconfirmed |
-| Right or Left | 22 | 49 or 48 | `joy_n[1]` / `joy_n[0]` | 3.3V | Direction unconfirmed |
+| Left | 21 | 48 | `joy_n[0]` | 3.3V | Confirmed |
+| Right | 22 | 49 | `joy_n[1]` | 3.3V | Confirmed |
 | FIRE | 23 | 31 | `joy_n[2]` | 3.3V | Confirmed |
 | START 1P | 12 | 32 | `joy_n[3]` | 3.3V | Confirmed |
 | START 2P | 11 | none | none | - | Not in prototype |
@@ -33,5 +33,5 @@ Pin numbers are FPGA package pins.
 
 Each switch goes between its GPIO and GND; the inputs are active-low with
 internal pull-ups. Do not connect the 1.8 V pins (S1, S2, LEDs) to the cabinet.
-If the stick works backwards, swap the `joy_n[0]` / `joy_n[1]` wires or their
-`IO_LOC` lines in `galaga.cst`.
+Stick directions verified in game on the actual machine 2026-12-07 by
+Victor, Billy and Terence: `joy_n[0]` = Left, `joy_n[1]` = Right.

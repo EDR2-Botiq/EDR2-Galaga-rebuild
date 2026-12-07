@@ -1,6 +1,6 @@
 # Arcade1Up Galaga: control board pinout
 
-Measured by continuity testing on the control board that connects the control deck to the main board. Last updated 3 December 2026.
+Measured by continuity testing on the control board that connects the control deck to the main board. Last updated 7 December 2026.
 
 ## Board
 
@@ -28,8 +28,8 @@ Measured by continuity testing on the control board that connects the control de
 |---|---|---|---|---|
 | 11 | 2 (Start P2) | 1 | Start P2 | Confirmed |
 | 12 | 1 (Start P1) | 1 | Start P1 | Confirmed |
-| 21 | 5 (Right/Left) | 3 | Left or Right | Direction unconfirmed |
-| 22 | 5 (Right/Left) | 1 | Right or Left | Direction unconfirmed |
+| 21 | 5 (Right/Left) | 3 | Left | Confirmed |
+| 22 | 5 (Right/Left) | 1 | Right | Confirmed |
 | 23 | 3 (P1-A) | 1 | Fire | Confirmed |
 | 35 | 7 (Power) | 1 | Power switch, side A | Confirmed |
 | 36 | 7 (Power) | 2 | Power switch, side B | Confirmed |
@@ -60,10 +60,12 @@ IDC 14 and 18 are confirmed. IDC 29 to 32 are probable and need a check that eac
 
 ## Open items
 
-1. Work out which of IDC 21 and 22 is Left and which is Right.
-2. Confirm IDC 29 to 32 are true grounds.
-3. Work out which of IDC 37 and 38 is volume up and which is down.
-4. Confirm pin 1 position on CON1.
+1. Confirm IDC 29 to 32 are true grounds.
+2. Work out which of IDC 37 and 38 is volume up and which is down.
+3. Confirm pin 1 position on CON1.
+
+Left vs Right resolved 2026-12-07, verified in game on the actual machine by
+Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right.
 
 ## How these were measured
 

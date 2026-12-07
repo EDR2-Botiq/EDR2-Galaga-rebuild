@@ -18,8 +18,8 @@ power off, probe connector pin -> IDC pin. Worksheet was
 |---|---|---|---|---|
 | 11 | Start P2 | 1 | START 2P | Confirmed |
 | 12 | Start P1 | 1 | START 1P | Confirmed |
-| 21 | Right/Left | 3 | Left **or** Right | direction unconfirmed |
-| 22 | Right/Left | 1 | Right **or** Left | direction unconfirmed |
+| 21 | Right/Left | 3 | Left | Confirmed |
+| 22 | Right/Left | 1 | Right | Confirmed |
 | 23 | P1-A | 1 | FIRE | Confirmed |
 | 35 | Power | 1 | Power switch side A | Confirmed |
 | 36 | Power | 2 | Power switch side B | Confirmed |
@@ -50,8 +50,10 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 
 1. **Pin-1 orientation of CON1** — critical: if flipped, all numbers mirror.
    Confirm against the ribbon's red stripe / connector triangle mark.
-2. Left vs Right: tilt the stick left/right while beeping IDC 21/22 to
-   connector 5 pin 1/3.
+2. ~~Left vs Right: tilt the stick left/right while beeping IDC 21/22 to
+   connector 5 pin 1/3.~~ Done — verified in game on the actual machine
+   2026-12-07 by Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right,
+   matching `joy_n[0]`/`joy_n[1]`.
 3. VOL+ vs VOL-: press each button while beeping IDC 37/38.
 4. Grounds: beep IDC 29-32 to IDC 14.
 

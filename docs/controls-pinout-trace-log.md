@@ -65,7 +65,8 @@ IDC 14 and 18 are confirmed. IDC 29 to 32 are probable and need a check that eac
 3. Confirm pin 1 position on CON1.
 
 Left vs Right resolved 2026-12-07, verified in game on the actual machine by
-Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right.
+Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right. Same session also
+verified FIRE (IDC 23) and START 1P (IDC 12) in game.
 
 ## How these were measured
 

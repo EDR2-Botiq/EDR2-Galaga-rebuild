@@ -31,6 +31,10 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **Controls verified in game** (2026-12-07, Victor/Billy/Terence) through
+  the TN9K prototype on the actual machine: stick L/R directions correct,
+  FIRE and START 1P buttons work (`docs/controls-pin-map.md`,
+  `docs/controls-pinout.md`)
 - **FPGA core integrated** (`fpga/tn9k/`): standalone Tang Nano 9K Galaga
   prototype (3x TV80 Z80, 06xx/51xx/54xx behavioral customs, tilemap +
   64 sprites + starfield, 3-voice WSG + IIR filter, 720x480p59.94 HDMI with

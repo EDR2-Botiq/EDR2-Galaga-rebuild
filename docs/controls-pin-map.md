@@ -33,5 +33,5 @@ Pin numbers are FPGA package pins.
 
 Each switch goes between its GPIO and GND; the inputs are active-low with
 internal pull-ups. Do not connect the 1.8 V pins (S1, S2, LEDs) to the cabinet.
-Stick directions verified in game on the actual machine 2026-12-07 by
-Victor, Billy and Terence: `joy_n[0]` = Left, `joy_n[1]` = Right.
+Left, Right, FIRE and START 1P all verified in game on the actual machine
+2026-12-07 by Victor, Billy and Terence: `joy_n[0]` = Left, `joy_n[1]` = Right.

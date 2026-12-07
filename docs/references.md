@@ -21,6 +21,8 @@ All external facts used in this repo, with sources. Accessed 2026-12-02.
   (master / 3), raster 288x224 (rotated in cab), vsync 60.606060 Hz, Namco
   customs 06xx/07xx/08xx/51xx/54xx + video 00xx/02xx/04xx/05xx, 3-voice WSG,
   inputs (2-way stick, 1 fire, 1P/2P start, coin, service).
+  Also the source for the DIP switch setting tables (INPUT_PORTS_START(galaga),
+  DSWA/DSWB blocks with PORT_DIPLOCATION) used in `docs/dip-switches.md`.
 
 ## Display / panel
 

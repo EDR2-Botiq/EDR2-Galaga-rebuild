@@ -31,6 +31,24 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **Bench pin sheet** (`docs/pin-sheet.md`): one-page technician reference —
+  ribbon hookup table, NFC/I2S wiring, DIP quick tables with factory ON
+  patterns, full pin list, bench checklist
+- **DIP switch settings named** (`docs/dip-switches.md`): all 16 switches
+  mapped to the original Galaga functions from the MAME `galaga.cpp` driver
+  tables — coinage (incl. free play), bonus fighter, lives, difficulty,
+  demo sound, freeze, rack test, cabinet type; factory-default ON patterns
+  derived and verified against the shipped `8'h97`/`8'hF4`. Documented the
+  RTL-vs-board bank name swap (`dip_a_n` = original DIPSW B)
+- **Controls expansion in the TN9K RTL** (2026-12-07, needs Gowin build to
+  verify the new pins): onboard S2 = auto coin + Start 1P and S1 = soft reset
+  (roles swapped); START 2P button (pin 33); cabinet 3-position VOL switch
+  lines (pins 34/35, both open = MED confirmed; A/B = LOW/HIGH pending bench);
+  NFC coin tap input (pin 36, PN532 reader circuit) — 1 tap =
+  `NFC_COINS_PER_TAP` coins (parameter, default 1), no auto start; two 8-way
+  physical DIP banks (16 pins, active-low, latched while the core is in
+  reset) replacing the hardcoded `8'hF4`/`8'h97`; I2S output (pins 19/20/21)
+  for the carrier PCM5102 DAC. Pin budget ~28 of ~35
 - **Controls verified in game** (2026-12-07, Victor/Billy/Terence) through
   the TN9K prototype on the actual machine: stick L/R directions correct,
   FIRE and START 1P buttons work (`docs/controls-pin-map.md`,

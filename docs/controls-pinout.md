@@ -64,7 +64,9 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
    2026-12-07 by Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right,
    matching `joy_n[0]`/`joy_n[1]`. Same session confirmed FIRE and
    START 1P in game.
-3. VOL+ vs VOL-: press each button while beeping IDC 37/38.
+2. VOL positions: with the switch on MED both IDC 37 and 38 should be open
+   (confirmed). Check LOW and HIGH: exactly one of IDC 37/38 should ground in
+   each position — record which, to resolve the A/B = LOW/HIGH assignment.
 4. Grounds: beep IDC 29-32 to IDC 14.
 
 ## 9K mapping (draft)

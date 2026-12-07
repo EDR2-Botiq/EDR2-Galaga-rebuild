@@ -156,13 +156,20 @@ BL702 gives USB-JTAG **and** USB-UART.
 | Function | 9K pins |
 |---|---|
 | HDMI video | 0 (onboard connector) |
-| Controls in (L/R/U/D, FIRE A, FIRE B, START) | 7 |
-| Spare controls (volume +/- if found, service, coin) | 3 |
+| Controls in (L/R, FIRE, START 1P, START 2P, coin) | 5 |
+| VOL 3-position switch lines A/B | 2 |
+| NFC coin tap pulse (J5; full PN532 interface would add ~3 more) | 1 |
 | I2S audio (BCLK/LRCLK/DATA) | 3 |
+| DIP switch banks 2x8 | 16 |
 | Debug UART (BL702) | 2 |
 | Status LED out | 1 |
-| NFC reader header (reserved, J5) | 5 |
-| **Used** | **~21 of ~35** |
+| **Used** | **~30 of ~35** (27 in the RTL today + UART + LED) |
+
+Prototype allocation is in `fpga/tn9k/boards/tn9k/galaga.cst` (new pins
+adjacency-based, unverified until a Gowin build) and the settings each DIP
+switch controls are in `docs/dip-switches.md`. If more lines are needed for
+the full PN532 interface, the DIP banks can move to a 74HC165 shift register
+(3 pins for all 16 switches).
 
 Constraints: avoid JTAG/MODE0/1/DONE pins; exclude header pins multiplexed
 with the RGB LCD FPC (we don't use the FPC); every control input gets
@@ -173,10 +180,12 @@ Final pin assignment from the official 9K bit-map before layout.
 
 - [x] Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed
       IDC socket** -> carrier needs a 2x20 shrouded box header (keyed)
-- [x] 9K pin budget check — done, ~16 of ~35 pins used (see table above)
+- [x] 9K pin budget check — done; RTL now allocates 27 of ~35 GPIO (see table
+      above)
 - [x] Trace session (Swee Seng, 2026-12-03): 18 pins mapped —
-      `docs/controls-pinout.md`; 4 small open items remain (pin-1 orientation,
-      L/R direction, VOL polarity, grounds 29-32)
+      `docs/controls-pinout.md`. L/R direction confirmed in game
+      (2026-12-07); 3 small open items remain (pin-1 orientation,
+      VOL LOW/HIGH line ID, grounds 29-32)
 - [x] Ribbon carries **no power rails** — carrier takes 12 V straight from
       the brick (as designed)
 - [ ] Speaker impedance/rating

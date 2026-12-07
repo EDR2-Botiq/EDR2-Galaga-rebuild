@@ -43,9 +43,9 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
   (`tools/Prepare-GalagaRoms.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
-- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO, S1 = auto coin+start; DIP defaults via `dip_a/b`) — — 51xx register-level re-implementation reading carrier
-  GPIO (pull-ups + debounce); free-play DIP defaults
-- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio; I2S/PCM5102 not implemented) — — WSG 3-voice; 54xx explosion generator via discrete model
+- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO; S2 = auto coin+start, S1 = soft reset; START 2P button; 3-position VOL switch lines; NFC tap pulse input with `NFC_COINS_PER_TAP` coins per tap, no auto start; two 8-way physical DIP banks latched at reset, settings in `docs/dip-switches.md`) — — 51xx register-level re-implementation reading carrier
+  GPIO (pull-ups + debounce); free-play DIP default for NFC deployment
+- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio; I2S transmitter now in RTL — 2.25 MHz BCLK / 46.875 kHz LRCLK, pins 19/20/21 — PCM5102 hardware not yet built) — — WSG 3-voice; 54xx explosion generator via discrete model
   (MAME `galaga_discrete` as reference); I2S -> PCM5102. Accept: recognizable
   Galaga theme + shots/explosions on real speaker
 - [ ] **3.9 Playable milestone** — attract mode + full game on desk bench
@@ -82,9 +82,11 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [ ] Public-facing GitHub Pages site (QR target; decision deferred until
   phase 6 — Settings -> Pages, served from /docs or Actions build;
   content = rebuild story, photos, credits, link to repo)
-- [ ] NFC coin insert (concept, `docs/nfc-coin.md`): tap-to-play tokens —
+- [ ] NFC coin insert (`docs/nfc-coin.md`): tap-to-play tokens —
   3D-printed shells with embedded NFC stickers, 1 tap = 1 credit, special
-  tokens = 3 credits; reader on the carrier's reserved J5 header
+  tokens = 3 credits; reader on the carrier's reserved J5 header. RTL side
+  ready: tap pulse input (pin 36), `NFC_COINS_PER_TAP` coins per tap,
+  never auto-starts — player presses START 1P/2P
 - [ ] Maintenance guide (docs/): how to power-cycle, replace modules, ROM reload
 - [ ] Handover: play test by non-team members, feedback round
 

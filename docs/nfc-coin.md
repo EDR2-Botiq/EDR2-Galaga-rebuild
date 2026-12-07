@@ -43,6 +43,13 @@ mount behind a thin panel works. Token read range target: tap-to-surface.
 - Whitelist of token UIDs held in flash alongside ROMs; venue can issue more
   by editing the list
 
+**Decided 2026-12-07 (in the TN9K RTL now):** reader will be a **PN532**.
+Until the full reader interface block exists, the 9K takes a single
+**tap pulse input** (`nfc_coin_n`, pin 36, active-low) driven by the reader
+circuit: each tap adds `NFC_COINS_PER_TAP` coins (top-level parameter,
+default 1) as 50 ms coin pulses spaced 100 ms apart, and **never
+auto-starts** — the player presses START 1P or START 2P to play.
+
 ## Carrier provision (phase 4)
 
 Reserve a 6-pin header on the carrier (3.3 V, GND, SPI/UART x4 or UART x2 +

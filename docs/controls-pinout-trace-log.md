@@ -61,7 +61,8 @@ IDC 14 and 18 are confirmed. IDC 29 to 32 are probable and need a check that eac
 ## Open items
 
 1. Confirm IDC 29 to 32 are true grounds.
-2. Work out which of IDC 37 and 38 is volume up and which is down.
+2. VOL switch: MED = both IDC 37/38 open (confirmed). Record which single
+   line grounds on LOW and on HIGH to resolve the A/B = LOW/HIGH assignment.
 3. Confirm pin 1 position on CON1.
 
 Left vs Right resolved 2026-12-07, verified in game on the actual machine by

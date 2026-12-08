@@ -4,15 +4,15 @@ Checked 8 December 2026. J1 takes 12 V through a board-mounted barrel jack. J2 s
 
 | Configuration | Parts per carrier (USD) |
 |---|---:|
-| Base carrier, including barrel jack, J2 mating plug and two Tang sockets (J5 DNP) | 19.1391 |
+| Base carrier, including barrel jack, J2 mating plug and two Tang sockets (J5 DNP) | 18.4207 |
 | Optional MAX98357A circuit with output to J4, incremental | 1.3163 |
-| **Carrier with MAX98357A fitted (J5 DNP)** | **20.4554** |
+| **Carrier with MAX98357A fitted (J5 DNP)** | **19.7370** |
 
 These estimates multiply JLCPCB’s displayed unit price by fitted quantity. They assume the candidate parts below pass fit checks. The catalog search supplied one price per SKU without a quantity tier. PCB fabrication, assembly, feeder and through-hole charges, overage, minimum purchase quantities, shipping, tax and external hardware are excluded. A JLCPCB assembly quote determines the payable total.
 
 ## Base carrier
 
-Six fitted SKUs showed zero stock, affecting 11 placements. One fitted header has no supplier code, and the J3 module code returned no exact catalog match. The table costs available candidates for those positions. At the reported stock, U4 limits the proposed BOM to **two carriers** before assembly overage. U5/U6 have 47 pieces for 23 pairs.
+Five fitted SKUs showed zero stock, affecting seven placements. One fitted header has no supplier code, and the J3 module code returned no exact catalog match. The table costs available candidates for those positions. At the reported stock, U4 limits the proposed BOM to **two carriers** before assembly overage. U5/U6 have 47 pieces for 23 pairs.
 
 | References | Qty | CAD code · stock · USD each | Costed JLCPCB part | Stock | USD each | USD line |
 |---|---:|---|---|---:|---:|---:|
@@ -35,8 +35,6 @@ Six fitted SKUs showed zero stock, affecting 11 placements. One fitted header ha
 | J3 carrier sockets | 2 | Unassigned | HC-PM254-8.5H-1x24PZ [C41376163](https://jlcpcb.com/partdetail/C41376163) | 17,049 | 0.2617 | 0.5234 |
 | J4 | 1 | [C2911648](https://jlcpcb.com/partdetail/C2911648) · 0 · 0.0007 | DC3-2.54-40PAS [C5156665](https://jlcpcb.com/partdetail/C5156665) | 137 | 0.3691 | 0.3691 |
 | R2, R4, R6, R8, R10, R12, R14, R16 | 8 | Same · 1,130,837 · 0.0036 | 0805W8F3300T5E (330Ω) [C17630](https://jlcpcb.com/partdetail/C17630) | 1,130,837 | 0.0036 | 0.0288 |
-| R3, R5, R7, R9, R11, R13, R15, R17 | 8 | Same · 40,054,159 · 0.0031 | 0805W8F1002T5E (10kΩ) [C17414](https://jlcpcb.com/partdetail/C17414) | 40,054,159 | 0.0031 | 0.0248 |
-| ESD1, ESD2, ESD3, ESD4 | 4 | [C323793](https://jlcpcb.com/partdetail/C323793) · 0 · 0.0855 | USBLC6-2SC6 [C7519](https://jlcpcb.com/partdetail/C7519) | 15,986 | 0.1734 | 0.6936 |
 | SWB, SWA | 2 | [C129064](https://jlcpcb.com/partdetail/C129064) · 0 · 0.4700 | DS-08RP [C458084](https://jlcpcb.com/partdetail/C458084) | 5,940 | 0.4995 | 0.9990 |
 | J5 (DNP) | 0 | C403774 | Seeed 1125S-4P, vertical through-hole Grove, 2.0 mm. [JLCPCB C403774](https://jlcpcb.com/partdetail/C403774) · [Seeed 10-pack](https://www.seeedstudio.com/Grove-Universal-4-pin-connector.html) | JLCPCB 0; Seeed pack in stock | 0.0990 | 0.0000 |
 | U5, U6 | 2 | Same · 47 · 4.3474 | PCF8574N [C2879047](https://jlcpcb.com/partdetail/C2879047) | 47 | 4.3474 | 8.6948 |
@@ -49,7 +47,7 @@ Six fitted SKUs showed zero stock, affecting 11 placements. One fitted header ha
 - J9 uses a vertical 1×2 header. Verify post length for the mating leads.
 - J5 uses a keyed four-pin Grove connector for the existing 3.3 V digital NFC pulse interface. Assign pin 1 to the active-low open-drain pulse, leave pin 2 open, connect pin 3 to 3.3 V and pin 4 to GND. The PCB uses the Seeed through-hole footprint. [Seeed Grove design guide](https://www.seeedstudio.com/blog/2022/11/18/seeed-grove-designers-guide-pcb-design-guidelines-and-more/)
 - Leave J5 unpopulated on both carrier builds. For a later NFC retrofit, Seeed lists the connector at US$0.99 per ten-pack.
-- F1’s candidate matches the Bourns 3 A hold, 6 A trip, 72 V ratings and 10.2 mm pitch. JLCPCB lists 19.8 s maximum trip time for the candidate and 15 s for the assigned part. Check the manufacturer’s curves at the same fault current, plus lead form and height, before approving it. For D1/D2 verify the SMA outline and diode band. For ESD1–4 verify the six-pin assignment. For LED1 verify lead spacing and polarity against the 2.00 mm footprint.
+- F1’s candidate matches the Bourns 3 A hold, 6 A trip, 72 V ratings and 10.2 mm pitch. JLCPCB lists 19.8 s maximum trip time for the candidate and 15 s for the assigned part. Check the manufacturer’s curves at the same fault current, plus lead form and height, before approving it. For D1/D2 verify the SMA outline and diode band. For LED1 verify lead spacing and polarity against the 2.00 mm footprint.
 - Both DIP codes identify Hroparts DS-08RP. The handbook’s code has stock. Confirm the 7.62 mm row spacing and switch direction before using it on SWA and SWB.
 
 ## Optional MAX98357A audio circuit

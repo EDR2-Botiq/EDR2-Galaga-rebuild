@@ -14,6 +14,10 @@ module pcf8574_dip_reader #(parameter integer QUARTER_CLOCKS = 75) (
     reg [3:0] state;
     reg [4:0] bit_index;
     reg [7:0] received;
+    // Physical switches 1..8 use P7, P6, P4, P5, P1, P3, P2, P0.
+    // A closed switch pulls its input low. Logical bit 0 is switch 1.
+    wire [7:0] switch_settings = ~{received[0], received[2], received[3], received[1],
+                                   received[5], received[4], received[6], received[7]};
     reg acknowledged;
     reg scl_low, sda_low;
     reg [1:0] scl_sync, sda_sync;
@@ -73,10 +77,10 @@ module pcf8574_dip_reader #(parameter integer QUARTER_CLOCKS = 75) (
                     RELEASE: if (scl_sync[1]) begin
                         sda_low <= 0;
                         if (second_bank) begin
-                            if (acknowledged) swb_switches <= ~received;
+                            if (acknowledged) swb_switches <= switch_settings;
                             state <= FINISHED;
                         end else begin
-                            if (acknowledged) swa_switches <= ~received;
+                            if (acknowledged) swa_switches <= switch_settings;
                             second_bank <= 1;
                             bit_index <= 0;
                             acknowledged <= 0;

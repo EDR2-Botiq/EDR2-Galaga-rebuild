@@ -28,8 +28,8 @@ module galaga_tn9k_top #(
     input  wire       btn_start2_n, // External START 2P button (active-low, 3.3V pull-up)
     inout  wire       save_scl, save_sda, // Shared 3.3 V bus for U4 and U5
     input  wire [4:0] joy_n,        // External GPIO buttons (active-low, 3.3V pull-up):
-                                    //   [0]=Left (27), [1]=Right (33), [2]=Fire (63),
-                                    //   [3]=Start 1P (26), [4]=Coin 1 (50)
+                                    //   [0]=Left (34), [1]=Right (33), [2]=Fire (29),
+                                    //   [3]=Start 1P (42), [4]=Coin 1 (50)
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
     output wire       i2s_bclk,     // I2S bit clock to carrier MAX98357A (2.25 MHz)
     output wire       i2s_lrclk,    // I2S word select (46.875 kHz frame)

@@ -10,19 +10,19 @@ Documentation milestone: machine identified, display identified, carrier
 board concept locked, trace session packaged.
 
 ### Added
-- Machine ID: Arcade1Up Galaga cabinet, 2018 (`docs/findings.md`)
+- Machine ID: Arcade1Up Galaga cabinet, 2018 ([Machine identification](docs/handbook.md#section-findings))
 - Display: AUO M170ETN01.1 17" 1280x1024, dual-channel LVDS; datasheet in
-  `docs/datasheets/` (`docs/display.md`)
-- Driver-board (HDMI->LVDS) assessment and bench-test plan (`docs/display.md`)
+  `docs/datasheets/` ([Display setup](docs/handbook.md#section-display))
+- Driver-board (HDMI->LVDS) assessment and bench-test plan ([Display setup](docs/handbook.md#section-display))
 - Carrier board concept: 9K footprint, 40-pin IDC, power tree (LM2596-5.0),
   audio chain (I2S -> PCM5102 -> pot -> PAM8403), 9K pin budget
-  (`docs/adapter-pcb.md`)
+  ([Carrier assembly guide](docs/handbook.md#section-adapter-pcb))
 - Control trace form + 40-pin IDC diagram (`docs/controls-trace-form.md`,
-  `docs/img/idc40-pinout.svg`, `docs/controls-pinout.md`)
-- Original Arcade1Up hardware notes (`docs/original-hardware.md`)
+  `docs/img/idc40-pinout.svg`, [Cabinet ribbon trace](docs/handbook.md#section-controls-pinout))
+- Original Arcade1Up hardware notes ([Original cabinet hardware](docs/handbook.md#section-original-hardware))
 - Fact-checked original Galaga 1981 reference specs from MAME source
-- Build chronology (`docs/chronology.md`), references & attributions
-  (`docs/references.md`), licensing (`docs/licensing.md`, `LICENSE`)
+- Build chronology ([Build chronology](docs/handbook.md#section-chronology)), references & attributions
+  ([Sources and attributions](docs/handbook.md#section-references)), licensing ([Licensing](docs/handbook.md#section-licensing), `LICENSE`)
 
 ### Known open items
 - Driver board bench test (kit not yet arrived)
@@ -31,7 +31,14 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
-- **EasyEDA Pro + official MCP adopted** (`docs/easyeda-mcp.md`): carrier
+
+### Current carrier revision
+
+- Routed the 94 × 78 mm carrier with five plated M3 holes, two arcade DIP banks and the through-hole LM2596 5 V regulator. The HDMI-first build leaves the optional MAX98357A mono speaker circuit unpopulated.
+- Added a 256-byte 24LC02B/P EEPROM on 3.3 V I²C. High-score save and restore remain firmware TODOs. [Build guide](docs/handbook.md#section-adapter-pcb) · [Parts budget](docs/handbook.md#section-budget) · [Carrier TODOs](docs/handbook.md#carrier-todos)
+
+### Earlier development
+- **EasyEDA Pro + official MCP adopted** ([EasyEDA project workflow](docs/handbook.md#section-easyeda-mcp)): carrier
   board toolchain corrected from the Std/online editor to the **Pro desktop
   client** (v4.1.70+ required for the built-in `easyeda-pro` CLI; team runs
   4.1.126). The client's own `--mcp stdio` server is wired into OpenCode and
@@ -42,19 +49,19 @@ board concept locked, trace session packaged.
   extracted by the LCD driver board → jumper → PAM8403 → speaker (primary).
   Path 2: 9K I2S (RTL keeps driving pins 19/20/21) → PCM5102 module → same
   jumper → PAM8403 (fallback, **DNP if HDMI audio passes bench**). 1x3
-  jumper header JAUD selects; docs updated (`adapter-pcb.md`, `pin-sheet.md`,
+  jumper header JAUD selects; docs updated ([Carrier assembly guide](docs/handbook.md#section-adapter-pcb), [Technician pin sheet](docs/handbook.md#section-pin-sheet),
   roadmap 3.8) — **bench must confirm the driver board exposes an audio
-  output** (`docs/display.md` test)
+  output** ([Display setup](docs/handbook.md#section-display) test)
 - **EasyEDA Pro carrier schematic started** (`hardware/Galaga Rebuild/`,
   via the official MCP): 5-page structure, power page placed (barrel jack,
   PTC + SS34 protection, LM2596 module header, 12 V daisy-chain out),
   J4 IDC40 2.54 mm + full 40-pin breakout headers with net labels,
-  spare headers. Corrected the toolchain line in `docs/adapter-pcb.md`
+  spare headers. Corrected the toolchain line in [Carrier assembly guide](docs/handbook.md#section-adapter-pcb)
   (Pro desktop, not Std/online)
-- **Bench pin sheet** (`docs/pin-sheet.md`): one-page technician reference —
+- **Bench pin sheet** ([Technician pin sheet](docs/handbook.md#section-pin-sheet)): one-page technician reference —
   ribbon hookup table, NFC/I2S wiring, DIP quick tables with factory ON
   patterns, full pin list, bench checklist
-- **DIP switch settings named** (`docs/dip-switches.md`): all 16 switches
+- **DIP switch settings named** ([DIP switch settings](docs/handbook.md#section-dip-switches)): all 16 switches
   mapped to the original Galaga functions from the MAME `galaga.cpp` driver
   tables — coinage (incl. free play), bonus fighter, lives, difficulty,
   demo sound, freeze, rack test, cabinet type; factory-default ON patterns
@@ -71,27 +78,27 @@ board concept locked, trace session packaged.
   the HDMI stream to the driver board. Pin budget ~28 of ~35
 - **Controls verified in game** (2026-12-07, Victor/Billy/Terence) through
   the TN9K prototype on the actual machine: stick L/R directions correct,
-  FIRE and START 1P buttons work (`docs/controls-pin-map.md`,
-  `docs/controls-pinout.md`)
+  FIRE and START 1P buttons work ([Control-to-FPGA mapping](docs/handbook.md#section-controls-pin-map),
+  [Cabinet ribbon trace](docs/handbook.md#section-controls-pinout))
 - **FPGA core integrated** (`fpga/tn9k/`): standalone Tang Nano 9K Galaga
   prototype (3x TV80 Z80, 06xx/51xx/54xx behavioral customs, tilemap +
   64 sprites + starfield, 3-voice WSG + IIR filter, 720x480p59.94 HDMI with
   48 kHz HDMI audio, rotated 2x viewport). Builds clean in Gowin
   (78% logic, 24/26 BSRAM). ROMs not included. Not yet bench-tested on this
   repo's hardware.
-- **NFC coin insert proposed** (`docs/nfc-coin.md`): tap-to-play tokens
+- **NFC coin insert proposed** ([NFC tokens](docs/handbook.md#section-nfc-coin)): tap-to-play tokens
   (3D-printed shell + NFC sticker), 1 tap = 1 credit / special tokens = 3
   credits; carrier reserves J5 reader header, pin budget now ~21/35
 - **Control pinout traced by Swee Seng** (2026-12-03): 18/40 ribbon pins
   mapped — first public documentation of the Arcade1Up Gen1 deck ribbon.
-  `docs/controls-pinout.md` rewritten with traced results + credits;
+  [Cabinet ribbon trace](docs/handbook.md#section-controls-pinout) rewritten with traced results + credits;
   raw log kept as `docs/controls-pinout-trace-log.md`; README credits added
 - Project repositioned as a **community build**: community ethos section in
   CONTRIBUTING (beginner tracks, mentoring, teach-back), learning/workshop
   labels on GitHub, ongoing community-activities section in roadmap
 - Roadmap expanded into full working breakdown with acceptance criteria and
-  milestone ladder (`docs/roadmap.md`); README roadmap now covers 6 phases
-- GitHub Project board setup guide (`docs/project-board.md`): org-level
+  milestone ladder ([Project TODO checklist](docs/handbook.md#section-roadmap)); README roadmap now covers 6 phases
+- GitHub Project board setup guide ([GitHub project board](docs/handbook.md#section-project-board)): org-level
   kanban, phases, starter issues, labels
 - Host confirmed: github.com/EDR2-Botiq (org already has TN9K_HDMI and
   TN9K_Invaders as prior Tang Nano 9K work); join instructions added to
@@ -99,10 +106,10 @@ board concept locked, trace session packaged.
 - Contributors-wanted call added (PCB designer, FPGA/Verilog, electronics,
   woodwork, artist — original artwork only)
 - Carrier board toolchain/manufacturing decided: designed in EasyEDA,
-  fabricated at JLCPCB (fab specs in `docs/adapter-pcb.md`)
+  fabricated at JLCPCB (fab specs in [Carrier assembly guide](docs/handbook.md#section-adapter-pcb))
 - Amp module selected: PAM8403 board with integrated volume pot (no separate
   pot on carrier); carrier description + diagram updated
 - Carrier board v1.0 proposed description: block diagram, connectors table,
-  electrical summary, assembly philosophy (`docs/adapter-pcb.md`)
+  electrical summary, assembly philosophy ([Carrier assembly guide](docs/handbook.md#section-adapter-pcb))
 - Photos committed and renamed per convention: `ribbon-connector-idc40.png`,
   `driver-board-kit.png`, `amp-pam8403-module.png`

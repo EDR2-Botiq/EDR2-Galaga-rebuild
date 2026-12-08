@@ -1,15 +1,17 @@
 # hardware/ — carrier board design files
 
-EasyEDA Pro design files for the deck-to-9K carrier board
-(spec: `docs/adapter-pcb.md`, toolchain + agent setup: `docs/easyeda-mcp.md`).
+The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the five carrier schematic sheets and the [routed PCB](<Galaga Rebuild/pcb/PCB1.epcb2>). The board accepts a socketed Tang Nano 9K and the stock deck harness. U1 supplies 5 V, U3 is the optional mono speaker amplifier and U4 provides 256 bytes of EEPROM. Score persistence requires a firmware update.
+
+| Builder resource | Contents |
+|---|---|
+| [Carrier assembly guide](../docs/handbook.md#section-adapter-pcb) | Parts, connector polarity, standoff coordinates and power checks |
+| [Parts budget](../docs/handbook.md#section-budget) | HDMI-first build and optional speaker parts |
+| [Carrier TODOs](../docs/handbook.md#carrier-todos) | Fabrication, bench checks and high-score firmware |
+| [Editor setup](../docs/handbook.md#section-easyeda-mcp) | EasyEDA Pro project workflow |
 
 ## Layout
 
-| Path | What lives here |
-|---|---|
-| `Galaga Rebuild/Galaga Rebuild.eprj3` | The **live** EasyEDA Pro project (folder project, two-way synced with the editor: editor saves land here, disk edits reload automatically). Created at the project's first save. |
-| `exports/` | Versioned snapshots for people **without** EasyEDA: schematic PDF, Gerbers, BOM CSV, netlist. Refresh after every design change worth sharing. |
-| `archive/` | Superseded exports (kept for the chronology, never current) |
+Edit the source in `Galaga Rebuild/`. The release export destination is `exports/` for schematic PDFs, Gerbers, BOM and netlist. Keep superseded exports in `archive/`.
 
 ## Rules
 
@@ -17,9 +19,6 @@ EasyEDA Pro design files for the deck-to-9K carrier board
    `archive/` with a date prefix (`2026-12-07-`), never overwritten.
 2. The `Galaga Rebuild/` folder is the single source of truth while being edited;
    `exports/` is generated from it and should be regenerable at any time.
-3. Schematic pages stay modular, one page per functional block:
-   power · 9K socket (J3) · deck ribbon (J4) + protection · audio (U3/U4) ·
-   NFC/service extras (J5/SW1/LED1) — matching the block diagram in
-   `docs/adapter-pcb.md`.
+3. The schematic sheets cover power, the Tang socket, the protected deck ribbon, extras and optional audio. Use the sheet filenames in `Galaga Rebuild/sch/Carrier/` when referring to a circuit.
 4. Anything the schematic needs from the docs (pin map, DIP settings,
    ESD/series-R rules) is referenced from `docs/`, never duplicated.

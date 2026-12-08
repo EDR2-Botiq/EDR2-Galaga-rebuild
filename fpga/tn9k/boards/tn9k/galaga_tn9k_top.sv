@@ -32,7 +32,7 @@ module galaga_tn9k_top #(
                                     //   [0]=Left (48), [1]=Right (49), [2]=Fire (31),
                                     //   [3]=Start 1P (32), [4]=Coin 1 (50)
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
-    output wire       i2s_bclk,     // I2S bit clock to carrier PCM5102 (2.25 MHz)
+    output wire       i2s_bclk,     // I2S bit clock to carrier MAX98357A (2.25 MHz)
     output wire       i2s_lrclk,    // I2S word select (46.875 kHz frame)
     output wire       i2s_dout,     // I2S serial data (16-bit, MSB first)
     output wire       hdmi_clk_p,
@@ -175,8 +175,8 @@ module galaga_tn9k_top #(
     // exactly one line; which of A/B is LOW vs HIGH is still unconfirmed
     // (trace open item) — swap the two equations after the bench test if
     // positions come out reversed. The both-grounded combination is treated
-    // as MEDIUM defensively. Unused in the prototype (the carrier's PAM8403
-    // module has its own analog pot); reserved for a future digital amp.
+    // as MEDIUM defensively. Reserved for digital volume control. The current I2S transmitter
+    // sends the unscaled PCM sample.
     wire ctrl_vol_a = btns_db[9];   // IDC 37
     wire ctrl_vol_b = btns_db[8];   // IDC 38
     wire ctrl_vol_low  =  ctrl_vol_a && !ctrl_vol_b;
@@ -192,7 +192,7 @@ module galaga_tn9k_top #(
     //   NOTE: the port names follow the FPGA core, not the original board
     //   silk: dip_a = original DIPSW B (difficulty/demo sound/freeze/rack
     //   test/cabinet), dip_b = original DIPSW A (coinage/bonus/lives).
-    //   Switch-by-switch settings: docs/dip-switches.md
+    //   Switch-by-switch settings: docs/handbook.md#section-dip-switches
     //   Factory defaults: dip_a = 8'hF4 (B: Medium, attract sound on,
     //   normal, upright), dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K,
     //   3 fighters).
@@ -418,12 +418,12 @@ module galaga_tn9k_top #(
     assign aud_sample_pix     = aud_sample_reg;
 
     // -------------------------------------------------------------------------
-    // I2S Audio Output for the carrier's PCM5102 DAC (HDMI carries audio too)
+    // I2S Audio Output for the carrier's MAX98357A mono amplifier (HDMI carries audio too)
     //   BCLK = 27 MHz / 12 = 2.25 MHz, frame = 48 BCLK -> LRCLK = 46.875 kHz
     //   (both divide 27 MHz exactly). Philips I2S: MSB first with the 1-BCLK
     //   delay after the LRCLK edge, 16 data bits then zero LSBs, so the
-    //   PCM5102's auto-detected 24-bit mode receives our word MSB-aligned.
-    //   PCM5102 runs in PLL mode (its SCK input tied low, no MCLK needed).
+    //   MAX98357A's auto-detected 24-bit mode receives our word MSB-aligned.
+    //   The MAX98357A uses BCLK and LRCLK without a separate master clock.
     //   The stream is free-running from the latest PCM word, so its
     //   46.875 kHz vs the HDMI path's 48 kHz just re-times samples harmlessly.
     //   Bit slots: 0..23 = left (LRCLK low), 24..47 = right (LRCLK high);

@@ -72,8 +72,8 @@ IO_PORT "dip_b_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "dip_b_n[7]" 30;
 IO_PORT "dip_b_n[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// I2S audio to the carrier's PCM5102 DAC (HDMI carries audio too).
-// Outputs, no pull-ups. PCM5102 SCK input tied low on the carrier (PLL mode).
+// I2S audio to the carrier's MAX98357A mono amplifier (HDMI carries audio too).
+// Outputs, no pull-ups. MAX98357A uses three-wire I2S.
 IO_LOC  "i2s_bclk" 25;
 IO_PORT "i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 IO_LOC  "i2s_lrclk" 26;

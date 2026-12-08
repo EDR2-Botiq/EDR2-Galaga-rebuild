@@ -47,11 +47,11 @@ Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
 
 ## Carrier board
 
-The 94 × 78 mm carrier connects a removable Tang Nano 9K to the cabinet’s keyed 40-pin control harness. Two 8-position DIP switches set game options. Five plated M3 holes support the board, including one between the DIP banks.
+The 100 × 100 mm carrier connects a removable Tang Nano 9K to the cabinet’s keyed 40-pin control harness. Two 8-position DIP switches set game options. Five plated M3 holes support the board, including one between the DIP banks.
 
 The through-hole LM2596 supplies 5 V from the cabinet’s 12 V brick. Use HDMI audio for the first build. If the display cannot play audio, populate the onboard MAX98357A and connect one 4 Ω speaker to its screw terminal. A socketable 24LC02B/P EEPROM is wired for high scores. The current firmware loses scores at power-off.
 
-Budget about US$16 for fitted parts when reusing a Tang, plus PCB and shipping. [Build guide](docs/handbook.md#section-adapter-pcb) · [Parts budget](docs/handbook.md#section-budget) · [Carrier TODOs](docs/handbook.md#carrier-todos)
+Budget about US$24 for fitted parts when reusing a Tang, plus PCB and shipping. [Build guide](docs/handbook.md#section-adapter-pcb) · [Parts budget](docs/handbook.md#section-budget) · [Carrier TODOs](docs/handbook.md#carrier-todos)
 
 ## Roadmap
 

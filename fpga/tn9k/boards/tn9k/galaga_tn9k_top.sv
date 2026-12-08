@@ -26,8 +26,7 @@ module galaga_tn9k_top #(
                                     //   3-position LOW / MED / HIGH volume switch
     input  wire       vol_b_n,      // External VOL switch line B (IDC 38, active-low)
     input  wire       btn_start2_n, // External START 2P button (active-low, 3.3V pull-up)
-    input  wire [7:0] dip_a_n,      // Physical DIP bank A (active-low: ON = 1)
-    input  wire [7:0] dip_b_n,      // Physical DIP bank B (active-low: ON = 1)
+    inout  wire       save_scl, save_sda, // Shared 3.3 V bus for U4 and U5
     input  wire [4:0] joy_n,        // External GPIO buttons (active-low, 3.3V pull-up):
                                     //   [0]=Left (48), [1]=Right (49), [2]=Fire (31),
                                     //   [3]=Start 1P (32), [4]=Coin 1 (50)
@@ -84,6 +83,7 @@ module galaga_tn9k_top #(
     wire [10:0] btns_raw = {btn_start2_n, vol_a_n, vol_b_n, nfc_coin_n,
                             btn_s2_n, btn_s1_n, joy_n};
     reg  [10:0] btns_s0, btns_s1, btns_db;
+    wire soft_reset = btns_db[5];
     reg [17:0] db_cnt;
     wire       db_tick = (db_cnt == 18'd262143);
 
@@ -182,11 +182,10 @@ module galaga_tn9k_top #(
     wire ctrl_vol_low  =  ctrl_vol_a && !ctrl_vol_b;
     wire ctrl_vol_med  = !ctrl_vol_a && !ctrl_vol_b;
     wire ctrl_vol_high = !ctrl_vol_a &&  ctrl_vol_b;
-    wire soft_reset  = btns_db[5];
 
     // -------------------------------------------------------------------------
     // Physical DIP switches (2x8, active-low)
-    //   Double-synchronized into the pixel domain, inverted (ON = 1), then
+    //   Read over I2C in the pixel domain, inverted (ON = 1), then
     //   latched while the core is in reset: flips only apply after power-on or
     //   Soft Reset (S1), never mid-game.
     //   NOTE: the port names follow the FPGA core, not the original board
@@ -197,22 +196,13 @@ module galaga_tn9k_top #(
     //   normal, upright), dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K,
     //   3 fighters).
     // -------------------------------------------------------------------------
-    reg [7:0] dip_a_s0, dip_a_s1, dip_b_s0, dip_b_s1;
-    reg [7:0] dip_a_l, dip_b_l;
-
-    always @(posedge pixel_clk) begin
-        dip_a_s0 <= dip_a_n;
-        dip_a_s1 <= dip_a_s0;
-        dip_b_s0 <= dip_b_n;
-        dip_b_s1 <= dip_b_s0;
-    end
-
-    always @(posedge pixel_clk) begin
-        if (video_reset || soft_reset) begin
-            dip_a_l <= ~dip_a_s1;
-            dip_b_l <= ~dip_b_s1;
-        end
-    end
+    wire [7:0] dip_a_l, dip_b_l;
+    wire dips_ready;
+    pcf8574_dip_reader dip_reader (
+        .clk(pixel_clk), .reset(video_reset || soft_reset),
+        .scl(save_scl), .sda(save_sda),
+        .swa_switches(dip_b_l), .swb_switches(dip_a_l), .done(dips_ready)
+    );
 
     // -------------------------------------------------------------------------
     // Frame-Locked Galaga Clock Generation (exact 512/2275 of 27 MHz)
@@ -229,7 +219,7 @@ module galaga_tn9k_top #(
     wire [12:0] nco_next = {1'b0, nco_acc} + 13'd1024;
 
     always @(posedge pixel_clk) begin
-        if (video_reset || soft_reset) begin
+        if (video_reset || soft_reset || !dips_ready) begin
             galaga_sync_run <= 1'b0;
             nco_acc         <= 12'd0;
             video_clk_raw   <= 1'b0;

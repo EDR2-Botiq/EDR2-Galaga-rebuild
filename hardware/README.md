@@ -1,6 +1,6 @@
 # hardware/ — carrier board design files
 
-The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the five carrier schematic sheets and the [routed PCB](<Galaga Rebuild/pcb/PCB1.epcb2>). The board accepts a socketed Tang Nano 9K and the stock deck harness. U1 supplies 5 V, U3 is the optional mono speaker amplifier and U4 provides 256 bytes of EEPROM. Score persistence requires a firmware update.
+The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the five carrier schematic sheets and the [routed PCB](<Galaga Rebuild/pcb/EDR2 Galaga Carrier.epcb2>). The board accepts a socketed Tang Nano 9K and the stock deck harness. U1 supplies 5 V, U3 is the optional mono speaker amplifier and U4 provides 256 bytes of EEPROM. Score persistence requires a firmware update.
 
 | Builder resource | Contents |
 |---|---|

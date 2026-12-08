@@ -34,6 +34,7 @@ if {[catch {
     foreach source {
         tn9k_hdmi_output.sv
         rotated_viewport.sv
+        pcf8574_dip_reader.sv
         galaga_tn9k_top.sv
         galaga.cst
         galaga.sdc

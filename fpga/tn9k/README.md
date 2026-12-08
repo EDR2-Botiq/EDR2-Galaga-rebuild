@@ -2,7 +2,7 @@
 
 Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former TN9K-Galaga repo; independent of the carrier board work). Full Namco **Galaga** arcade hardware port for the **Sipeed Tang Nano 9K** (`GW1NR-LV9QN88PC6/I5`), ported from `ACG525 Galaga`.
 
-The carrier reserves FPGA package pins 76 (SCL) and 77 (SDA) for the 3.3 V 24LC02B/P EEPROM. High scores clear at power-off until the core implements save and restore. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
+The carrier uses FPGA package pins 76 (SCL) and 77 (SDA) for the shared 3.3 V PCF8574N and 24LC02B/P bus. High scores clear at power-off until the core implements save and restore. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
 
 ## Architecture
 
@@ -35,7 +35,7 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `clk` | 52 | 3.3V | 27 MHz onboard oscillator |
 | `btn_s1_n` | 4 | 1.8V | Onboard **S1** — Soft Reset Galaga core (also re-latches the DIP banks) |
 | `btn_s2_n` | 3 | 1.8V | Onboard **S2** — Auto Insert Coin + Start 1P |
-| `nfc_coin_n` | 36 | 3.3V | External **NFC coin tap** from the PN532 reader circuit — one pulse per tap adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
+| `nfc_coin_n` | 27 | 3.3V | External **NFC coin tap** from the PN532 reader circuit — one pulse per tap adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
 | `vol_a_n` | 34 | 3.3V | Cabinet **VOL** switch line A (IDC 37) — 3-position LOW/MED/HIGH; both lines open = MED (confirmed), A/B = LOW/HIGH assignment unconfirmed. LOW/HIGH contact identity awaits bench confirmation |
 | `vol_b_n` | 35 | 3.3V | Cabinet **VOL** switch line B (IDC 38) |
 | `btn_start2_n` | 33 | 3.3V | External **Start 2P** |
@@ -44,8 +44,8 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `joy_n[2]` | 31 | 3.3V | External **Fire** (RGB LCD J4 pin 38, YD) |
 | `joy_n[3]` | 32 | 3.3V | External **Start 1P** (RGB LCD J4 pin 37, XR) |
 | `joy_n[4]` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
-| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
-| `dip_b_n[0..7]` | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
+| `dip_a[0..7]` | U6 P0–P7 | 3.3V | **SWB** — switch ON = 1; latched while the core is in reset |
+| `dip_b[0..7]` | U5 P0–P7 | 3.3V | **SWA** — switch ON = 1; latched while the core is in reset |
 | `i2s_bclk` | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier MAX98357A |
 | `i2s_lrclk` | 26 | 3.3V | I2S word select (46.875 kHz frame) |
 | `i2s_dout` | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
@@ -58,13 +58,13 @@ Connect each normally open joystick or button switch between its GPIO and board 
 DIP switch settings, switch by switch (coinage, bonus life, lives,
 difficulty, demo sound, freeze, rack test, cabinet type): see
 [`docs/handbook.md#section-dip-switches`](../../docs/handbook.md#section-dip-switches). The RTL port names are
-swapped vs the original board silk — `dip_a_n` carries original **DIPSW B**
-(difficulty bank), `dip_b_n` carries original **DIPSW A** (coinage bank).
-Factory-default ON patterns: bank `dip_b_n` = switches 1, 2, 3, 5, 8
-(`8'h97`); bank `dip_a_n` = switches 3, 5, 6, 7, 8 (`8'hF4`).
+swapped vs the original board silk — `dip_a` carries original **DIPSW B**
+(difficulty bank), `dip_b` carries original **DIPSW A** (coinage bank).
+Factory-default ON patterns: bank `dip_b` = switches 1, 2, 3, 5, 8
+(`8'h97`); bank `dip_a` = switches 3, 5, 6, 7, 8 (`8'hF4`).
 
 **Unverified pins:** `btn_start2_n` (33), `vol_high_n`/`vol_low_n` (34/35),
-`nfc_coin_n` (36), the DIP banks and I2S (25/26/63) are mapped to carrier J3 pads and have not been through a Gowin P&R run yet
+`nfc_coin_n` (27), the DIP banks and I2S (25/26/63) are wired on the carrier and have not been through a Gowin P&R run yet
 (PnR rejects invalid `IO_LOC` pins immediately). Cross-check the Sipeed
 9K bit-map and the header positions before wiring; remap as needed if the
 build flags any pin.

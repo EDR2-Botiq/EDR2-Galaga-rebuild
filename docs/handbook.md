@@ -64,7 +64,9 @@ The prototype integrates three TV80 CPUs, video, controls and sound. The remaini
 
 ### Carrier TODOs
 
-Phase 4 covers fabrication and bench testing. The 94 × 78 mm carrier is routed. EasyEDA reported zero schematic and PCB design-rule errors, and all 244 connected schematic pins matched the PCB.
+**Pin allocation before fabrication.** Reserve Tang package pins 36 (SCLK), 37 (MOSI), 38 (CS) and 39 (MISO) for optional card access during play. SWA connects directly to U5, leaving all four microSD signals free. Test controls during SD traffic when SD firmware is available. Use U4 EEPROM for persistent settings and high scores.
+
+Phase 4 covers fabrication and bench testing. The 100 × 100 mm carrier is routed. EasyEDA reported zero schematic and PCB design-rule errors, and all 230 connected schematic pins matched the PCB.
 
 - [ ] **Before ordering.** Dry-fit the Tang, keyed ribbon, power connectors and five M3 standoffs using a 1:1 print. Check cabinet clearance above the upright regulator and capacitors. Review the buck and ESD routing, and inspect the fabrication plots and drill files. [Mechanical dimensions](#standoff-centers)
 - [ ] **Fabrication and assembly.** After the layout review, export Gerbers, plated drill files and the BOM, order the prototype boards and assemble one HDMI-first carrier for bring-up.
@@ -127,7 +129,7 @@ Begin after the desk playtest and carrier bench checks. [Cabinet controls](#sect
 
 ## Carrier assembly guide
 
-The 94 × 78 mm carrier plugs into the stock cabinet harness and accepts a removable Tang Nano 9K. The LM2596 supplies 5 V, two arcade DIP banks configure the game and an optional MAX98357A drives one 4 Ω speaker. U4 provides EEPROM storage for future score-saving firmware.
+The 100 × 100 mm carrier plugs into the stock cabinet harness and accepts a removable Tang Nano 9K. The LM2596 supplies 5 V, two arcade DIP banks configure the game and an optional MAX98357A drives one 4 Ω speaker. U4 provides EEPROM storage for future score-saving firmware.
 
 The five-sheet schematic and routed PCB are in the [EasyEDA Pro project](<../hardware/Galaga Rebuild/Galaga Rebuild.eprj3>). See the [carrier TODOs](#carrier-todos) for pre-fabrication checks and bench work.
 
@@ -136,9 +138,9 @@ Proposed fab specs:
 
 | Parameter | Value | Why |
 |-----------|-------|-----|
-| Board outline | 94 × 78 mm | Fits JLCPCB’s 100 × 100 mm standard prototype size bracket |
+| Board outline | 100 × 100 mm | Fits JLCPCB’s 100 × 100 mm standard prototype size bracket |
 | Main mounting | Four 3.2 mm plated holes on 7.0 mm isolated copper pads | Asymmetric positions clear the Tang socket, power terminals and keyed ribbon connector |
-| DIP switch support, MH5 | 3.2 mm plated hole on a 6.0 mm isolated pad | Use a standoff the same height as the other four and hardware no wider than 6 mm between SW1 and SW2 |
+| DIP switch support, MH5 | 3.2 mm plated hole on a 6.0 mm isolated pad | Use a standoff the same height as the other four and hardware no wider than 6 mm between SWB and SWA |
 | Layers | 2 | Nothing needs more |
 | Material / thickness | FR-4, 1.6 mm | Standard, sturdy for a machine that gets touched |
 | Copper | 1 oz | Estimated 5 V peak load is 1.5 A. Verify temperature and ripple under load. |
@@ -153,11 +155,13 @@ Dimensions are in millimetres, viewed from the component side with J1 at the bot
 
 | Hole | X | Y |
 |---|---:|---:|
-| MH1 | 31.55 | 4.20 |
-| MH2 | 90.00 | 20.10 |
-| MH3 | 31.45 | 61.00 |
-| MH4 | 89.95 | 73.80 |
-| MH5, DIP support | 59.02 | 47.97 |
+| MH1 | 17.05 | 29.50 |
+| MH2 | 93.00 | 20.10 |
+| MH3 | 17.05 | 86.30 |
+| MH4 | 92.95 | 95.80 |
+| MH5, DIP support | 62.02 | 63.97 |
+
+Fit MH1 and MH3 between the two Tang header rows before inserting the module. With the actual headers and fasteners fitted, verify that both screw heads clear the underside of the seated Tang.
 
 ### Community build sequence
 
@@ -183,6 +187,19 @@ The five EasyEDA Pro sheets under `hardware/Galaga Rebuild/sch/Carrier` implemen
 | J5 | NFC pulse interface | 1 = 3.3 V, 2 = GND, 3 = active-low open-drain pulse from the external reader controller. A bare PN532 needs a controller to decode a tap. Verify available 3.3 V current for the chosen reader. |
 | J9 | Deck rocker dry contacts | Pins 1/2 reach IDC 35/36 for an external low-current enable circuit. The stock ribbon carries no supply rail. Brick power at J1 is otherwise always on. |
 | J12 | Optional 2-pin screw terminal for one 4 Ω speaker | 1 = SPK+, 2 = SPK−. Both wires are driven. |
+
+#### SWA I²C expander
+
+U6 sits below SWB on the left. U5 sits below SWA on the right. Both expanders face the same way.
+
+| References | Value | What they do |
+|---|---|---|
+| R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω | One series resistor for each of seven cabinet controls and the NFC input. |
+| R3, R5, R7, R9, R11, R13, R15, R17 | 10 kΩ | Hold those eight cable inputs at 3.3 V when the switch or NFC output is open. |
+| R50–R55 | 0 Ω | Optional audio links. R50 supplies the amp, R51–R53 carry I²S and R54/R55 connect the speaker pair to the ribbon. See the audio assembly options below. |
+| R56, R57 | 4.7 kΩ | Pull SCL and SDA up to 3.3 V for the EEPROM and the SWA expander. |
+
+Fit a TI PCF8574N (C2879047) below each switch bank. U5 reads SWA at 0x20 with A0–A2 grounded. U6 reads SWB at 0x21 with A0 high and A1–A2 grounded. Switches 1–8 connect to P0–P7 in order. C13 and C14 bypass the two supplies. Both expanders share R56 and R57 with the EEPROM. At reset the reader samples each bank once. A missing bank retains its factory setting (SWA 0x97 or SWB 0xF4). [TI datasheet](https://www.ti.com/lit/ds/symlink/pcf8574.pdf)
 
 #### High-score EEPROM
 
@@ -213,14 +230,14 @@ The 3 A PPTC holds 3.00 A at 23 °C, 2.43 A at 40 °C and 2.16 A at 50 °C. Its 
 | Function, in signal order | FPGA package pins | J3 physical pads |
 |---|---|---|
 | Left, right, fire, start 1P, start 2P | 48, 49, 31, 32, 33 | 30, 29, 28, 27, 11 |
-| Volume A, volume B, NFC tap | 34, 35, 36 | 12, 14, 3 |
-| SW1, DIP A bits 0–7 | 37, 38, 39, 40, 41, 42, 53, 54 | 2, 1, 4, 13, 15, 16, 18, 19 |
-| SW2, DIP B bits 0–7 | 55, 56, 57, 51, 27, 28, 29, 30 | 20, 21, 22, 17, 7, 8, 9, 10 |
+| Volume A, volume B, NFC tap | 34, 35, 27 | 12, 14, 7 |
+| SWB, core dip_a bits 0–7 | Shared I²C | U6 P0–P7, in switch order |
+| SWA, core dip_b bits 0–7 | Shared I²C | U5 P0–P7, in switch order |
 | I²S BCLK, LRCLK, DATA | 25, 26, 63 | 5, 6, 48 |
 | EEPROM SCL, SDA | 76, 77 | 38, 39 |
 | Tang 5 V in, GND, 3.3 V out | — | 31, 26, 25 |
 
-The seven deck inputs and the NFC input each have a 330 Ω series resistor, 10 kΩ pull-up and an ESD-array channel. Place the ESD arrays near the incoming connectors with a short ground return. Both DIP banks close to ground through their own 330 Ω series paths. The FPGA constraints enable the internal pad pull-up on each DIP input. Fit the eight 10 kΩ resistors on the deck and NFC signals (odd references R3 through R17) for stronger idle bias on their cables. During bring-up, check each switch in both positions at reset. The carrier shares several Tang pins with the onboard microSD and LCD functions. Leave the microSD slot and LCD expansion connectors unused in this configuration. Verify header orientation on the physical module before ordering the PCB.
+The seven deck inputs and the NFC input each have a 330 Ω series resistor, 10 kΩ pull-up and an ESD-array channel. Place the ESD arrays near the incoming connectors with a short ground return. Each DIP bank closes its expander inputs directly to ground. The expanders hold open switches high. Fit the eight 10 kΩ resistors on the deck and NFC signals (odd references R3 through R17) for stronger idle bias on their cables. During bring-up, check each switch in both positions at reset. The Tang LCD expansion connectors share carrier GPIOs and must stay empty. Pins 36–39 are dedicated to optional microSD. Verify header orientation on the physical module before ordering the PCB.
 
 ### Why this beats rewiring
 
@@ -229,11 +246,11 @@ The seven deck inputs and the NFC input each have a 330 Ω series resistor, 10 k
 
 ### Tang GPIO allocation
 
-The carrier routes 29 external FPGA signals: seven cabinet controls, one NFC pulse, sixteen DIP inputs, three I²S outputs and two EEPROM lines. The connector table above lists the physical J3 pads. The EEPROM lines are reserved in hardware. The current RTL implements the controls and I²S outputs. HDMI uses the Tang’s dedicated connector.
+The carrier routes 13 external FPGA signals: seven cabinet controls, one NFC pulse, three I²S outputs and two shared I²C lines. The connector table above lists the physical J3 pads. The I²C bus reads both DIP banks at reset and provides the hardware connection for EEPROM persistence. The current RTL implements the controls and I²S outputs. HDMI uses the Tang’s dedicated connector.
 
 ### Verification record
 
-- [x] The schematic and PCB passed EasyEDA design-rule checks. All 244 connected schematic pins matched the PCB.
+- [x] The schematic and PCB passed EasyEDA design-rule checks. All 230 connected schematic pins matched the PCB.
 - [x] Trace session (Swee Seng, 2026-12-03): 18 pins mapped —
       [Cabinet ribbon trace](#section-controls-pinout). L/R direction confirmed in game
       (2026-12-07); 3 small open items remain (pin-1 orientation,
@@ -249,18 +266,19 @@ The carrier routes 29 external FPGA signals: seven cabinet controls, one NFC pul
 
 ## Parts budget
 
-Allow **US$16 in parts for one HDMI-first carrier**, with an estimated range of **US$13–20** as of 8 December 2026. This build reuses the Tang Nano 9K, cabinet power brick, display hardware and wiring harness.
+Allow **US$24 in parts for one HDMI-first carrier**, with an estimated range of **US$21–28** as of 8 December 2026. This build reuses the Tang Nano 9K, cabinet power brick, display hardware and wiring harness.
 
 | Parts for one carrier | Estimated cost (USD) |
 |---|---:|
 | Tang Nano 9K, already owned | $0 |
 | LM2596T-5.0, 68 µH inductor, SB560 and two radial capacitors | $5.23 |
 | 24LC02B/P EEPROM, bypass capacitor and two I²C pull-ups | $1.10 |
-| Two 8-position arcade DIP switches, SW1 and SW2 | $1 |
+| Two PCF8574N expanders and two 100 nF bypass capacitors | $8.72 |
+| Two 8-position arcade DIP switches, SWB and SWA | $1 |
 | Resettable fuse, two SS34 diodes, four ESD arrays, LED and fitted resistors | $1–3 |
 | Tang sockets, 40-pin ribbon header, two power terminals with mating plugs, headers and jumper | $3–6 |
 | Five M3 standoffs and screws, including the support between the DIP banks | $1–3 |
-| **Total** | **$13–20** |
+| **Total** | **$21–28** |
 
 The connector allowance includes both halves of each pluggable power terminal. Allow separately for bare PCB fabrication, shipping, tax and supplier minimum order quantities. The optional NFC reader/controller is outside this estimate.
 
@@ -331,11 +349,11 @@ the onboard S2 button.
 
 U4 SCL and SDA reach J3 pads 38 and 39, respectively (FPGA pins 76 and 77). Each line has a fitted 4.7 kΩ pull-up to 3.3 V. Reserve these pins for open-drain EEPROM access and leave the Tang SPI LCD connector empty.
 
-#### NFC coin reader (PN532) → FPGA pin 36
+#### NFC coin reader (PN532) → FPGA pin 27
 
 | Reader wire | FPGA pin | Signal |
 |---|---:|---|
-| Tap/detect output (active-low pulse per tap) | 36 | `nfc_coin_n` |
+| Tap/detect output (active-low pulse per tap) | 27 | `nfc_coin_n` |
 | VCC | 3.3 V rail | — |
 | GND | GND | — |
 
@@ -371,25 +389,25 @@ The bench display test ([Display setup](#section-display)) decides which path sh
 Switch **ON = closed to GND** (bit = 1). Changes take effect at power-on or
 after **S1 reset** — never mid-game. Full tables: [DIP switch settings](#section-dip-switches).
 
-#### Bank on pins 37–42, 53, 54 (RTL `dip_a_n` = original **DIPSW B**)
+#### Bank on pins U6 P0–P7 (RTL `dip_a` = original **DIPSW B**)
 
 | Switch | Pin | Setting | off | on |
 |---:|---:|---|---|---|
-| 1+2 | 37, 38 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on/on = Easy |
-| 3 | 39 | unused | | |
-| 4 | 40 | Demo sound | **on** (attract audible) | muted |
-| 5 | 41 | Freeze test | screen freezes | **normal** |
-| 6 | 42 | Rack test | service screens | **normal** |
-| 7 | 53 | unused | | |
-| 8 | 54 | Cabinet | cocktail | **upright** |
+| 1+2 | U6 P0, P1 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on/on = Easy |
+| 3 | U6 P2 | unused | | |
+| 4 | U6 P3 | Demo sound | **on** (attract audible) | muted |
+| 5 | U6 P4 | Freeze test | screen freezes | **normal** |
+| 6 | U6 P5 | Rack test | service screens | **normal** |
+| 7 | U6 P6 | unused | | |
+| 8 | U6 P7 | Cabinet | cocktail | **upright** |
 
-#### Bank on pins 55, 56, 57, 51, 27, 28, 29, 30 (RTL `dip_b_n` = original **DIPSW A**)
+#### Bank on pins U5 P0–P7 (RTL `dip_b` = original **DIPSW A**)
 
 | Switch | Pin | Setting |
 |---:|---:|---|
-| 1–3 | 55, 56, 57 | **Coinage** (see below) |
-| 4–6 | 51, 27, 28 | **Bonus fighter** (see below) |
-| 7–8 | 29, 30 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
+| 1–3 | U5 P0–P2 | **Coinage** (see below) |
+| 4–6 | U5 P3–P5 | **Bonus fighter** (see below) |
+| 7–8 | U5 P6–P7 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
 
 Coinage combos (switches 1/2/3, ON = X):
 
@@ -410,8 +428,8 @@ Bonus fighter combos (switches 4/5/6): none · 30K/every 100K · **20K/70K/every
 
 | Bank | Switches ON | Result |
 |---|---|---|
-| 37–42, 53, 54 bank | 3, 5, 6, 7, 8 | Medium · demo sound · normal · upright |
-| SW2 bank | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K · 3 lives |
+| SWB bank | 3, 5, 6, 7, 8 | Medium · demo sound · normal · upright |
+| SWA bank | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K · 3 lives |
 
 For the NFC deployment: coinage switches 1–3 **all off = free play**, rest at
 factory.
@@ -428,21 +446,19 @@ factory.
 | 25 | `i2s_bclk` | out | I2S bit clock → MAX98357A | new |
 | 26 | `i2s_lrclk` | out | I2S word select | new |
 | 63 | `i2s_dout` | out | I2S data | new |
-| 27–30 | `dip_b_n[4..7]` | in | DIP bank B bits 4–7 | new |
 | 31 | `joy_n[2]` | in | FIRE (IDC 23) | in game |
 | 32 | `joy_n[3]` | in | START 1P (IDC 12) | in game |
 | 33 | `btn_start2_n` | in | START 2P (IDC 11) | new |
 | 34 | `vol_a_n` | in | VOL line A (IDC 37) | new |
 | 35 | `vol_b_n` | in | VOL line B (IDC 38) | new |
-| 36 | `nfc_coin_n` | in | NFC tap pulse | new |
-| 37–42, 53, 54 | `dip_a_n[0..7]` | in | DIP bank A bits 0–7 | new |
-| 55, 56, 57, 51 | `dip_b_n[0..3]` | in | DIP bank B bits 0–3 | new |
+| 27 | `nfc_coin_n` | in | NFC tap pulse | new |
+| U6 P0–P7 | `dip_a[0..7]` | in | SWB bits 0–7 | shared I²C |
 | 48 | `joy_n[0]` | in | LEFT (IDC 21) | in game |
 | 49 | `joy_n[1]` | in | RIGHT (IDC 22) | in game |
 | 50 | `joy_n[4]` | in | Coin 1 (spare, no deck switch) | internal pull-up |
 | 52 | `clk` | in | 27 MHz oscillator | proven |
 | 68/69 | `hdmi_clk_n/p` | out | TMDS clock | proven |
-| 76, 77 | SAVE_SCL, SAVE_SDA | open-drain when implemented | U4 EEPROM at J3 pads 38, 39 | PCB only |
+| 76, 77 | save_scl, save_sda | open-drain | U4, U5 and U6 at J3 pads 38, 39 | bench check pending |
 | 70–75 | `hdmi_data_n/p[0..2]` | out | TMDS data | proven |
 
 See the carrier socket table in [Carrier assembly guide](#section-adapter-pcb) for physical J3 pad numbers. Package pin 50 is an RTL spare with an internal pull-up and no carrier connection.
@@ -456,7 +472,7 @@ See the carrier socket table in [Carrier assembly guide](#section-adapter-pcb) f
 2. CON1 pin-1 orientation (ribbon red stripe).
 3. VOL switch: record which of IDC 37/38 grounds on LOW and on HIGH.
 4. Grounds: beep IDC 29–32 to IDC 14.
-5. PN532 reader circuit: build and test tap → pin 36 pulse.
+5. PN532 reader circuit: build and test tap → pin 27 pulse.
 6. Player flow check: tap → INSERT CREDIT → press START 1P/2P → game starts.
 
 <a id="section-controls-pinout"></a>
@@ -563,14 +579,14 @@ Pin numbers are FPGA package pins.
 | START 1P | 12 | 32 | `joy_n[3]` | 3.3V | Confirmed in game |
 | START 2P | 11 | 33 | `btn_start2_n` | 3.3V | Added in RTL 2026-12-07 |
 | VOL (3-pos switch) | 37 / 38 | 34 / 35 | `vol_a_n` / `vol_b_n` | 3.3V | LOW / MED / HIGH. Both lines open = MED (confirmed 2026-12-07); each extreme grounds one line — which of A/B is LOW vs HIGH unconfirmed |
-| NFC coin tap | none | 36 | `nfc_coin_n` | 3.3V | One pulse per tap from the PN532 reader circuit = `NFC_COINS_PER_TAP` coins (default 1). **No auto start** — press START 1P/2P to play |
+| NFC coin tap | none | 27 | `nfc_coin_n` | 3.3V | One pulse per tap from the PN532 reader circuit = `NFC_COINS_PER_TAP` coins (default 1). **No auto start** — press START 1P/2P to play |
 | Ground | 14, 18 | board GND | - | - | 29-32 probable, unchecked |
 | Power rocker | 35, 36 | — | — | — | Dry contacts at J9 for an external enable circuit |
 | Speaker | 39, 40 | — | — | — | Optional mono speaker output via R54/R55 |
 
 Onboard buttons: **S2** = auto Insert Coin + Start 1P; **S1** = soft reset
 (also re-latches the DIP banks). Two 8-way DIP banks (16 switches) sit on
-pins 37–42, 53, 54 (bank A) and 55/56/57/51/27/28/29/30 (bank B); I2S audio for the
+pins U6 P0–P7 (bank A) and U5 P0–P7 (bank B); I2S audio for the
 carrier's MAX98357A uses pins 25/26/63.
 
 ### All prototype pins
@@ -583,9 +599,9 @@ carrier's MAX98357A uses pins 25/26/63.
 | `joy_n[0..4]` | 48, 49, 31, 32, 50 | 3.3V | Left, Right, Fire, Start 1P, Coin 1 |
 | `btn_start2_n` | 33 | 3.3V | Start 2P |
 | `vol_a_n` / `vol_b_n` | 34 / 35 | 3.3V | VOL 3-position switch lines A/B (LOW/MED/HIGH) |
-| `nfc_coin_n` | 36 | 3.3V | NFC coin tap pulse (PN532 reader circuit) |
-| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | RTL bank `dip_a_n` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see [DIP switch settings](#section-dip-switches) |
-| `dip_b_n[0..7]` | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | RTL bank `dip_b_n` = original **DIPSW A**: coinage, bonus life, lives — see [DIP switch settings](#section-dip-switches) |
+| `nfc_coin_n` | 27 | 3.3V | NFC coin tap pulse (PN532 reader circuit) |
+| `dip_a[0..7]` | U6 P0–P7 | 3.3V | RTL bank `dip_a` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see [DIP switch settings](#section-dip-switches) |
+| `dip_b[0..7]` | U5 P0–P7 | 3.3V | RTL bank `dip_b` = original **DIPSW A**: coinage, bonus life, lives — see [DIP switch settings](#section-dip-switches) |
 | `i2s_bclk/lrclk/dout` | 25 / 26 / 63 | 3.3V | I²S to optional MAX98357A (46.875 kHz). HDMI carries the primary audio. |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | PLL lock, Left, Right, Fire, Coin/Start, heartbeat (active-low) |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | TMDS clock |
@@ -598,14 +614,14 @@ internal pull-ups. Do not connect the 1.8 V pins (S1, S2, LEDs) to the cabinet.
 Left, Right, FIRE and START 1P all verified in game on the actual machine
 2026-12-07 by Victor, Billy and Terence: `joy_n[0]` = Left, `joy_n[1]` = Right.
 All pins added on 2026-12-07 (START 2P, VOL, NFC, DIP banks, I2S) are
-mapped to carrier J3 pads and unverified on the bench — run a Gowin build and check the Sipeed
+wired on the carrier and unverified on the bench — run a Gowin build and check the Sipeed
 bit-map before wiring them.
 
 <a id="section-dip-switches"></a>
 
 ## DIP switch settings
 
-Fit two classic arcade-style switch banks at SW1 and SW2. Each Hroparts DS-08RP has eight raised red-housing slide switches in a 16-pin through-hole footprint, with 2.54 mm pin pitch and 7.62 mm between rows. Both banks use the same part. [LCSC ordering code C458084](https://www.lcsc.com/product-detail/C458084.html)
+Fit two classic arcade-style switch banks at SWB and SWA. Each Hroparts DS-08RP has eight raised red-housing slide switches in a 16-pin through-hole footprint, with 2.54 mm pin pitch and 7.62 mm between rows. Both banks use the same part. [LCSC ordering code C458084](https://www.lcsc.com/product-detail/C458084.html)
 
 What each of the 16 physical switches does in the TN9K core. Settings and
 values match the original Galaga board, sourced from the MAME
@@ -621,14 +637,14 @@ The RTL port names are **swapped** relative to the original board silk
 
 | RTL port / pins | Original board bank | Contains |
 |---|---|---|
-| `dip_b_n[0..7]` — 55, 56, 57, 51, 27, 28, 29, 30 | **DIPSW A** | Coinage, bonus life, lives |
-| `dip_a_n[0..7]` — 37, 38, 39, 40, 41, 42, 53, 54 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
+| `dip_b[0..7]` — U5 P0–P7 | **DIPSW A** | Coinage, bonus life, lives |
+| `dip_a[0..7]` — U6 P0–P7 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
 
 Switch 1 of a bank = bit 0, switch 8 = bit 7. Physical convention for the
 prototype: switch **ON** closes to GND and reads as bit = 1. Values are
 latched at power-on / soft reset (S1).
 
-### DIPSW A (RTL `dip_b_n`) — Coinage, bonus life, lives
+### DIPSW A (RTL `dip_b`) — Coinage, bonus life, lives
 
 #### Switches 1–3: Coinage
 
@@ -643,21 +659,20 @@ latched at power-on / soft reset (S1).
 | off | on | on | 2 coins → 1 play |
 | on | on | on | 1 coin → 1 play ← factory |
 
-#### Switches 4–6: Bonus fighter (standard, when the game starts with ≤ 4 fighters)
+#### SWA positions 4–6 — bonus fighters
 
-| Sw 4 | Sw 5 | Sw 6 | Bonus fighter |
-|---|---|---|---|
-| off | off | off | none |
-| on | off | off | 30K, then every 100K |
-| off | on | off | 20K, 70K, then every 70K ← factory |
-| on | on | off | 20K and 60K only |
-| off | off | on | 20K, 60K, then every 60K |
-| on | off | on | 30K, 120K, then every 120K |
-| off | on | on | 20K, 80K, then every 80K |
-| on | on | on | 30K and 80K only |
+Read the switch positions in order 4, 5, 6. K means 1,000 points. In the last two columns, a plus sign gives the repeating interval after the second award.
 
-(If switches 7–8 give a 5-fighter start, the game uses a different bonus
-table: 30K-based values — only matters if you set 5 lives.)
+| 4 | 5 | 6 | Starting with 2–4 fighters | Starting with 5 fighters |
+|---|---|---|---|---|
+| OFF | OFF | OFF | None | None |
+| OFF | OFF | ON | 20K, 60K, +60K | 30K, 100K, +100K |
+| OFF | ON | OFF | 20K, 70K, +70K | 30K, 120K, +120K |
+| OFF | ON | ON | 20K, 80K, +80K | 30K, 150K, +150K |
+| ON | OFF | OFF | 30K, 100K, +100K | 30K and 100K only |
+| ON | OFF | ON | 30K, 120K, +120K | 30K and 120K only |
+| ON | ON | OFF | 20K and 60K only | 30K and 150K only |
+| ON | ON | ON | 30K and 80K only | 30K only |
 
 #### Switches 7–8: Starting fighters
 
@@ -668,17 +683,17 @@ table: 30K-based values — only matters if you set 5 lives.)
 | off | on | 3 ← factory |
 | on | on | 5 |
 
-### DIPSW B (RTL `dip_a_n`) — Difficulty, sound, test modes, cabinet
+### DIPSW B (RTL `dip_a`) — Difficulty, sound, test modes, cabinet
 
 | Switch | Bit | Pin | Setting | off | on |
 |---|---|---|---|---|---|
-| 1 + 2 | 0–1 | 37, 38 | Difficulty | off+off = **Medium** ← factory | on+off = Hard, off+on = Hardest, on+on = Easy |
-| 3 | 2 | 39 | unused | — | — |
-| 4 | 3 | 40 | Demo (attract) sound | **sound on** ← factory | sound off |
-| 5 | 4 | 41 | Freeze (test: freezes gameplay) | screen freezes | **normal** ← factory |
-| 6 | 5 | 42 | Rack test (service screens) | rack test screens | **normal** ← factory |
-| 7 | 6 | 43 | unused | — | — |
-| 8 | 7 | 44 | Cabinet type | cocktail mode | **upright** ← factory |
+| 1 + 2 | 0–1 | U6 P0, P1 | Difficulty | off+off = **Medium** ← factory | on+off = Hard, off+on = Hardest, on+on = Easy |
+| 3 | 2 | U6 P2 | unused | — | — |
+| 4 | 3 | U6 P3 | Demo (attract) sound | **sound on** ← factory | sound off |
+| 5 | 4 | U6 P4 | Freeze (test: freezes gameplay) | screen freezes | **normal** ← factory |
+| 6 | 5 | U6 P5 | Rack test (service screens) | rack test screens | **normal** ← factory |
+| 7 | 6 | U6 P6 | unused | — | — |
+| 8 | 7 | U6 P7 | Cabinet type | cocktail mode | **upright** ← factory |
 
 Keep switch 8 **on** (upright): the prototype has no P2 controls wired, and
 cocktail mode flips the screen for a second player.
@@ -687,8 +702,8 @@ cocktail mode flips the screen for a second player.
 
 | Bank | Switches ON | Meaning |
 |---|---|---|
-| **A** (RTL `dip_b_n`) | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K/70K · 3 fighters |
-| **B** (RTL `dip_a_n`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
+| **A** (RTL `dip_b`) | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K/70K · 3 fighters |
+| **B** (RTL `dip_a`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
 
 These two ON-patterns produce exactly the `dip_b = 8'h97` / `dip_a = 8'hF4`
 values the core shipped with.
@@ -854,7 +869,7 @@ Mount the PN532 and a small 3.3 V MCU together near the tap surface. The MCU hos
 | 2 | GND | Common signal return |
 | 3 | TAP_IN | Open-drain tap output, released during reset. The carrier provides ESD protection, a 330 Ω series resistor and a 10 kΩ pull-up to the Tang's 3.3 V rail. |
 
-The FPGA receives the protected pulse at J3 pad 3 (FPGA package pin 36). Reader firmware should accept a token once and wait for removal before rearming. The existing RTL maps each accepted pulse to `NFC_COINS_PER_TAP` coin events (default 1). The player presses START separately. Different token values will require a reader firmware policy for generating distinct credit events.
+The FPGA receives the protected pulse at J3 pad 7 (FPGA package pin 27). Reader firmware should accept a token once and wait for removal before rearming. The existing RTL maps each accepted pulse to `NFC_COINS_PER_TAP` coin events (default 1). The player presses START separately. Different token values will require a reader firmware policy for generating distinct credit events.
 
 ### Open questions
 

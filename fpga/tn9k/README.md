@@ -35,20 +35,20 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `clk` | 52 | 3.3V | 27 MHz onboard oscillator |
 | `btn_s1_n` | 4 | 1.8V | Onboard **S1** — Soft Reset Galaga core (also re-latches the DIP banks) |
 | `btn_s2_n` | 3 | 1.8V | Onboard **S2** — Auto Insert Coin + Start 1P |
-| `nfc_coin_n` | 27 | 3.3V | External **NFC coin tap** from the PN532 reader circuit — one pulse per tap adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
+| `nfc_coin_n` | 48 | 3.3V | External **NFC coin tap** from the PN532 reader circuit — one pulse per tap adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
 | `vol_a_n` | 34 | 3.3V | Cabinet **VOL** switch line A (IDC 37) — 3-position LOW/MED/HIGH; both lines open = MED (confirmed), A/B = LOW/HIGH assignment unconfirmed. LOW/HIGH contact identity awaits bench confirmation |
 | `vol_b_n` | 35 | 3.3V | Cabinet **VOL** switch line B (IDC 38) |
-| `btn_start2_n` | 33 | 3.3V | External **Start 2P** |
-| `joy_n[0]` | 48 | 3.3V | External **Left** (SPI LCD P2 pin 8, CS) |
-| `joy_n[1]` | 49 | 3.3V | External **Right** (SPI LCD P2 pin 4, RS) |
-| `joy_n[2]` | 31 | 3.3V | External **Fire** (RGB LCD J4 pin 38, YD) |
-| `joy_n[3]` | 32 | 3.3V | External **Start 1P** (RGB LCD J4 pin 37, XR) |
+| `btn_start2_n` | 25 | 3.3V | External **Start 2P** |
+| `joy_n[0]` | 27 | 3.3V | External **Left** |
+| `joy_n[1]` | 33 | 3.3V | External **Right** |
+| `joy_n[2]` | 63 | 3.3V | External **Fire** |
+| `joy_n[3]` | 26 | 3.3V | External **Start 1P** |
 | `joy_n[4]` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
 | `dip_a[0..7]` | U6 P0–P7 | 3.3V | **SWB** — switch ON = 1; latched while the core is in reset |
 | `dip_b[0..7]` | U5 P0–P7 | 3.3V | **SWA** — switch ON = 1; latched while the core is in reset |
-| `i2s_bclk` | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier MAX98357A |
-| `i2s_lrclk` | 26 | 3.3V | I2S word select (46.875 kHz frame) |
-| `i2s_dout` | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
+| `i2s_bclk` | 32 | 3.3V | I2S bit clock (2.25 MHz) to carrier MAX98357A |
+| `i2s_lrclk` | 31 | 3.3V | I2S word select (46.875 kHz frame) |
+| `i2s_dout` | 49 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | Active-low LEDs: PLL Lock, Left, Right, Fire, Coin/Start, Heartbeat |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | HDMI TMDS Clock |
 | `hdmi_data_p/n[0]` | 71 / 70 | 3.3V | HDMI TMDS Data 0 |
@@ -63,11 +63,7 @@ swapped vs the original board silk — `dip_a` carries original **DIPSW B**
 Factory-default ON patterns: bank `dip_b` = switches 1, 2, 3, 5, 8
 (`8'h97`); bank `dip_a` = switches 3, 5, 6, 7, 8 (`8'hF4`).
 
-**Unverified pins:** `btn_start2_n` (33), `vol_high_n`/`vol_low_n` (34/35),
-`nfc_coin_n` (27), the DIP banks and I2S (25/26/63) are wired on the carrier and have not been through a Gowin P&R run yet
-(PnR rejects invalid `IO_LOC` pins immediately). Cross-check the Sipeed
-9K bit-map and the header positions before wiring; remap as needed if the
-build flags any pin.
+The revised carrier pin assignments need a matching FPGA build and a bench check of the deck controls, NFC input and speaker audio.
 
 ## Build & Flash
 

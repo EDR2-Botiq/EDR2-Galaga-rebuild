@@ -22,19 +22,12 @@ module galaga_tn9k_top #(
     input  wire       nfc_coin_n,   // NFC tap pulse from the PN532 reader circuit
                                     //   (active-low, one pulse per tap): adds
                                     //   NFC_COINS_PER_TAP coins, never auto-starts
-    input  wire       vol_a_n,      // External VOL switch line A (IDC 37, active-low):
-                                    //   3-position LOW / MED / HIGH volume switch
-    input  wire       vol_b_n,      // External VOL switch line B (IDC 38, active-low)
-    input  wire       btn_start2_n, // External START 2P button (active-low, 3.3V pull-up)
-    input  wire [7:0] dip_a_n,      // Physical DIP bank A (active-low: ON = 1)
-    input  wire [7:0] dip_b_n,      // Physical DIP bank B (active-low: ON = 1)
-    input  wire [4:0] joy_n,        // External GPIO buttons (active-low, 3.3V pull-up):
-                                    //   [0]=Left (48), [1]=Right (49), [2]=Fire (31),
-                                    //   [3]=Start 1P (32), [4]=Coin 1 (50)
+    input  wire       left_n,       // External Left (pin 48, active-low, 3.3V pull-up)
+    input  wire       right_n,      // External Right (pin 49)
+    input  wire       fire_n,       // External Fire (pin 31)
+    input  wire       start1_n,     // External Start 1P (pin 32)
+    input  wire       coin1_n,      // External Coin 1 (pin 50)
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
-    output wire       i2s_bclk,     // I2S bit clock to carrier PCM5102 (2.25 MHz)
-    output wire       i2s_lrclk,    // I2S word select (46.875 kHz frame)
-    output wire       i2s_dout,     // I2S serial data (16-bit, MSB first)
     output wire       hdmi_clk_p,
     output wire       hdmi_clk_n,
     output wire [2:0] hdmi_data_p,
@@ -81,8 +74,9 @@ module galaga_tn9k_top #(
     //   btns_db[5]=S1 (Soft Reset), [6]=S2 (Coin+Start),
     //   btns_db[7]=NFC tap, [8]=VOL B, [9]=VOL A, [10]=START 2P
     // -------------------------------------------------------------------------
-    wire [10:0] btns_raw = {btn_start2_n, vol_a_n, vol_b_n, nfc_coin_n,
-                            btn_s2_n, btn_s1_n, joy_n};
+    wire [10:0] btns_raw = {1'b1, 1'b1, 1'b1, nfc_coin_n,
+                            btn_s2_n, btn_s1_n,
+                            coin1_n, start1_n, fire_n, right_n, left_n};
     reg  [10:0] btns_s0, btns_s1, btns_db;
     reg [17:0] db_cnt;
     wire       db_tick = (db_cnt == 18'd262143);
@@ -167,52 +161,25 @@ module galaga_tn9k_top #(
     wire ctrl_right  = btns_db[1];
     wire ctrl_fire   = btns_db[2];
     wire ctrl_start1 = btns_db[3] || seq_start1;
-    wire ctrl_start2 = btns_db[10];
+    wire ctrl_start2 = 1'b0;      // START 2P disabled for now (pin 33 reserved)
     wire ctrl_coin1  = btns_db[4] || nfc_coin1 || seq_coin1;
-    // 3-position cabinet VOL switch (LOW / MED / HIGH) on two active-low
-    // lines. Confirmed by the team: when neither line is grounded the switch
-    // sits in the middle position = MEDIUM volume. Each extreme grounds
-    // exactly one line; which of A/B is LOW vs HIGH is still unconfirmed
-    // (trace open item) — swap the two equations after the bench test if
-    // positions come out reversed. The both-grounded combination is treated
-    // as MEDIUM defensively. Unused in the prototype (the carrier's PAM8403
-    // module has its own analog pot); reserved for a future digital amp.
-    wire ctrl_vol_a = btns_db[9];   // IDC 37
-    wire ctrl_vol_b = btns_db[8];   // IDC 38
-    wire ctrl_vol_low  =  ctrl_vol_a && !ctrl_vol_b;
-    wire ctrl_vol_med  = !ctrl_vol_a && !ctrl_vol_b;
-    wire ctrl_vol_high = !ctrl_vol_a &&  ctrl_vol_b;
+    // VOL switch disabled for now: both lines tied released = MEDIUM volume
+    // (the carrier amp has its own analog pot). btns_db[9:8] stay unused.
+    wire ctrl_vol_low  = 1'b0;
+    wire ctrl_vol_med  = 1'b1;
+    wire ctrl_vol_high = 1'b0;
     wire soft_reset  = btns_db[5];
 
     // -------------------------------------------------------------------------
-    // Physical DIP switches (2x8, active-low)
-    //   Double-synchronized into the pixel domain, inverted (ON = 1), then
-    //   latched while the core is in reset: flips only apply after power-on or
-    //   Soft Reset (S1), never mid-game.
-    //   NOTE: the port names follow the FPGA core, not the original board
-    //   silk: dip_a = original DIPSW B (difficulty/demo sound/freeze/rack
-    //   test/cabinet), dip_b = original DIPSW A (coinage/bonus/lives).
-    //   Switch-by-switch settings: docs/dip-switches.md
-    //   Factory defaults: dip_a = 8'hF4 (B: Medium, attract sound on,
-    //   normal, upright), dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K,
-    //   3 fighters).
+    // DIP switches disabled for now: factory defaults (ON = 1), see
+    // docs/dip-switches.md.
+    //   NOTE: port names follow the FPGA core, not the original board silk:
+    //   dip_a = original DIPSW B, dip_b = original DIPSW A.
+    //   dip_a = 8'hF4 (B: Medium, attract sound on, normal, upright)
+    //   dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K, 3 fighters)
     // -------------------------------------------------------------------------
-    reg [7:0] dip_a_s0, dip_a_s1, dip_b_s0, dip_b_s1;
-    reg [7:0] dip_a_l, dip_b_l;
-
-    always @(posedge pixel_clk) begin
-        dip_a_s0 <= dip_a_n;
-        dip_a_s1 <= dip_a_s0;
-        dip_b_s0 <= dip_b_n;
-        dip_b_s1 <= dip_b_s0;
-    end
-
-    always @(posedge pixel_clk) begin
-        if (video_reset || soft_reset) begin
-            dip_a_l <= ~dip_a_s1;
-            dip_b_l <= ~dip_b_s1;
-        end
-    end
+    wire [7:0] dip_a_l = 8'hF4;
+    wire [7:0] dip_b_l = 8'h97;
 
     // -------------------------------------------------------------------------
     // Frame-Locked Galaga Clock Generation (exact 512/2275 of 27 MHz)
@@ -417,66 +384,7 @@ module galaga_tn9k_top #(
     assign audio_sample_valid = audio_sample_valid_r;
     assign aud_sample_pix     = aud_sample_reg;
 
-    // -------------------------------------------------------------------------
-    // I2S Audio Output for the carrier's PCM5102 DAC (HDMI carries audio too)
-    //   BCLK = 27 MHz / 12 = 2.25 MHz, frame = 48 BCLK -> LRCLK = 46.875 kHz
-    //   (both divide 27 MHz exactly). Philips I2S: MSB first with the 1-BCLK
-    //   delay after the LRCLK edge, 16 data bits then zero LSBs, so the
-    //   PCM5102's auto-detected 24-bit mode receives our word MSB-aligned.
-    //   PCM5102 runs in PLL mode (its SCK input tied low, no MCLK needed).
-    //   The stream is free-running from the latest PCM word, so its
-    //   46.875 kHz vs the HDMI path's 48 kHz just re-times samples harmlessly.
-    //   Bit slots: 0..23 = left (LRCLK low), 24..47 = right (LRCLK high);
-    //   data in slots 1..16 of each half-frame.
-    // -------------------------------------------------------------------------
-    reg [2:0]  i2s_div   = 3'd0;    // 6 pixel clocks per BCLK half-period
-    reg        i2s_bclk_r = 1'b0;
-    reg [5:0]  i2s_cnt   = 6'd0;    // BCLK slot within the LRCLK frame (0..47)
-    reg [15:0] i2s_sr    = 16'd0;
-    reg        i2s_lrclk_r = 1'b0;
-    reg        i2s_dout_r = 1'b0;
-
-    always @(posedge pixel_clk) begin
-        if (video_reset) begin
-            i2s_div     <= 3'd0;
-            i2s_bclk_r  <= 1'b0;
-            i2s_cnt     <= 6'd0;
-            i2s_sr      <= 16'd0;
-            i2s_lrclk_r <= 1'b0;
-            i2s_dout_r  <= 1'b0;
-        end else begin
-            if (i2s_div == 3'd5) begin
-                i2s_div    <= 3'd0;
-                i2s_bclk_r <= ~i2s_bclk_r;
-                if (i2s_bclk_r) begin // falling BCLK edge: advance one slot
-                    if (i2s_cnt == 6'd47) begin
-                        // left half-frame: load the sample, WS low, 1-bit delay
-                        i2s_cnt     <= 6'd0;
-                        i2s_sr      <= aud_sample_reg;
-                        i2s_lrclk_r <= 1'b0;
-                        i2s_dout_r  <= 1'b0;
-                    end else if (i2s_cnt == 6'd23) begin
-                        // right half-frame: same mono sample, WS high, 1-bit delay
-                        i2s_cnt     <= 6'd24;
-                        i2s_sr      <= aud_sample_reg;
-                        i2s_lrclk_r <= 1'b1;
-                        i2s_dout_r  <= 1'b0;
-                    end else begin
-                        i2s_cnt    <= i2s_cnt + 6'd1;
-                        i2s_dout_r <= i2s_sr[15];
-                        i2s_sr     <= {i2s_sr[14:0], 1'b0};
-                    end
-                end
-            end else begin
-                i2s_div <= i2s_div + 3'd1;
-            end
-        end
-    end
-
-    assign i2s_bclk  = i2s_bclk_r;
-    assign i2s_lrclk = i2s_lrclk_r;
-    assign i2s_dout  = i2s_dout_r;
-
+    // I2S output disabled for now (pins 25/26/63 reserved); audio is HDMI-only.
     // -------------------------------------------------------------------------
     // Onboard Active-Low LEDs
     //   [0]=PLL Lock, [1]=Left, [2]=Right, [3]=Fire, [4]=Coin/Start, [5]=Heartbeat

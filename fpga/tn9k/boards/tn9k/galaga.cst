@@ -12,74 +12,20 @@ IO_PORT "btn_s2_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
 
 // External arcade controls on the LCD connector nets, active-low with pull-ups.
 // Connect each passive switch between the GPIO and GND.
-IO_LOC  "joy_n[0]" 48;
-IO_PORT "joy_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "joy_n[1]" 49;
-IO_PORT "joy_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "joy_n[2]" 31;
-IO_PORT "joy_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "joy_n[3]" 32;
-IO_PORT "joy_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "joy_n[4]" 50;
-IO_PORT "joy_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "left_n" 48;
+IO_PORT "left_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "right_n" 49;
+IO_PORT "right_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "fire_n" 31;
+IO_PORT "fire_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "start1_n" 32;
+IO_PORT "start1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "coin1_n" 50;
+IO_PORT "coin1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// START 2P, cabinet VOL switch (3-position LOW/MED/HIGH) and NFC coin tap —
-// same active-low switch style.
-IO_LOC  "btn_start2_n" 33;
-IO_PORT "btn_start2_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "vol_a_n" 34;
-IO_PORT "vol_a_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "vol_b_n" 35;
-IO_PORT "vol_b_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// NFC coin tap, active-low switch style.
 IO_LOC  "nfc_coin_n" 36;
 IO_PORT "nfc_coin_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-
-// Physical DIP switch banks, 2x8 (active-low: switch ON = closed to GND = 1
-// in the core). Values are latched while the core is in reset, so flips only
-// apply after power-on or Soft Reset (S1).
-//   Bank A dip_a_n[0..7] -> 37 38 39 40 41 42 53 54
-//   Bank B dip_b_n[0..7] -> 55 56 57 51 27 28 29 30
-IO_LOC  "dip_a_n[0]" 37;
-IO_PORT "dip_a_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[1]" 38;
-IO_PORT "dip_a_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[2]" 39;
-IO_PORT "dip_a_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[3]" 40;
-IO_PORT "dip_a_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[4]" 41;
-IO_PORT "dip_a_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[5]" 42;
-IO_PORT "dip_a_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[6]" 53;
-IO_PORT "dip_a_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_a_n[7]" 54;
-IO_PORT "dip_a_n[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[0]" 55;
-IO_PORT "dip_b_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[1]" 56;
-IO_PORT "dip_b_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[2]" 57;
-IO_PORT "dip_b_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[3]" 51;
-IO_PORT "dip_b_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[4]" 27;
-IO_PORT "dip_b_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[5]" 28;
-IO_PORT "dip_b_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[6]" 29;
-IO_PORT "dip_b_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "dip_b_n[7]" 30;
-IO_PORT "dip_b_n[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-
-// I2S audio to the carrier's PCM5102 DAC (HDMI carries audio too).
-// Outputs, no pull-ups. PCM5102 SCK input tied low on the carrier (PLL mode).
-IO_LOC  "i2s_bclk" 25;
-IO_PORT "i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
-IO_LOC  "i2s_lrclk" 26;
-IO_PORT "i2s_lrclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
-IO_LOC  "i2s_dout" 63;
-IO_PORT "i2s_dout" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
 // Onboard LEDs (Bank 3 = 1.8V, active-low)
 IO_LOC  "led_n[0]" 10;
@@ -104,3 +50,11 @@ IO_LOC  "hdmi_data_p[1]" 73, 72;
 IO_PORT "hdmi_data_p[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 IO_LOC  "hdmi_data_p[2]" 75, 74;
 IO_PORT "hdmi_data_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+
+// RESERVED for future use (features disabled for now, RTL ports removed):
+//   33               START 2P button  (btn_start2_n, active-low, pull-up)
+//   34, 35           VOL switch A/B   (vol_a_n, vol_b_n, active-low, pull-up)
+//   37-42, 53, 54    DIP bank A       (dip_a_n[0..7], active-low, pull-up)
+//   55-57, 51, 27-30 DIP bank B       (dip_b_n[0..7], active-low, pull-up)
+//   25, 26, 63       I2S out          (i2s_bclk, i2s_lrclk, i2s_dout, no pull)
+// Pins 54-56 are dual-purpose SSPI pins (see use_sspi_as_gpio in build-galaga.tcl).

@@ -7,7 +7,7 @@ Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former
 - **Core (`rtl/galaga_core.sv`)**: Triple-Z80 CPU board (`galaga_cpu_board`), Namco 06xx/51xx/54xx custom I/O & SFX (`galaga_io_06xx`), 3-channel WSG + DSP IIR audio (`galaga_sound`), and tilemap/64-sprite/starfield video renderer (`galaga_video`).
 - **Frame-Locked 4-Line Ring Buffer (`rtl/galaga_linebuffer.sv`)**: Replaces the ACG525's 28-BSRAM full framebuffer (which exceeds the GW1NR-9's 26 BSRAM blocks) with a single-BSRAM (2048 × 7-bit) 4-line ring buffer. A Bresenham NCO generates `video_clk` (`512/2275 × 27 MHz = 6.0765 MHz`, `cpu_clk = 3.0382 MHz`) locked to the exact 720×480p59.94 HDMI frame rate (`384 × 264 = 101,376` video clocks per `858 × 525 = 450,450` HDMI pixel clocks) and released at HDMI line `y = 14`, keeping writes 1.0–2.3 lines ahead of HDMI reads with zero tearing or drift.
 - **HDMI Output (`boards/tn9k/tn9k_hdmi_output.sv`)**: 720×480p59.94 (CTA VIC 2, 4:3) with 2× rotated viewport (576×448 centered at `(72, 16)`), 50% CRT scanlines, and 48 kHz 16-bit stereo PCM HDMI audio via a single `rPLL` (27 MHz → 135 MHz), `CLKDIV /5`, `OSER10`, and `ELVDS_OBUF`.
-- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P/2P, coin, NFC tap pulse, 3-position VOL switch), two 8-way physical DIP banks latched at reset (settings: `docs/dip-switches.md`), onboard S2 = auto coin+start / S1 = soft reset, and a free-running I2S transmitter (2.25 MHz BCLK / 46.875 kHz LRCLK) kept as a spare output — the deployed audio path is the HDMI stream itself (48 kHz PCM → LCD driver board → PAM8403).
+- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse, 3-position VOL switch), two 8-way physical DIP banks latched at reset (**currently disabled**: factory defaults and MEDIUM volume are hardwired in the RTL; settings: `docs/dip-switches.md`), onboard S2 = auto coin+start / S1 = soft reset, and a free-running I2S transmitter (2.25 MHz BCLK / 46.875 kHz LRCLK) kept as a spare output — the deployed audio path is the HDMI stream itself (48 kHz PCM → LCD driver board → PAM8403).
 
 ## Resource Utilization (`GW1NR-LV9QN88PC6/I5`)
 
@@ -34,19 +34,19 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `btn_s1_n` | 4 | 1.8V | Onboard **S1** — Soft Reset Galaga core (also re-latches the DIP banks) |
 | `btn_s2_n` | 3 | 1.8V | Onboard **S2** — Auto Insert Coin + Start 1P |
 | `nfc_coin_n` | 36 | 3.3V | External **NFC coin tap** from the PN532 reader circuit — one pulse per tap adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
-| `vol_a_n` | 34 | 3.3V | Cabinet **VOL** switch line A (IDC 37) — 3-position LOW/MED/HIGH; both lines open = MED (confirmed), A/B = LOW/HIGH assignment unconfirmed. Unused in prototype (amp pot) |
-| `vol_b_n` | 35 | 3.3V | Cabinet **VOL** switch line B (IDC 38) |
-| `btn_start2_n` | 33 | 3.3V | External **Start 2P** |
-| `joy_n[0]` | 48 | 3.3V | External **Left** (SPI LCD P2 pin 8, CS) |
-| `joy_n[1]` | 49 | 3.3V | External **Right** (SPI LCD P2 pin 4, RS) |
-| `joy_n[2]` | 31 | 3.3V | External **Fire** (RGB LCD J4 pin 38, YD) |
-| `joy_n[3]` | 32 | 3.3V | External **Start 1P** (RGB LCD J4 pin 37, XR) |
-| `joy_n[4]` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
-| `dip_a_n[0..7]` | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
-| `dip_b_n[0..7]` | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
-| `i2s_bclk` | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier PCM5102 |
-| `i2s_lrclk` | 26 | 3.3V | I2S word select (46.875 kHz frame) |
-| `i2s_dout` | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
+| ~~`vol_a_n`~~ **(disabled � no pin assigned)** | 34 | 3.3V | Cabinet **VOL** switch line A (IDC 37) — 3-position LOW/MED/HIGH; both lines open = MED (confirmed), A/B = LOW/HIGH assignment unconfirmed. Unused in prototype (amp pot) |
+| ~~`vol_b_n`~~ **(disabled � no pin assigned)** | 35 | 3.3V | Cabinet **VOL** switch line B (IDC 38) |
+| ~~`btn_start2_n`~~ **(disabled, pin reserved)** | 33 | 3.3V | External **Start 2P** |
+| `left_n` | 48 | 3.3V | External **Left** (SPI LCD P2 pin 8, CS) |
+| `right_n` | 49 | 3.3V | External **Right** (SPI LCD P2 pin 4, RS) |
+| `fire_n` | 31 | 3.3V | External **Fire** (RGB LCD J4 pin 38, YD) |
+| `start1_n` | 32 | 3.3V | External **Start 1P** (RGB LCD J4 pin 37, XR) |
+| `coin1_n` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
+| ~~`dip_a_n[0..7]`~~ **(disabled � no pin assigned)** | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
+| ~~`dip_b_n[0..7]`~~ **(disabled � no pin assigned)** | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
+| ~~`i2s_bclk`~~ **(disabled, pin reserved)** | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier PCM5102 |
+| ~~`i2s_lrclk`~~ **(disabled, pin reserved)** | 26 | 3.3V | I2S word select (46.875 kHz frame) |
+| ~~`i2s_dout`~~ **(disabled, pin reserved)** | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | Active-low LEDs: PLL Lock, Left, Right, Fire, Coin/Start, Heartbeat |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | HDMI TMDS Clock |
 | `hdmi_data_p/n[0]` | 71 / 70 | 3.3V | HDMI TMDS Data 0 |

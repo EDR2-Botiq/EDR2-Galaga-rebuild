@@ -45,6 +45,9 @@ if {[catch {
     set_option -include_path [list [pwd]]
     set_option -bit_security 0
     set_option -bit_compress 1
+    # DIP bank pins 54/55/56 are dual-purpose SSPI config pins; the board boots
+    # from embedded flash, so release SSPI for general I/O
+    set_option -use_sspi_as_gpio 1
     run all
 } err]} {
     puts stderr $err

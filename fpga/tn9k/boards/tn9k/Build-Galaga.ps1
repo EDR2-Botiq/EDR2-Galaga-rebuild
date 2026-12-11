@@ -1,14 +1,29 @@
 [CmdletBinding()]
 param (
     [string] $RomDirectory = (Join-Path $PSScriptRoot '..\..\ROMS\galaga'),
-    [string] $BuildDirectory = (Join-Path $PSScriptRoot '..\..\build')
+    [string] $BuildDirectory = (Join-Path $PSScriptRoot '..\..\build'),
+    # Path to gw_sh.exe; defaults to $env:GOWIN_SH, else the newest C:\Gowin\Gowin_V*\IDE\bin\gw_sh.exe
+    [string] $GowinShell = $env:GOWIN_SH
 )
 
 $ErrorActionPreference = 'Stop'
 
-$gowin = 'C:\Gowin\Gowin_V1.9.12.04_x64\IDE\bin\gw_sh.exe'
-if (-not (Test-Path -LiteralPath $gowin -PathType Leaf)) {
-    throw "Gowin CLI not found at $gowin"
+if (-not $GowinShell) {
+    $GowinShell = Get-ChildItem -Path 'C:\Gowin\Gowin_V*\IDE\bin\gw_sh.exe' -ErrorAction SilentlyContinue |
+        Sort-Object { [version]($_.FullName -replace '^.*Gowin_V(\d+(\.\d+)+).*$', '$1') } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $GowinShell -or -not (Test-Path -LiteralPath $GowinShell -PathType Leaf)) {
+    throw "Gowin CLI (gw_sh.exe) not found. Install Gowin EDA under C:\Gowin, or pass -GowinShell / set GOWIN_SH."
+}
+$gowin = $GowinShell
+Write-Host "Using Gowin CLI: $gowin"
+
+$romFiles = @('gg1_1b.3p', 'gg1_2b.3m', 'gg1_3.2m', 'gg1_4b.2l', 'gg1_5b.3f', 'gg1_7b.2c', 'gg1_9.4l',
+    'gg1_10.4f', 'gg1_11.4d', 'prom-5.5n', 'prom-4.2n', 'prom-3.1c', 'prom-1.1d')
+$missing = $romFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RomDirectory $_) -PathType Leaf) }
+if ($missing) {
+    throw "Missing Galaga ROM files in ${RomDirectory}: $($missing -join ', '). Unzip the MAME 'galaga' set there."
 }
 
 $build = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory)

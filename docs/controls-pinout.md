@@ -62,7 +62,7 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 2. ~~Left vs Right: tilt the stick left/right while beeping IDC 21/22 to
    connector 5 pin 1/3.~~ Done — verified in game on the actual machine
    2026-12-07 by Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right,
-   matching `joy_n[0]`/`joy_n[1]`. Same session confirmed FIRE and
+   matching `left_n`/`right_n`. Same session confirmed FIRE and
    START 1P in game.
 2. VOL positions: with the switch on MED both IDC 37 and 38 should be open
    (confirmed). Check LOW and HIGH: exactly one of IDC 37/38 should ground in

@@ -276,7 +276,13 @@ generate
         logic data_island_period_instantaneous;
         assign data_island_period_instantaneous = num_packets_alongside > 0 && cx >= screen_width + 14 && cx < screen_width + 14 + num_packets_alongside * 32;
         logic packet_enable;
-        assign packet_enable = data_island_period_instantaneous && 5'(cx + screen_width + 18) == 5'd0;
+        // Decode a pixel early so the scheduler can use a registered enable.
+        always_ff @(posedge clk_pixel) begin
+            packet_enable <= !reset && num_packets_alongside > 0 &&
+                             cx >= screen_width + 13 &&
+                             cx < screen_width + 13 + num_packets_alongside * 32 &&
+                             5'(cx + screen_width + 19) == 5'd0;
+        end
 
         logic data_island_guard = 0;
         logic data_island_preamble = 0;
@@ -320,24 +326,36 @@ generate
         packet_assembler packet_assembler (.clk_pixel(clk_pixel), .reset(reset), .data_island_period(data_island_period), .header(header), .sub(sub), .packet_data(packet_data), .counter(packet_pixel_counter));
 
 
+        // Match the packet assembler's registered bit selection.
+        logic [2:0] mode_d;
+        logic [23:0] video_data_d;
+        logic [5:0] control_data_d;
+        logic [2:0] island_control_d;
+
         always_ff @(posedge clk_pixel)
         begin
             if (reset)
             begin
+                mode_d <= 3'd2;
+                video_data_d <= 24'd0;
+                control_data_d <= 6'd0;
+                island_control_d <= 3'd0;
                 mode <= 3'd2;
                 video_data <= 24'd0;
-                control_data = 6'd0;
+                control_data <= 6'd0;
                 data_island_data <= 12'd0;
             end
             else
             begin
-                mode <= data_island_guard ? 3'd4 : data_island_period ? 3'd3 : video_guard ? 3'd2 : video_data_period ? 3'd1 : 3'd0;
-                video_data <= rgb;
-                control_data <= {{1'b0, data_island_preamble}, {1'b0, video_preamble || data_island_preamble}, {vsync, hsync}}; // ctrl3, ctrl2, ctrl1, ctrl0, vsync, hsync
-                data_island_data[11:4] <= packet_data[8:1];
-                data_island_data[3] <= cx != 0;
-                data_island_data[2] <= packet_data[0];
-                data_island_data[1:0] <= {vsync, hsync};
+                mode_d <= data_island_guard ? 3'd4 : data_island_period ? 3'd3 : video_guard ? 3'd2 : video_data_period ? 3'd1 : 3'd0;
+                video_data_d <= rgb;
+                control_data_d <= {{1'b0, data_island_preamble}, {1'b0, video_preamble || data_island_preamble}, {vsync, hsync}};
+                island_control_d <= {cx != 0, vsync, hsync};
+
+                mode <= mode_d;
+                video_data <= video_data_d;
+                control_data <= control_data_d;
+                data_island_data <= {packet_data[8:1], island_control_d[2], packet_data[0], island_control_d[1:0]};
             end
         end
     end

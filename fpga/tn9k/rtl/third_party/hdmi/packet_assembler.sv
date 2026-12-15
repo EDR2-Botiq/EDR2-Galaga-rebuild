@@ -19,70 +19,69 @@ begin
     else if (data_island_period)
         counter <= counter + 5'd1;
 end
-// BCH packets 0 to 3 are transferred two bits at a time, see Section 5.2.3.4 for further information.
-wire [5:0] counter_t2 = {counter, 1'b0};
-wire [5:0] counter_t2_p1 = {counter, 1'b1};
+// Pipeline the packet bit selection. Each lane selects one bit per eight-bit
+// group before the register, then selects the group and appends ECC.
+logic [4:0] counter_d;
+logic island_d;
+logic [7:0] parity [4:0];
 
-// Each packet pixel sends one header bit and two bits from each of four
-// subpackets. Append eight BCH parity bits to the end of each block.
-// Initialize parity bits to 0
-logic [7:0] parity [4:0] = '{8'd0, 8'd0, 8'd0, 8'd0, 8'd0};
-
-wire [63:0] bch [3:0];
-assign bch[0] = {parity[0], sub[0]};
-assign bch[1] = {parity[1], sub[1]};
-assign bch[2] = {parity[2], sub[2]};
-assign bch[3] = {parity[3], sub[3]};
-wire [31:0] bch4 = {parity[4], header};
-assign packet_data = {bch[3][counter_t2_p1], bch[2][counter_t2_p1], bch[1][counter_t2_p1], bch[0][counter_t2_p1], bch[3][counter_t2], bch[2][counter_t2], bch[1][counter_t2], bch[0][counter_t2], bch4[counter]};
-
-// See Figure 5-5 Error Correction Code generator. Generalization of a CRC with binary BCH.
-// See https://web.archive.org/web/20190520020602/http://hamsterworks.co.nz/mediawiki/index.php/Minimal_HDMI#Computing_the_ECC for an explanation of the implementation.
-// See https://en.wikipedia.org/wiki/BCH_code#Systematic_encoding:_The_message_as_a_prefix for further information.
-function automatic [7:0] next_ecc;
-input [7:0] ecc, next_bch_bit;
-begin
-    next_ecc = (ecc >> 1) ^ ((ecc[0] ^ next_bch_bit) ? 8'b10000011 : 8'd0);
+always_ff @(posedge clk_pixel) begin
+    if (reset) begin
+        counter_d <= 5'd0;
+        island_d <= 1'b0;
+    end else begin
+        counter_d <= counter;
+        island_d <= data_island_period;
+    end
 end
+
+function automatic [7:0] next_ecc(input logic [7:0] ecc, input logic payload_bit);
+    next_ecc = (ecc >> 1) ^ ((ecc[0] ^ payload_bit) ? 8'b10000011 : 8'd0);
 endfunction
 
-logic [7:0] parity_next [4:0];
-
-// The parity needs to be calculated 2 bits at a time for blocks 0 to 3.
-// There's 56 bits being sent 2 bits at a time over TMDS channels 1 & 2, so the parity bits wouldn't be ready in time otherwise.
-logic [7:0] parity_next_next [3:0];
-
-genvar i;
-generate
-    for(i = 0; i < 5; i++)
-    begin: parity_calc
-        if (i == 4)
-            assign parity_next[i] = next_ecc(parity[i], header[counter]);
-        else
-        begin
-            assign parity_next[i] = next_ecc(parity[i], sub[i][counter_t2]);
-            assign parity_next_next[i] = next_ecc(parity_next[i], sub[i][counter_t2_p1]);
+wire [8:0] payload_bits;
+for (genvar lane = 0; lane < 9; lane++) begin : packet_lane
+    wire [31:0] payload;
+    if (lane == 0)
+        assign payload = {8'd0, header};
+    else begin
+        for (genvar bit_index = 0; bit_index < 28; bit_index++) begin : lane_bit
+            assign payload[bit_index] = sub[(lane - 1) % 4][2 * bit_index + (lane - 1) / 4];
         end
+        assign payload[31:28] = 4'd0;
     end
-endgenerate
 
-always_ff @(posedge clk_pixel)
-begin
-    if (reset)
-        parity <= '{8'd0, 8'd0, 8'd0, 8'd0, 8'd0};
-    else if (data_island_period)
-    begin
-        if (counter < 5'd28) // Compute ECC only on subpacket data, not on itself
-        begin
-            parity[3:0] <= parity_next_next;
-            if (counter < 5'd24) // Header only has 24 bits, whereas subpackets have 56 and 56 / 2 = 28.
-                parity[4] <= parity_next[4];
-        end
-        else if (counter == 5'd31)
-            parity <= '{8'd0, 8'd0, 8'd0, 8'd0, 8'd0}; // Reset ECC for next packet
+    logic [3:0] group_bits;
+    for (genvar group = 0; group < 4; group++) begin : bit_group
+        wire [7:0] group_payload = payload[8 * group +: 8];
+        always_ff @(posedge clk_pixel)
+            group_bits[group] <= group_payload[counter[2:0]];
     end
-    else
-        parity <= '{8'd0, 8'd0, 8'd0, 8'd0, 8'd0};
+    assign payload_bits[lane] = group_bits[counter_d[4:3]];
+end
+
+assign packet_data[0] = counter_d < 5'd24 ? payload_bits[0] : parity[4][counter_d[2:0]];
+always_ff @(posedge clk_pixel) begin
+    if (reset || !island_d || counter_d == 5'd31)
+        parity[4] <= 8'd0;
+    else if (counter_d < 5'd24)
+        parity[4] <= next_ecc(parity[4], payload_bits[0]);
+end
+
+for (genvar channel = 0; channel < 4; channel++) begin : packet_ecc
+    wire [7:0] ecc = parity[channel];
+    wire [2:0] ecc_index = {counter_d[1:0], 1'b0};
+    wire [7:0] ecc_first = next_ecc(ecc, payload_bits[channel + 1]);
+
+    assign packet_data[channel + 1] = counter_d < 5'd28 ? payload_bits[channel + 1] : ecc[ecc_index];
+    assign packet_data[channel + 5] = counter_d < 5'd28 ? payload_bits[channel + 5] : ecc[ecc_index + 3'd1];
+
+    always_ff @(posedge clk_pixel) begin
+        if (reset || !island_d || counter_d == 5'd31)
+            parity[channel] <= 8'd0;
+        else if (counter_d < 5'd28)
+            parity[channel] <= next_ecc(ecc_first, payload_bits[channel + 5]);
+    end
 end
 
 endmodule

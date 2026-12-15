@@ -19,7 +19,7 @@ module galaga_full_tb;
         .cpu_clk(cpu_clk),
         .video_clk(video_clk),
         .reset_n(reset_n),
-        .dip_a(8'hF7),
+        .dip_a(8'hF4),
         .dip_b(8'h97),
         .coin1(1'b0),
         .coin2(1'b0),

@@ -7,7 +7,7 @@ param (
 
     [switch] $ScanOnly,
 
-    [string] $FsFile = 'C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs',
+    [string] $FsFile,
 
     [string] $Frequency = '15MHz',
 
@@ -19,6 +19,10 @@ param (
 )
 
 $ErrorActionPreference = 'Stop'
+
+if (-not $FsFile) {
+    $FsFile = Join-Path $PSScriptRoot '..\..\..\..\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs'
+}
 
 if (-not (Test-Path -LiteralPath $ProgrammerCli -PathType Leaf)) {
     throw "Gowin programmer_cli.exe not found at: $ProgrammerCli"

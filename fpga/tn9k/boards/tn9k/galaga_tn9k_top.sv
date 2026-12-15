@@ -1,6 +1,6 @@
 // Full Galaga top-level for the Sipeed Tang Nano 9K (GW1NR-LV9QN88PC6/I5).
-// Outputs 720x480p59.94 HDMI (2x scaled 288x224 rotated viewport) with 48 kHz stereo PCM audio.
-// Uses a frame-locked Bresenham clock (512/2275 of 27 MHz) and a 4-line (1 BSRAM) ring buffer
+// Outputs 1280x720p60 HDMI (3x scaled 288x224 rotated viewport) with 48 kHz stereo PCM audio.
+// Uses a frame-locked Bresenham clock (256/3125 of 74.25 MHz) and a 16-line ring buffer
 // so the entire core fits within GW1NR-9C's 26 BSRAM blocks.
 module galaga_tn9k_top #(
     parameter MAIN_ROM       = "main.hex",
@@ -14,7 +14,7 @@ module galaga_tn9k_top #(
     parameter PALETTE_PROM   = "palette_prom.hex",
     parameter NAMCO54_ROM    = "54xx.hex",
     // Number of coins inserted per NFC tap (1..15). NFC taps never auto-start;
-    // the player presses START 1P or START 2P to play.
+    // the player presses START 1P separately.
     parameter NFC_COINS_PER_TAP = 4'd1
 ) (
     input  wire       clk,          // 27 MHz crystal (pin 52)
@@ -42,7 +42,7 @@ module galaga_tn9k_top #(
     end
 
     // -------------------------------------------------------------------------
-    // HDMI 720x480p59.94 Output (27 MHz pixel_clk, 135 MHz serial_clk)
+    // HDMI 1280x720p60 Output (74.25 MHz pixel_clk, 371.25 MHz serial_clk)
     // -------------------------------------------------------------------------
     wire        pixel_clk, video_reset, pll_locked;
     wire [11:0] pixel_x;
@@ -70,10 +70,19 @@ module galaga_tn9k_top #(
     );
 
     // -------------------------------------------------------------------------
-    // Button Debouncing in pixel_clk (27 MHz) domain (~9.7 ms debounce)
+    // Button Debouncing in the 27 MHz domain (~9.7 ms debounce)
     //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P,
     //   btns_db[4]=S1 (Soft Reset), [5]=S2 (Coin+Start)
     // -------------------------------------------------------------------------
+    reg [1:0] controls_ready = 2'b00;
+    always @(posedge clk or negedge pll_locked) begin
+        if (!pll_locked)
+            controls_ready <= 2'b00;
+        else
+            controls_ready <= {controls_ready[0], reset_n};
+    end
+    wire controls_reset = !controls_ready[1];
+
     wire [7:0] btns_raw = {nfc_coin_n, btn_s2_n, btn_s1_n,
                            coin1_n, start1_n, fire_n, right_n, left_n};
     reg  [7:0] btns_s0, btns_s1;
@@ -84,59 +93,52 @@ module galaga_tn9k_top #(
     // Longer (~48.5 ms, 5 consecutive db_tick samples) stability debouncer for
     // coin1_n (btns_s1[4]) and nfc_coin_n (btns_s1[7]) so noisy switches/wires
     // do not double-trigger credits.
-    reg        coin1_db, nfc_db;
-    reg  [2:0] coin1_cnt, nfc_cnt;
-    wire       coin1_raw = ~btns_s1[4];
-    wire       nfc_raw   = ~btns_s1[7];
+    wire [1:0] credit_raw = ~{btns_s1[7], btns_s1[4]};
+    reg  [1:0] credit_db;
+    reg  [2:0] stable_count [0:1];
+    wire coin1_db = credit_db[0];
+    wire nfc_db = credit_db[1];
 
-    always @(posedge pixel_clk) begin
-        if (video_reset) begin
+    always @(posedge clk) begin
+        if (controls_reset) begin
             btns_s0   <= 8'hFF;
             btns_s1   <= 8'hFF;
             btns_db   <= 6'h00;
             db_cnt    <= 18'd0;
-            coin1_db  <= 1'b0;
-            coin1_cnt <= 3'd0;
-            nfc_db    <= 1'b0;
-            nfc_cnt   <= 3'd0;
         end else begin
             btns_s0 <= btns_raw;
             btns_s1 <= btns_s0;
-            db_cnt  <= db_cnt + 18'd1;
-            if (db_tick) begin
+            db_cnt  <= db_cnt + 1'b1;
+            if (db_tick)
                 btns_db <= ~{btns_s1[6], btns_s1[5], btns_s1[3:0]};
-                if (coin1_raw != coin1_db) begin
-                    if (coin1_cnt == 3'd4) begin
-                        coin1_db  <= coin1_raw;
-                        coin1_cnt <= 3'd0;
-                    end else begin
-                        coin1_cnt <= coin1_cnt + 3'd1;
-                    end
-                end else begin
-                    coin1_cnt <= 3'd0;
-                end
+        end
+    end
 
-                if (nfc_raw != nfc_db) begin
-                    if (nfc_cnt == 3'd4) begin
-                        nfc_db  <= nfc_raw;
-                        nfc_cnt <= 3'd0;
-                    end else begin
-                        nfc_cnt <= nfc_cnt + 3'd1;
-                    end
+    for (genvar i = 0; i < 2; i++) begin : debounce_credit
+        always @(posedge clk) begin
+            if (controls_reset) begin
+                credit_db[i] <= 1'b0;
+                stable_count[i] <= 3'd0;
+            end else if (db_tick) begin
+                if (credit_raw[i] == credit_db[i]) begin
+                    stable_count[i] <= 3'd0;
+                end else if (stable_count[i] == 3'd4) begin
+                    credit_db[i] <= credit_raw[i];
+                    stable_count[i] <= 3'd0;
                 end else begin
-                    nfc_cnt <= 3'd0;
+                    stable_count[i] <= stable_count[i] + 1'b1;
                 end
             end
         end
     end
 
-    // Auto Coin -> Start 1P sequencer triggered by onboard S2.
+    // S2 sends coin then START 1P. The 51xx ignores START during play.
     reg        s2_d;
     reg [22:0] start_seq_cnt;
     reg        start_seq_active;
 
-    always @(posedge pixel_clk) begin
-        if (video_reset || soft_reset) begin
+    always @(posedge clk) begin
+        if (controls_reset || btns_db[4]) begin
             s2_d             <= 1'b0;
             start_seq_cnt    <= 23'd0;
             start_seq_active <= 1'b0;
@@ -150,7 +152,7 @@ module galaga_tn9k_top #(
                     start_seq_active <= 1'b0;
                     start_seq_cnt    <= 23'd0;
                 end else begin
-                    start_seq_cnt <= start_seq_cnt + 23'd1;
+                    start_seq_cnt <= start_seq_cnt + 1'b1;
                 end
             end
         end
@@ -164,39 +166,53 @@ module galaga_tn9k_top #(
     // lockout window (re-trigger blocked while nfc_coins_left != 0).
     reg        nfc_d;
     reg [3:0]  nfc_coins_left;
-    reg [23:0] nfc_timer;
+    reg [22:0] nfc_timer;
     wire       nfc_tap = nfc_db & ~nfc_d & (nfc_coins_left == 4'd0);
 
-    always @(posedge pixel_clk) begin
-        if (video_reset) begin
+    always @(posedge clk) begin
+        if (controls_reset) begin
             nfc_d          <= 1'b0;
             nfc_coins_left <= 4'd0;
-            nfc_timer      <= 24'd0;
+            nfc_timer      <= 23'd0;
         end else begin
             nfc_d <= nfc_db;
             if (nfc_tap) begin
                 nfc_coins_left <= NFC_COINS_PER_TAP;
-                nfc_timer      <= 24'd0;
+                nfc_timer      <= 23'd0;
             end else if (nfc_coins_left != 4'd0) begin
-                if (nfc_timer == 24'd6750000 - 24'd1) begin
+                if (nfc_timer == 23'd6750000 - 1'b1) begin
                     nfc_coins_left <= nfc_coins_left - 4'd1;
-                    nfc_timer      <= 24'd0;
+                    nfc_timer      <= 23'd0;
                 end else begin
-                    nfc_timer <= nfc_timer + 24'd1;
+                    nfc_timer <= nfc_timer + 1'b1;
                 end
             end
         end
     end
 
-    wire nfc_coin1 = (nfc_coins_left != 4'd0) && (nfc_timer < 24'd1350000);
+    wire nfc_coin1 = (nfc_coins_left != 4'd0) && (nfc_timer < 23'd1350000);
 
-    wire ctrl_left   = btns_db[0];
-    wire ctrl_right  = btns_db[1];
-    wire ctrl_fire   = btns_db[2];
-    wire ctrl_start1 = btns_db[3] || seq_start1;
-    wire ctrl_coin1  = coin1_db || nfc_coin1 || seq_coin1;
-    // VOL switch disabled for now (pins 34/35 reserved; carrier amp has its own pot).
-    wire soft_reset  = btns_db[4];
+    // Synchronize the debounced controls before use by the HDMI and core clocks.
+    reg [5:0] controls_27m;
+    always @(posedge clk) begin
+        if (controls_reset)
+            controls_27m <= 6'd0;
+        else
+            controls_27m <= {btns_db[4], coin1_db || nfc_coin1 || seq_coin1,
+                             btns_db[3] || seq_start1, btns_db[2:0]};
+    end
+    reg [5:0] controls_sync, controls_pixel;
+    always @(posedge pixel_clk) begin
+        if (video_reset) begin
+            controls_sync  <= 6'd0;
+            controls_pixel <= 6'd0;
+        end else begin
+            controls_sync  <= controls_27m;
+            controls_pixel <= controls_sync;
+        end
+    end
+    wire soft_reset, ctrl_coin1, ctrl_start1, ctrl_fire, ctrl_right, ctrl_left;
+    assign {soft_reset, ctrl_coin1, ctrl_start1, ctrl_fire, ctrl_right, ctrl_left} = controls_pixel;
 
     // -------------------------------------------------------------------------
     // DIP switches disabled for now: factory defaults (ON = 1), see
@@ -210,18 +226,20 @@ module galaga_tn9k_top #(
     wire [7:0] dip_b_l = 8'h97;   // coinage switches 1-3 on = 1 coin 1 play
 
     // -------------------------------------------------------------------------
-    // Frame-Locked Galaga Clock Generation (exact 512/2275 of 27 MHz)
-    //   video_clk = 6.07648 MHz (384 * 264 = 101,376 cycles per HDMI frame)
-    //   cpu_clk   = 3.03824 MHz (192 * 264 =  50,688 cycles per HDMI frame)
-    // Released at HDMI (x=0, y=14) so Galaga's raster stays 1.0..2.3 lines
-    // ahead of HDMI active video (y=16..463) with zero drift or tearing.
+    // Frame-Locked Galaga Clock Generation (exact 256/3125 of 74.25 MHz)
+    //   video_clk = 6.08256 MHz (384 * 264 = 101,376 cycles per HDMI frame)
+    //   cpu_clk   = 3.04128 MHz (192 * 264 =  50,688 cycles per HDMI frame)
+    // Start four HDMI lines before the viewport. The producer stays about
+    // 1..15 native lines ahead while the consumer repeats each row three times.
     // -------------------------------------------------------------------------
     reg        galaga_sync_run = 1'b0;
     reg [11:0] nco_acc         = 12'd0;
     reg        video_clk_raw   = 1'b0;
     reg        cpu_clk_raw     = 1'b0;
 
-    wire [11:0] nco_next = nco_acc + 12'd1024;
+    // 512 toggles per 3125 pixel clocks, or 256 complete video clock cycles.
+    localparam [11:0] NCO_STEP = 12'd512;
+    localparam [11:0] NCO_WRAP = 12'd3125 - NCO_STEP;
 
     always @(posedge pixel_clk) begin
         if (video_reset || soft_reset) begin
@@ -230,22 +248,17 @@ module galaga_tn9k_top #(
             video_clk_raw   <= 1'b0;
             cpu_clk_raw     <= 1'b0;
         end else if (!galaga_sync_run) begin
-            if (pixel_x == 12'd0 && pixel_y == 11'd14) begin
-                galaga_sync_run <= 1'b1;
-                nco_acc         <= 12'd0;
-                video_clk_raw   <= 1'b0;
-                cpu_clk_raw     <= 1'b0;
-            end
+            galaga_sync_run <= pixel_x == 12'd0 && pixel_y == 11'd20;
         end else begin
-            if (nco_next >= 12'd2275) begin
-                nco_acc       <= nco_next - 12'd2275;
+            if (nco_acc >= NCO_WRAP) begin
+                nco_acc       <= nco_acc - NCO_WRAP;
                 video_clk_raw <= ~video_clk_raw;
                 // Toggle cpu_clk on negedge video_clk so negedge cpu_clk falls
                 // half a video_clk (~82 ns) away from posedge video_clk.
                 if (video_clk_raw)
                     cpu_clk_raw <= ~cpu_clk_raw;
             end else begin
-                nco_acc <= nco_next;
+                nco_acc <= nco_acc + NCO_STEP;
             end
         end
     end
@@ -282,9 +295,6 @@ module galaga_tn9k_top #(
         .cpu_clk(galaga_cpu_clk),
         .video_clk(galaga_video_clk),
         .reset_n(galaga_reset_n),
-        // DIP banks from real switches, latched at reset (see DIP block above);
-        // defaults with all switches as shipped: attract sound on, 3 lives,
-        // medium difficulty
         .dip_a(dip_a_l),
         .dip_b(dip_b_l),
         .coin1(ctrl_coin1),
@@ -307,52 +317,71 @@ module galaga_tn9k_top #(
     );
 
     // -------------------------------------------------------------------------
-    // 4-Line Ring Buffer and Palette
+    // 16-Line Ring Buffer and Palette
     // -------------------------------------------------------------------------
     wire        vp_active;
     wire [8:0]  vp_native_x;
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire [7:0]  vp_native_y;
-    /* verilator lint_on UNUSEDSIGNAL */
+    wire [3:0]  vp_read_row;
+    wire        vp_vertical, vp_load, vp_scanline;
     wire [6:0]  fb_rd_code;
     wire [23:0] pal_rgb;
-    reg         vp_active_d;
+    reg [2:0]   vp_flags_d, vp_flags_dd;
+    reg  [6:0]  pal_code;
 
-    rotated_viewport viewport (
+    // One extra clock for the palette and seven for CRT processing. The
+    // encoder already expects one synchronous read clock after pixel_x.
+    rotated_viewport #(.FETCH_LEAD(8)) viewport (
+        .pixel_clk(pixel_clk),
+        .video_reset(video_reset),
         .pixel_x(pixel_x),
         .pixel_y(pixel_y),
         .active(vp_active),
         .native_x(vp_native_x),
-        .native_y(vp_native_y)
+        .native_y(),
+        .read_row(vp_read_row),
+        .vertical_tap(vp_vertical),
+        .load_pixel(vp_load),
+        .scanline(vp_scanline)
     );
 
     galaga_linebuffer linebuffer (
         .wr_clk(galaga_video_clk),
         .wr_en(fb_wr_en),
         .wr_x(fb_wr_x),
-        .wr_y(fb_wr_y[1:0]),
+        .wr_y(fb_wr_y[3:0]),
         .wr_data(fb_wr_code),
         .rd_clk(pixel_clk),
         .rd_x(vp_native_x),
-        .rd_y(vp_native_y[1:0]),
+        .rd_y(vp_read_row),
         .rd_data(fb_rd_code)
     );
 
     galaga_palette #(
         .PALETTE_PROM(PALETTE_PROM)
     ) palette (
-        .pixel_code(fb_rd_code),
+        .pixel_code(pal_code),
         .rgb(pal_rgb)
     );
 
     always @(posedge pixel_clk) begin
-        vp_active_d <= !video_reset && vp_active;
+        vp_flags_d <= {vp_active, vp_vertical, vp_load};
+        vp_flags_dd <= vp_flags_d;
+        pal_code <= fb_rd_code;
     end
 
-    assign hdmi_rgb = vp_active_d ? pal_rgb : 24'h000000;
+    crt_filter crt (
+        .pixel_clk(pixel_clk),
+        .reset(video_reset || !galaga_sync_run),
+        .active(vp_flags_dd[2]),
+        .vertical_tap(vp_flags_dd[1]),
+        .load_pixel(vp_flags_dd[0]),
+        .scanline(vp_scanline),
+        .rgb_in(pal_rgb),
+        .rgb_out(hdmi_rgb)
+    );
 
     // -------------------------------------------------------------------------
-    // Audio CDC (cpu_clk -> 27 MHz) & 48 kHz HDMI Audio Sample Generator
+    // Audio CDC (cpu_clk -> pixel_clk) & 48 kHz HDMI Audio Sample Generator
     // -------------------------------------------------------------------------
     reg        aud_req_pix = 1'b0;
     reg [1:0]  aud_req_cpu = 2'b00;
@@ -378,16 +407,17 @@ module galaga_tn9k_top #(
         end
     end
 
-    // 27 MHz / 48 kHz = 562.5 -> alternate 562 and 563 cycles
-    reg [9:0]  sample_clk_cnt;
-    reg        sample_half;
+    // 74.25 MHz / 48 kHz = 1546.875: one 1546-cycle and seven 1547-cycle intervals.
+    reg [10:0] sample_clk_cnt;
+    reg [2:0]  sample_phase;
     reg        audio_sample_valid_r;
-    wire [9:0] sample_limit = sample_half ? 10'd562 : 10'd561;
+    wire sample_tick = sample_clk_cnt == 11'd1546 ||
+                       (sample_clk_cnt == 11'd1545 && sample_phase == 3'd0);
 
     always @(posedge pixel_clk) begin
         if (video_reset) begin
-            sample_clk_cnt       <= 10'd0;
-            sample_half          <= 1'b0;
+            sample_clk_cnt       <= 11'd0;
+            sample_phase         <= 3'd0;
             audio_sample_valid_r <= 1'b0;
             aud_req_pix          <= 1'b0;
             aud_ack_pix          <= 2'b00;
@@ -398,13 +428,13 @@ module galaga_tn9k_top #(
             if (aud_ack_pix[1] == aud_req_pix) begin
                 aud_sample_reg <= aud_hold_cpu;
             end
-            if (sample_clk_cnt == sample_limit) begin
-                sample_clk_cnt       <= 10'd0;
-                sample_half          <= ~sample_half;
+            if (sample_tick) begin
+                sample_clk_cnt       <= 11'd0;
+                sample_phase         <= sample_phase + 1'b1;
                 audio_sample_valid_r <= 1'b1;
                 aud_req_pix          <= ~aud_req_pix;
             end else begin
-                sample_clk_cnt <= sample_clk_cnt + 10'd1;
+                sample_clk_cnt <= sample_clk_cnt + 1'b1;
             end
         end
     end
@@ -412,7 +442,6 @@ module galaga_tn9k_top #(
     assign audio_sample_valid = audio_sample_valid_r;
     assign aud_sample_pix     = aud_sample_reg;
 
-    // Audio is HDMI-only (48 kHz stereo PCM directly to the HDMI LCD monitor; no I2S output).
     // -------------------------------------------------------------------------
     // Onboard Active-Low LEDs
     //   [0]=PLL Lock, [1]=Left, [2]=Right, [3]=Fire, [4]=Coin/Start, [5]=Heartbeat

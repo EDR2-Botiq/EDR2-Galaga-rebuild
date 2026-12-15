@@ -112,7 +112,7 @@ when the 9K arrives and use the matching schematic/designator set.
 
 - No public pinout found for the Arcade1Up Gen1 main-board 40-pin deck
   ribbon (searched via DuckDuckGo, 2026-12-02; modders bypass it with USB
-  encoders rather than document it). Our trace will be the reference.
+  encoders rather than document it). See the [measured pinout](controls-pinout.md).
 - panelook.com was unreachable (captcha) — not used as a source.
 
 ## Trademarks

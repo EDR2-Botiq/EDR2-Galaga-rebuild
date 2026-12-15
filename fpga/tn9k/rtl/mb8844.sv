@@ -8,7 +8,7 @@
 module mb8844 #(
     parameter ROM_FILE = ""
 ) (
-    input  wire       clk,     // 3.072 MHz (nominal cpu_clk)
+    input  wire       clk,     // cpu_clk
     input  wire       reset_n,
     input  wire       irq,     // Active-high logical IRQ (inverted physical /IRQ)
     input  wire [3:0] in_k,    // K3..K0 input port
@@ -54,15 +54,16 @@ module mb8844 #(
     reg        zf;
     reg        cf;
     reg        vf;
-    reg        sf;
 
     // Peripherals, timer, and interrupt state
-    reg [7:0]  pio;
+    // The 54xx uses only the timer and external interrupt. Serial I/O is idle.
+    reg        timer_enable;
+    reg [2:1]  irq_enable;
     reg [3:0]  th;
     reg [3:0]  tl;
     reg [3:0]  sb;
     reg [4:0]  tp;          // 0..31 instruction-cycle prescaler (TIMER_PRESCALE = 32)
-    reg [2:0]  pending_irq; // [0]=serial, [1]=timer, [2]=external
+    reg [2:1]  pending_irq; // [1]=timer, [2]=external
     reg        in_irq;
     reg        irq_prev;
 
@@ -76,7 +77,7 @@ module mb8844 #(
     end
 
     // Next-PC helpers
-    wire [9:0] pc_inc = (pc == 6'h3F) ? {(pa + 4'd1), 6'd0} : {pa, (pc + 6'd1)};
+    wire [9:0] pc_inc = rom_addr + 10'd1;
 
     // Effective data RAM address (xd/xyd override EA)
     wire [7:0] cur_op = (state == S_EXEC_ARG) ? op_reg : rom_q;
@@ -117,19 +118,19 @@ module mb8844 #(
     wire [3:0] neg4       = (~acc) + 4'd1;
     wire [1:0] si_m1      = si - 2'd1;
 
+    wire       irq_rise    = !irq_prev && irq && irq_enable[2];
+    wire [2:1] enabled_irq = pending_irq & irq_enable;
+    wire       irq_enter   = state == S_WAIT && burn_rem == 0 && !in_irq && |enabled_irq;
     wire [1:0] timer_step_cycs =
         (state == S_EXEC_OP  && !is_two_byte) ? 2'd1 :
         (state == S_EXEC_ARG)                 ? 2'd2 :
-        (state == S_WAIT && burn_rem == 6'd0 && !in_irq && ((pending_irq & pio[2:0]) != 3'd0)) ? 2'd3 :
+        irq_enter                             ? 2'd3 :
         2'd0;
     wire [5:0] tp_next    = {1'b0, tp} + {4'd0, timer_step_cycs};
-    wire       timer_tick = pio[7] && (timer_step_cycs != 2'd0) && (tp_next >= 6'd32);
+    wire       timer_step = timer_enable && timer_step_cycs != 2'd0;
+    wire       timer_tick = timer_step && tp_next[5];
     wire [8:0] thl_next   = {1'b0, th, tl} + 9'd1;
     wire       timer_ovf  = timer_tick && thl_next[8];
-
-    wire       irq_rise    = !irq_prev && irq && pio[2];
-    wire [2:0] enabled_irq = pending_irq & pio[2:0];
-    wire       irq_enter   = (state == S_WAIT) && (burn_rem == 6'd0) && !in_irq && (enabled_irq != 3'd0);
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -149,13 +150,13 @@ module mb8844 #(
             zf          <= 1'b0;
             cf          <= 1'b0;
             vf          <= 1'b0;
-            sf          <= 1'b0;
-            pio         <= 8'd0;
+            timer_enable <= 1'b0;
+            irq_enable   <= 2'd0;
             th          <= 4'd0;
             tl          <= 4'd0;
             sb          <= 4'd0;
             tp          <= 5'd0;
-            pending_irq <= 3'd0;
+            pending_irq <= 2'd0;
             in_irq      <= 1'b0;
             irq_prev    <= 1'b0;
             op_reg      <= 8'd0;
@@ -164,7 +165,7 @@ module mb8844 #(
         end else begin
             // External rising-edge IRQ + timer update + IRQ entry clearing
             irq_prev <= irq;
-            if (pio[7] && (timer_step_cycs != 2'd0)) begin
+            if (timer_step) begin
                 tp <= tp_next[4:0];
                 if (timer_tick) begin
                     tl <= thl_next[3:0];
@@ -173,8 +174,8 @@ module mb8844 #(
                 end
             end
             pending_irq <= irq_enter
-                ? {1'b0, timer_ovf, 1'b0}
-                : {pending_irq[2] | irq_rise, pending_irq[1] | timer_ovf, pending_irq[0]};
+                ? {1'b0, timer_ovf}
+                : pending_irq | {irq_rise, timer_ovf};
 
             case (state)
                 S_FETCH_OP: begin
@@ -378,10 +379,7 @@ module mb8844 #(
                                 st <= ~vf;
                                 vf <= 1'b0;
                             end
-                            8'h27: begin // tsts
-                                st <= ~sf;
-                                sf <= 1'b0;
-                            end
+                            8'h27: st <= 1'b1; // tsts: serial flag always clear
                             8'h28: begin // tstc
                                 st <= ~cf;
                             end
@@ -511,12 +509,14 @@ module mb8844 #(
                             st <= 1'b1;
                         end
                         8'h3E: begin // en imm
-                            pio      <= pio | rom_q;
+                            timer_enable <= timer_enable | rom_q[7];
+                            irq_enable   <= irq_enable | rom_q[2:1];
                             {pa, pc} <= pc_inc;
                             st       <= 1'b1;
                         end
                         8'h3F: begin // dis imm
-                            pio      <= pio & ~rom_q;
+                            timer_enable <= timer_enable & ~rom_q[7];
+                            irq_enable   <= irq_enable & ~rom_q[2:1];
                             {pa, pc} <= pc_inc;
                             st       <= 1'b1;
                         end
@@ -554,9 +554,7 @@ module mb8844 #(
                         si     <= si + 2'd1;
                         pa     <= 4'd0;
                         st     <= 1'b1;
-                        if (enabled_irq[2])      pc <= 6'h02;
-                        else if (enabled_irq[1]) pc <= 6'h04;
-                        else                     pc <= 6'h06;
+                        pc <= enabled_irq[2] ? 6'h02 : 6'h04;
                         burn_rem <= 6'd34; // 1 + 34 + 1 = 36 clk cycles (3 inst cycles)
                     end else begin
                         state <= S_FETCH_OP;

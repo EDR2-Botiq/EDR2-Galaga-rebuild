@@ -14,7 +14,7 @@ module galaga_rom_boot_tb;
     reg sound_checksum_ok = 0;
 
     galaga_cpu_board dut (
-        .cpu_clk(clk), .reset_n(reset_n), .dip_a(8'hf7), .dip_b(8'h97),
+        .cpu_clk(clk), .reset_n(reset_n), .dip_a(8'hf4), .dip_b(8'h97),
         .io_nmi_n(1'b1), .io_read_data(8'hff), .io_control(io_control),
         .io_read(), .io_write(io_write), .io_write_data(io_write_data),
         .sound_write(), .sound_addr(), .sound_data(), .video_latch(),

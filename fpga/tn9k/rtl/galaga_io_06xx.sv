@@ -15,7 +15,7 @@ module galaga_io_06xx #(
     output reg         io_nmi_n,
 
     // Active-high player / cabinet inputs
-    input  wire        dip_free_play, // DIP coinage = free play (also forces free play)
+    input  wire        dip_free_play, // force free play from the coinage bits
     input  wire        coin1,
     input  wire        coin2,
     input  wire        start1,
@@ -53,8 +53,9 @@ module galaga_io_06xx #(
     reg [3:0]  coin2_credits;
     reg [3:0]  coin2_acc;
     reg [1:0]  read_idx;
-    reg [6:0]  credits;       // 0..99
-    reg [1:0]  start_code;    // 0=none, 1=1P start (0xA1), 2=2P start (0xA2)
+    reg [6:0]  credits;       // 0..99, or 100 for free play
+    reg        start_enabled; // command 2 arms one start, coins remain active in play
+    reg        restore_free_play;
 
     // 2-FF CDC synchronizer into negedge cpu_clk domain for all external controls
     reg [10:0] ctrl_s0, ctrl_s1;
@@ -83,7 +84,7 @@ module galaga_io_06xx #(
     reg [6:0] irq_54xx_cnt;
     wire      irq_54xx = (irq_54xx_cnt != 7'd0);
 
-    // Exact DSP reciprocal-multiply BCD conversion for 0..99:
+    // Exact DSP reciprocal-multiply BCD conversion for 0..100:
     //   tens = floor(credits * 205 / 2048), ones = credits - tens * 10
     /* verilator lint_off UNUSEDSIGNAL */
     (* syn_multstyle = "dsp" *) wire [14:0] cred_div10 = credits * 8'd205;
@@ -99,10 +100,9 @@ module galaga_io_06xx #(
         ? (p2_left_s ? 4'h6 : (p2_right_s ? 4'h2 : 4'h8))
         : {~p2_left_s, 1'b1, ~p2_right_s, 1'b1};
 
-    wire [7:0] credit_byte0 = test_sw_s ? 8'hBB :
-                              (start_code == 2'd1) ? 8'hA1 :
-                              (start_code == 2'd2) ? 8'hA2 :
-                              {cred_tens, cred_ones};
+    // The ROM detects starts by a decrease in credits. A synthetic A1/A2
+    // looks like a large coin deposit and queues dozens of extra chimes.
+    wire [7:0] credit_byte0 = test_sw_s ? 8'hBB : {cred_tens, cred_ones};
     wire [7:0] credit_byte1 = {2'b11, ~p1_fire_edge, ~p1_fire_s, p1_joy};
     wire [7:0] credit_byte2 = {2'b11, ~p2_fire_edge, ~p2_fire_s, p2_joy};
 
@@ -128,7 +128,17 @@ module galaga_io_06xx #(
 
     // Exponential NMI period matching Namco 06xx divider: 64 << nmi_div cpu_clks
     wire [13:0] nmi_period    = (14'd64 << nmi_div);
-    wire        rd_51xx_credit = io_read && !io_control && chip_51xx && dir_read && credit_mode;
+    wire        rd_51xx = io_read && !io_control && chip_51xx && dir_read;
+    wire        rd_51xx_credit = rd_51xx && credit_mode;
+    wire [3:0]  coin_arg = io_write_data[3:0] == 0 ? 4'd1 : io_write_data[3:0];
+
+    function automatic [6:0] add_credits(input [6:0] current, input [3:0] amount);
+        reg [6:0] total;
+        begin
+            total = current + {3'd0, amount};
+            add_credits = total > 7'd99 ? 7'd99 : total;
+        end
+    endfunction
 
     always @(negedge cpu_clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -148,7 +158,8 @@ module galaga_io_06xx #(
             coin2_acc      <= 4'd0;
             read_idx       <= 2'd0;
             credits        <= 7'd0;
-            start_code     <= 2'd0;
+            start_enabled  <= 1'b0;
+            restore_free_play <= 1'b0;
             ctrl_s0        <= 11'd0;
             ctrl_s1        <= 11'd0;
             coin1_d        <= 1'b0;
@@ -179,55 +190,45 @@ module galaga_io_06xx #(
             else if (rd_51xx_credit && read_idx == 2'd2) p2_fire_edge <= 1'b0;
 
             // Coin 1 & Coin 2 insertion handling with independent ratios
-            if (coin1_s && !coin1_d) begin
+            if (free_play || dip_free_play) begin
+                // Show the debit for one credit read, then return to FREE PLAY.
+                if (!restore_free_play || (rd_51xx_credit && read_idx == 0 && !test_sw_s)) begin
+                    credits <= 7'd100;
+                    restore_free_play <= 1'b0;
+                end
+            end else if (coin1_s && !coin1_d) begin
                 if (coin1_coins <= 4'd1) begin
-                    if (credits + {3'd0, coin1_credits} <= 7'd99)
-                        credits <= credits + {3'd0, coin1_credits};
-                    else
-                        credits <= 7'd99;
+                    credits <= add_credits(credits, coin1_credits);
                 end else if (coin1_acc + 4'd1 >= coin1_coins) begin
                     coin1_acc <= 4'd0;
-                    if (credits + {3'd0, coin1_credits} <= 7'd99)
-                        credits <= credits + {3'd0, coin1_credits};
-                    else
-                        credits <= 7'd99;
+                    credits <= add_credits(credits, coin1_credits);
                 end else begin
                     coin1_acc <= coin1_acc + 4'd1;
                 end
             end else if (coin2_s && !coin2_d) begin
                 if (coin2_coins <= 4'd1) begin
-                    if (credits + {3'd0, coin2_credits} <= 7'd99)
-                        credits <= credits + {3'd0, coin2_credits};
-                    else
-                        credits <= 7'd99;
+                    credits <= add_credits(credits, coin2_credits);
                 end else if (coin2_acc + 4'd1 >= coin2_coins) begin
                     coin2_acc <= 4'd0;
-                    if (credits + {3'd0, coin2_credits} <= 7'd99)
-                        credits <= credits + {3'd0, coin2_credits};
-                    else
-                        credits <= 7'd99;
+                    credits <= add_credits(credits, coin2_credits);
                 end else begin
                     coin2_acc <= coin2_acc + 4'd1;
                 end
             end
 
-            // Start button handling in credit mode (clear consumed code first so a
-            // simultaneous press edge on read_idx == 0 is never lost).
-            if (rd_51xx_credit && read_idx == 2'd0) start_code <= 2'd0;
-            if (credit_mode && start_code == 2'd0) begin
+            // S2 also pulses START after inserting a coin during a game.
+            // Keep the new credit until the ROM enables starts again.
+            if (credit_mode && start_enabled) begin
                 if (start1_s && !start1_d && credits >= 7'd1) begin
                     credits    <= credits - 7'd1;
-                    start_code <= 2'd1;
+                    start_enabled <= 1'b0;
+                    restore_free_play <= free_play || dip_free_play;
                 end else if (start2_s && !start2_d && credits >= 7'd2) begin
                     credits    <= credits - 7'd2;
-                    start_code <= 2'd2;
+                    start_enabled <= 1'b0;
+                    restore_free_play <= free_play || dip_free_play;
                 end
             end
-
-            // Free play: the main CPU reads the 51xx credit byte and treats the
-            // BCD value 0xA0 (100) as FREE PLAY. Pin credits at 100 so every
-            // credit-mode read returns 0xA0, matching the arcade 51xx.
-            if ((free_play || dip_free_play) && credits < 7'd100) credits <= 7'd100;
 
             // 06xx NMI pulse & timer
             if (nmi_pulse != 5'd0) begin
@@ -261,16 +262,22 @@ module galaga_io_06xx #(
                 end else if (chip_51xx && !dir_read) begin
                     if (coin_args_left != 3'd0) begin
                         coin_args_left <= coin_args_left - 3'd1;
-                        if (coin_args_left == 3'd4) free_play     <= (io_write_data[3:0] == 4'd0);
-                        if (coin_args_left == 3'd4) coin1_coins   <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
-                        if (coin_args_left == 3'd3) coin1_credits <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
-                        if (coin_args_left == 3'd2) coin2_coins   <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
-                        if (coin_args_left == 3'd1) coin2_credits <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
+                        case (coin_args_left)
+                            3'd4: begin
+                                free_play   <= io_write_data[3:0] == 4'd0;
+                                coin1_coins <= coin_arg;
+                            end
+                            3'd3: coin1_credits <= coin_arg;
+                            3'd2: coin2_coins   <= coin_arg;
+                            3'd1: coin2_credits <= coin_arg;
+                            default: ;
+                        endcase
                     end else begin
                         case (io_write_data[2:0])
                             3'd1: coin_args_left <= 3'd4;
                             3'd2: begin
                                 credit_mode <= 1'b1;
+                                start_enabled <= 1'b1;
                                 read_idx    <= 2'd0;
                             end
                             3'd3: remap_joy <= 1'b0;
@@ -294,7 +301,7 @@ module galaga_io_06xx #(
             end
 
             // 06xx bus reads (advance 51xx 3-byte read sequence)
-            if (io_read && !io_control && chip_51xx && dir_read) begin
+            if (rd_51xx) begin
                 read_idx <= (read_idx == 2'd2) ? 2'd0 : (read_idx + 2'd1);
             end
         end

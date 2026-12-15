@@ -96,10 +96,14 @@ begin
 end
 
 logic [23:0] audio_sample_word_packet [3:0] [1:0];
-logic [3:0] audio_sample_word_present_packet;
+
+// Snapshot the completed bank at each packet boundary. Only type 02 uses
+// these samples. Keep the wide register enable independent of the scheduler.
+always_ff @(posedge clk_pixel)
+    if (packet_enable)
+        audio_sample_word_packet <= audio_sample_word_buffer[!sample_buffer_current];
 
 logic [7:0] frame_counter = 8'd0;
-int k;
 always_ff @(posedge clk_pixel)
 begin
     if (reset)
@@ -108,12 +112,10 @@ begin
     end
     else if (packet_pixel_counter == 5'd31 && packet_type == 8'h02) // Keep track of current IEC 60958 frame
     begin
-        frame_counter = frame_counter + 8'd4;
-        if (frame_counter >= 8'd192)
-            frame_counter = frame_counter - 8'd192;
+        frame_counter <= frame_counter == 8'd188 ? 8'd0 : frame_counter + 8'd4;
     end
 end
-audio_sample_packet #(.SAMPLING_FREQUENCY(SAMPLING_FREQUENCY), .WORD_LENGTH({{WORD_LENGTH[0], WORD_LENGTH[1], WORD_LENGTH[2]}, WORD_LENGTH_LIMIT})) audio_sample_packet (.frame_counter(frame_counter), .valid_bit('{2'b00, 2'b00, 2'b00, 2'b00}), .user_data_bit('{2'b00, 2'b00, 2'b00, 2'b00}), .audio_sample_word(audio_sample_word_packet), .audio_sample_word_present(audio_sample_word_present_packet), .header(headers[2]), .sub(subs[2]));
+audio_sample_packet #(.SAMPLING_FREQUENCY(SAMPLING_FREQUENCY), .WORD_LENGTH({{WORD_LENGTH[0], WORD_LENGTH[1], WORD_LENGTH[2]}, WORD_LENGTH_LIMIT})) audio_sample_packet (.frame_counter(frame_counter), .valid_bit('{2'b00, 2'b00, 2'b00, 2'b00}), .user_data_bit('{2'b00, 2'b00, 2'b00, 2'b00}), .audio_sample_word(audio_sample_word_packet), .audio_sample_word_present(4'b1111), .header(headers[2]), .sub(subs[2]));
 
 
 auxiliary_video_information_info_frame #(
@@ -159,8 +161,6 @@ begin
         else if (sample_buffer_ready)
         begin
             packet_type <= 8'd2;
-            audio_sample_word_packet <= audio_sample_word_buffer[!sample_buffer_current];
-            audio_sample_word_present_packet <= 4'b1111;
             sample_buffer_used <= 1'b1;
         end
         else if (!audio_info_frame_sent)

@@ -31,6 +31,16 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- Consolidated the [FPGA tools](fpga/tn9k/README.md#simulation). Use
+  `Prepare-GalagaRoms.ps1` for both full sets and custom CPU dumps, and
+  `Test-Galaga.ps1 -Suite Boot` for the former program ROM test. Simulation
+  and synthesis now share `rtl/galaga_core.f`.
+- Merged the cabinet hookup guide and its PDF into the [bench pin sheet](docs/pin-sheet.md).
+  The [programming guide](docs/programming.md) covers both GUI and CLI use.
+- **Fixed the S2 sound loop on Tang Nano 9K.** During play, S2 now adds
+  one credit and plays one coin chime at default coinage. At the title
+  screen it still starts a one-player game. Confirmed on hardware after
+  programming the 720p CRT build. See the [51xx fix and regression tests](fpga/tn9k/README.md#credit-and-audio-regression-tests).
 - **TN9K flashing skill, programming guide & verified CLI workflow** (2026-12-15):
   added contributor programming guide (`docs/programming.md`) and project-scoped
   `tn9k-flashing` skill (`.agents/skills/tn9k-flashing/SKILL.md` +
@@ -88,7 +98,7 @@ board concept locked, trace session packaged.
   the HDMI stream to the driver board. Pin budget ~28 of ~35
 - **Controls verified in game** (2026-12-07, Victor/Billy/Terence) through
   the TN9K prototype on the actual machine: stick L/R directions correct,
-  FIRE and START 1P buttons work (`docs/controls-pin-map.md`,
+  FIRE and START 1P buttons work (`docs/pin-sheet.md`,
   `docs/controls-pinout.md`)
 - **FPGA core integrated** (`fpga/tn9k/`): standalone Tang Nano 9K Galaga
   prototype (3x TV80 Z80, 06xx/51xx/54xx behavioral customs, tilemap +

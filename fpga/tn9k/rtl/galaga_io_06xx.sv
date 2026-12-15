@@ -15,7 +15,7 @@ module galaga_io_06xx #(
     output reg         io_nmi_n,
 
     // Active-high player / cabinet inputs
-    input  wire        dip_free_play, // DIP coinage = free play (also forces free play)
+    input  wire        dip_free_play, // force free play from the coinage bits
     input  wire        coin1,
     input  wire        coin2,
     input  wire        start1,
@@ -54,7 +54,8 @@ module galaga_io_06xx #(
     reg [3:0]  coin2_acc;
     reg [1:0]  read_idx;
     reg [6:0]  credits;       // 0..99, or 100 for free play
-    reg [1:0]  start_code;    // 0=none, 1=1P start (0xA1), 2=2P start (0xA2)
+    reg        start_enabled; // command 2 arms one start, coins remain active in play
+    reg        restore_free_play;
 
     // 2-FF CDC synchronizer into negedge cpu_clk domain for all external controls
     reg [10:0] ctrl_s0, ctrl_s1;
@@ -99,10 +100,9 @@ module galaga_io_06xx #(
         ? (p2_left_s ? 4'h6 : (p2_right_s ? 4'h2 : 4'h8))
         : {~p2_left_s, 1'b1, ~p2_right_s, 1'b1};
 
-    wire [7:0] credit_byte0 = test_sw_s ? 8'hBB :
-                              (start_code == 2'd1) ? 8'hA1 :
-                              (start_code == 2'd2) ? 8'hA2 :
-                              {cred_tens, cred_ones};
+    // The ROM detects starts by a decrease in credits. A synthetic A1/A2
+    // looks like a large coin deposit and queues dozens of extra chimes.
+    wire [7:0] credit_byte0 = test_sw_s ? 8'hBB : {cred_tens, cred_ones};
     wire [7:0] credit_byte1 = {2'b11, ~p1_fire_edge, ~p1_fire_s, p1_joy};
     wire [7:0] credit_byte2 = {2'b11, ~p2_fire_edge, ~p2_fire_s, p2_joy};
 
@@ -158,7 +158,8 @@ module galaga_io_06xx #(
             coin2_acc      <= 4'd0;
             read_idx       <= 2'd0;
             credits        <= 7'd0;
-            start_code     <= 2'd0;
+            start_enabled  <= 1'b0;
+            restore_free_play <= 1'b0;
             ctrl_s0        <= 11'd0;
             ctrl_s1        <= 11'd0;
             coin1_d        <= 1'b0;
@@ -189,7 +190,13 @@ module galaga_io_06xx #(
             else if (rd_51xx_credit && read_idx == 2'd2) p2_fire_edge <= 1'b0;
 
             // Coin 1 & Coin 2 insertion handling with independent ratios
-            if (coin1_s && !coin1_d) begin
+            if (free_play || dip_free_play) begin
+                // Show the debit for one credit read, then return to FREE PLAY.
+                if (!restore_free_play || (rd_51xx_credit && read_idx == 0 && !test_sw_s)) begin
+                    credits <= 7'd100;
+                    restore_free_play <= 1'b0;
+                end
+            end else if (coin1_s && !coin1_d) begin
                 if (coin1_coins <= 4'd1) begin
                     credits <= add_credits(credits, coin1_credits);
                 end else if (coin1_acc + 4'd1 >= coin1_coins) begin
@@ -209,23 +216,19 @@ module galaga_io_06xx #(
                 end
             end
 
-            // Start button handling in credit mode (clear consumed code first so a
-            // simultaneous press edge on read_idx == 0 is never lost).
-            if (rd_51xx_credit && read_idx == 2'd0) start_code <= 2'd0;
-            if (credit_mode && start_code == 2'd0) begin
+            // S2 also pulses START after inserting a coin during a game.
+            // Keep the new credit until the ROM enables starts again.
+            if (credit_mode && start_enabled) begin
                 if (start1_s && !start1_d && credits >= 7'd1) begin
                     credits    <= credits - 7'd1;
-                    start_code <= 2'd1;
+                    start_enabled <= 1'b0;
+                    restore_free_play <= free_play || dip_free_play;
                 end else if (start2_s && !start2_d && credits >= 7'd2) begin
                     credits    <= credits - 7'd2;
-                    start_code <= 2'd2;
+                    start_enabled <= 1'b0;
+                    restore_free_play <= free_play || dip_free_play;
                 end
             end
-
-            // Free play: the main CPU reads the 51xx credit byte and treats the
-            // BCD value 0xA0 (100) as FREE PLAY. Pin credits at 100 so every
-            // credit-mode read returns 0xA0, matching the arcade 51xx.
-            if ((free_play || dip_free_play) && credits < 7'd100) credits <= 7'd100;
 
             // 06xx NMI pulse & timer
             if (nmi_pulse != 5'd0) begin
@@ -274,6 +277,7 @@ module galaga_io_06xx #(
                             3'd1: coin_args_left <= 3'd4;
                             3'd2: begin
                                 credit_mode <= 1'b1;
+                                start_enabled <= 1'b1;
                                 read_idx    <= 2'd0;
                             end
                             3'd3: remap_joy <= 1'b0;

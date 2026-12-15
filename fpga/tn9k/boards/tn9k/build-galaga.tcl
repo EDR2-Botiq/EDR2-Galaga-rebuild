@@ -15,6 +15,8 @@ if {[catch {
     # Galaga RTL core (with 4-line ring buffer instead of full framebuffer)
     foreach source {
         galaga_cpu_board.sv
+        mb8844.sv
+        galaga_54xx.sv
         galaga_io_06xx.sv
         galaga_sound.sv
         galaga_video.sv

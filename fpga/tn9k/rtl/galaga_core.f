@@ -5,6 +5,8 @@ rtl/third_party/tv80/tv80_alu.v
 rtl/third_party/tv80/tv80_mcode.v
 rtl/third_party/tv80/tv80_reg.v
 rtl/galaga_cpu_board.sv
+rtl/mb8844.sv
+rtl/galaga_54xx.sv
 rtl/galaga_io_06xx.sv
 rtl/galaga_sound.sv
 rtl/galaga_video.sv

@@ -51,6 +51,7 @@ $palettePromBytes = Read-Rom (Join-Path $source 'prom-5.5n') 32
 $tileClutBytes    = Read-Rom (Join-Path $source 'prom-4.2n') 256
 $spriteClutBytes  = Read-Rom (Join-Path $source 'prom-3.1c') 256
 $soundPromBytes   = Read-Rom (Join-Path $source 'prom-1.1d') 256
+$namco54Bytes     = Read-Rom (Join-Path $source '54xx.bin') 1024
 
 $outputs = @{
     'main.hex'         = $mainBytes
@@ -62,6 +63,7 @@ $outputs = @{
     'tile_clut.hex'    = $tileClutBytes
     'sprite_clut.hex'  = $spriteClutBytes
     'sound_prom.hex'   = $soundPromBytes
+    '54xx.hex'         = $namco54Bytes
 }
 
 foreach ($entry in $outputs.GetEnumerator()) {

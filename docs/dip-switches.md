@@ -84,10 +84,10 @@ cocktail mode flips the screen for a second player.
 | **B** (RTL `dip_a_n`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
 
 These two ON-patterns produce the `dip_b = 8'h97` / `dip_a = 8'hF4`
-factory values. Note: while the physical DIP banks are disabled in the
-prototype RTL (2026-12-15), `galaga_tn9k_top.sv` hardwires **FREE PLAY**
-(`dip_b = 8'h90`, switches 1–3 off; `dip_a = 8'hF4`) and `galaga_io_06xx.sv`
-pins the 51xx credit byte at `0xA0`.
+factory values. While the physical DIP banks are disabled in the prototype
+RTL, `galaga_tn9k_top.sv` currently hardwires **1 Coin / 1 Play** (`dip_b =
+8'h97`, switches 1–3 on; `dip_a = 8'hF4`). Set `dip_b_l = 8'h90` to enable
+**Free Play** (see below).
 
 ## How to set Free Play (and switch back to Coin / NFC mode)
 
@@ -95,13 +95,13 @@ pins the 51xx credit byte at `0xA0`.
 
 Edit `dip_b_l` in `fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv` (line 182):
 
-- **Free Play (current default)**:
-  ```systemverilog
-  wire [7:0] dip_b_l = 8'h90;   // bits [2:0] = 3'b000 (DIPSW A sw 1-3 OFF)
-  ```
-- **1 Coin / 1 Play (coin / NFC credit mode)**:
+- **1 Coin / 1 Play (current default — coin / NFC credit mode)**:
   ```systemverilog
   wire [7:0] dip_b_l = 8'h97;   // bits [2:0] = 3'b111 (DIPSW A sw 1-3 ON)
+  ```
+- **Free Play**:
+  ```systemverilog
+  wire [7:0] dip_b_l = 8'h90;   // bits [2:0] = 3'b000 (DIPSW A sw 1-3 OFF)
   ```
 
 To pick another coinage ratio from the **DIPSW A Switches 1–3** table above,

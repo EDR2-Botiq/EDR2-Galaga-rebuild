@@ -42,12 +42,13 @@ Always invoke tools using their full absolute paths (do not rely on `PATH`):
 ## 2. Bitstream Build (`Build-Galaga.ps1`)
 
 ### Required ROMs
-All 13 MAME `galaga` ROM/PROM files must exist in `C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\ROMS\galaga\` (git-ignored):
+All 14 MAME `galaga` ROM/PROM/MCU files must exist in `C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\ROMS\galaga\` (git-ignored):
 
 - Main CPU: `gg1_1b.3p`, `gg1_2b.3m`, `gg1_3.2m`, `gg1_4b.2l`
 - Motion / Sound CPU: `gg1_5b.3f`, `gg1_7b.2c`
 - GFX ROMs: `gg1_9.4l`, `gg1_10.4f`, `gg1_11.4d`
 - PROMs: `prom-5.5n`, `prom-4.2n`, `prom-3.1c`, `prom-1.1d`
+- Namco 54xx SFX MCU: `54xx.bin`
 
 ### Build Command
 ```powershell
@@ -59,13 +60,13 @@ All 13 MAME `galaga` ROM/PROM files must exist in `C:\Users\teren\source\repos\E
 
 What this performs:
 1. Deletes and recreates `fpga\tn9k\build\galaga_tn9k\`.
-2. Runs `fpga\tn9k\tools\Prepare-GalagaRoms.ps1` to generate the 9 `.hex` files (`main.hex`, `motion.hex`, `sound.hex`, `tile_gfx.hex`, `sprite_gfx.hex`, `palette_prom.hex`, `tile_clut.hex`, `sprite_clut.hex`, `sound_prom.hex`) baked into BSRAM.
+2. Runs `fpga\tn9k\tools\Prepare-GalagaRoms.ps1` to generate the 10 `.hex` files (`main.hex`, `motion.hex`, `sound.hex`, `tile_gfx.hex`, `sprite_gfx.hex`, `palette_prom.hex`, `tile_clut.hex`, `sprite_clut.hex`, `sound_prom.hex`, `54xx.hex`) baked into BSRAM.
 3. Invokes `gw_sh.exe` on `fpga\tn9k\boards\tn9k\build-galaga.tcl` (`run all`).
 
 ### Build Output & Verification
 - **Bitstream**: `C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
 - Verify the `.fs` file timestamp is fresh.
-- Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt` for resource fit — watch **BSRAM** closely (verified baseline 2026-12-15: `24/26 = 93%`, Logic `6823/8640 = 79%`, Registers `1779/6693 = 27%`).
+- Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt` for resource fit — watch **BSRAM** closely (verified baseline 2026-12-15: `23/26 = 89%`, Logic `7523/8640 = 88%`, Registers `1987/6693 = 30%`, DSP `8.75/10 = 88%`).
 - Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.tr` to confirm **0 setup violations and 0 hold violations**.
 
 ---
@@ -130,6 +131,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 ### CLI Flag Notes
 - **`--frequency` syntax**: Gowin V1.9.12.04 requires `MHz` suffix strings (`15MHz`, `10MHz`, `2.5MHz`, etc.; must be `< 25MHz` for embedded flash), **not** raw Hz integers like `15000000`.
 - **`--location`**: Optional when only one `USB Debugger A` is attached, or pass the non-zero location from `--scan-cables F` (e.g., `--location 13329`). Never pass `--location 0` (treated as `None`).
+- **Never pass `--uid` (e.g., `--uid FACTORYAIOT_PRO`)**: Even though Windows PnP shows USB serial `FACTORYAIOT_PRO`, `programmer_cli.exe` reads the BL702 FTDI UID as `null` (`USB Debugger A/0/13329/null`), and `--uid` only targets `Gowin USB Cable(FT2CH)`. Always select the cable with `--cable-index 4` (and optional non-zero `--location <loc>`).
 
 ---
 
@@ -153,6 +155,9 @@ Use `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer.exe` (verified work
 - **`Error: Cable failed to open via the channel.` with `USB Debugger A/0/0/null` (`USB location:0`)**:
   - **Cause** (verified on this workstation): The Tang Nano 9K's onboard BL702 USB-JTAG bridge can enter a wedged state where `COM47` still opens, but FTDI D2XX `CreateFile` fails with `Win32Error=31` (`ERROR_GEN_FAILURE`), causing `FT_GetDeviceInfoDetail` to report `locId=0, ser=''` and `FT_Open` to fail with status `3`.
   - **Fix**: Close Gowin Programmer GUI, unplug the Tang Nano 9K USB-C cable for ~3 seconds, and replug it. Run `--scan-cables F` and verify a **non-zero** USB location (e.g., `USB location:13329`). If it still reports `0`, bypass any USB hub and plug directly into a motherboard USB port, or verify the FTDI driver in Device Manager.
+- **`Searching the USB cable which unique id is FACTORYAIOT_PRO.` → `Error: Cable failed to open via the channel.`**:
+  - **Cause**: `programmer_cli.exe` sees the BL702 UID as `null` (`USB Debugger A/0/13329/null`), and `--uid` only works with `Gowin USB Cable(FT2CH)`.
+  - **Fix**: Remove `--uid`; identify the Tang Nano 9K using `--cable-index 4` (plus optional non-zero `--location` from `--scan-cables F`) or use [Flash-Tn9k.ps1](./scripts/Flash-Tn9k.ps1).
 - **PowerShell 5.1 `-File` `$PSScriptRoot` quirk**: Calling `powershell.exe -File "...\Build-Galaga.ps1"` can fail with `Join-Path : Cannot bind argument to parameter 'Path' because it is an empty string` because `$PSScriptRoot` is empty inside `param()` defaults. Use `powershell.exe -Command "& '...\Build-Galaga.ps1' ..."` or invoke `& "...\Build-Galaga.ps1"` directly inside PowerShell.
 - **Exclusive USB handle**: Always close Gowin Programmer GUI (`programmer.exe`) before running `programmer_cli.exe` or `Flash-Tn9k.ps1`.
 - **Default cable failure**: Do not omit `--cable-index 4` (`Gowin USB Cable(FT2CH)` at `2.5MHz` fails embedded-flash writes).

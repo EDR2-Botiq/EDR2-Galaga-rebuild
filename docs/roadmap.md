@@ -38,7 +38,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [x] **3.4 Z80 integration** (prototype: 3x TV80, `galaga_cpu_board.sv`; sim TBs in `fpga/tn9k/sim`) — — pick core (TV80/T80-class Verilog), instantiate
   3x, MAME memory map (galaga_map: ROM at 0x0000, videoram 0x8000, work RAM
   0x8800/9000/9800, I/O 0x7000), shared-bus arbitration for the 3-CPU design
-- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 4-line ring buffer; MAME screenshot comparison still open) — — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
+- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 4-line ring buffer + single-BSRAM line-tagged sprite buffer + Namco 05xx 16-bit LFSR starfield; MAME screenshot comparison still open) — — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
   1-scanline delay), color PROM palette + LUT lookup, starfield per 05xx
   behavior. Accept: matches MAME screenshots on known frames
 - [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
@@ -46,7 +46,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
 - [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; S2 = auto coin+start, S1 = soft reset; NFC tap pulse on pin 36 with `NFC_COINS_PER_TAP` coins per tap, no auto start; **FREE PLAY** `dip_b = 8'h90` + 51xx `0xA0` credit pinning hardwired while physical DIP/VOL/START 2P pins are reserved in `galaga.cst`) — — 51xx register-level re-implementation reading carrier
   GPIO (pull-ups + debounce); free-play DIP default for NFC deployment
-- [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio — the primary path; audio extracted by the LCD driver board -> PAM8403. Fallback path: RTL I2S transmitter -> PCM5102 module (DNP unless needed) -> same PAM8403; JP3/JP4 select the left/right source. Bench: confirm the driver board exposes audio out) — — WSG 3-voice; 54xx explosion generator via discrete model
+- [~] **3.8 Sound** (prototype: 3-voice WSG + full Namco 54xx SFX: Fujitsu MB8844 4-bit MCU soft-core in `mb8844.sv` executing `54xx.bin` + 3 parallel MFB bandpass biquad filters in `galaga_54xx.sv` -> HDMI 48 kHz audio — the primary path; audio extracted by the LCD driver board -> PAM8403. Fallback path: RTL I2S transmitter -> PCM5102 module (DNP unless needed) -> same PAM8403; JP3/JP4 select the left/right source. Bench: confirm the driver board exposes audio out) — — WSG 3-voice; 54xx explosion generator via discrete model
   (MAME `galaga_discrete` as reference); I2S -> PCM5102. Accept: recognizable
   Galaga theme + shots/explosions on real speaker
 - [ ] **3.9 Playable milestone** — attract mode + full game on desk bench

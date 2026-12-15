@@ -18,11 +18,12 @@ Step-by-step contributor guide to building the Galaga bitstream from RTL + user-
    - Synthesis / P&R CLI: `C:\Gowin\Gowin_V1.9.12.04_x64\IDE\bin\gw_sh.exe`
    - Programmer GUI: `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer.exe`
    - Programmer CLI: `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe`
-2. **MAME `galaga` ROM Set (user-supplied, git-ignored)** — place all 13 files in `fpga\tn9k\ROMS\galaga\`:
+2. **MAME `galaga` ROM Set (user-supplied, git-ignored)** — place all 14 files in `fpga\tn9k\ROMS\galaga\`:
    - Main CPU: `gg1_1b.3p`, `gg1_2b.3m`, `gg1_3.2m`, `gg1_4b.2l`
    - Motion & Sound CPUs: `gg1_5b.3f`, `gg1_7b.2c`
    - Tile & Sprite GFX: `gg1_9.4l`, `gg1_10.4f`, `gg1_11.4d`
    - PROMs: `prom-5.5n`, `prom-4.2n`, `prom-3.1c`, `prom-1.1d`
+   - Namco 54xx SFX MCU: `54xx.bin`
 3. **USB-C Data Cable** — plugged directly into the Tang Nano 9K (avoid power-only cables and unpowered hubs).
 
 ---
@@ -38,15 +39,15 @@ Run [`fpga/tn9k/boards/tn9k/Build-Galaga.ps1`](../fpga/tn9k/boards/tn9k/Build-Ga
 
 What this step runs:
 1. Cleans `fpga\tn9k\build\galaga_tn9k\`.
-2. Converts the 13 ROM/PROM files into 9 `.hex` files (`Prepare-GalagaRoms.ps1`) to be baked into FPGA BSRAM.
+2. Converts the 14 ROM/PROM/MCU files into 10 `.hex` files (`Prepare-GalagaRoms.ps1`) to be baked into FPGA BSRAM.
 3. Synthesizes and places/routes `galaga_tn9k_top` (`build-galaga.tcl`, with `-bit_compress 1` and `-use_sspi_as_gpio 1`).
 
 ### Optional: Toggle Free Play vs. Coin Mode Before Building
 
 In [`fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv`](../fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv) (`dip_b_l`, line 182), set the low 3 coinage bits before rebuilding:
 
-- `wire [7:0] dip_b_l = 8'h90;` — **Free Play** (current default; switches 1–3 OFF)
-- `wire [7:0] dip_b_l = 8'h97;` — **1 Coin / 1 Play** (coin / NFC credit mode; switches 1–3 ON)
+- `wire [7:0] dip_b_l = 8'h97;` — **1 Coin / 1 Play** (current default; coin / NFC credit mode; switches 1–3 ON)
+- `wire [7:0] dip_b_l = 8'h90;` — **Free Play** (switches 1–3 OFF)
 
 See [`dip-switches.md`](dip-switches.md#how-to-set-free-play-and-switch-back-to-coin--nfc-mode) for full DIP tables, RTL internals, and hardware switch instructions.
 
@@ -54,10 +55,10 @@ See [`dip-switches.md`](dip-switches.md#how-to-set-free-play-and-switch-back-to-
 
 - **Bitstream**: `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
 - **Resource report** (`fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt`) — verified baseline (`V1.9.12.04`, 2026-12-15):
-  - Logic: `6,823 / 8,640` (`79%`)
-  - Registers: `1,779 / 6,693` (`27%`)
-  - BSRAM (18 Kb): `24 / 26` (`93%`) — watch closely if adding BRAM logic
-  - DSP: `3.25 / 10` (`33%`), rPLL: `1 / 2` (`50%`)
+  - Logic: `7,523 / 8,640` (`88%`)
+  - Registers: `1,987 / 6,693` (`30%`)
+  - BSRAM (18 Kb): `23 / 26` (`89%`) — watch closely if adding BRAM logic
+  - DSP: `8.75 / 10` (`88%`), rPLL: `1 / 2` (`50%`)
 - **Timing report** (`fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.tr`): confirm **0 setup violations** and **0 hold violations**.
 
 ---
@@ -131,6 +132,8 @@ $env:PYTHONIOENCODING = 'utf-8'
   --fsFile "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs"
 ```
 
+> **Do not pass `--uid FACTORYAIOT_PRO`:** `programmer_cli.exe` reads the BL702 FTDI UID as `null` (`USB Debugger A/0/13329/null`), and `--uid` only targets `Gowin USB Cable(FT2CH)`. Select the Tang Nano 9K with `--cable-index 4` (and optional non-zero `--location <loc>` from `--scan-cables F`).
+
 ### Operation Index Reference
 
 | `--operation_index` | Operation | Target / Persistence |
@@ -155,7 +158,7 @@ Check the board immediately after programming:
 - **Onboard Buttons**:
   - **S1 (pin 4)**: Soft Reset Galaga core.
   - **S2 (pin 3)**: Auto Insert Coin + Start 1P.
-- **HDMI Output**: `720×480p59.94` (4:3, 2× rotated Galaga viewport) with `48 kHz` embedded stereo PCM audio. The prototype RTL currently defaults to **FREE PLAY** (`dip_b = 8'h90`, 51xx credit byte pinned at `0xA0`).
+- **HDMI Output**: `720×480p59.94` (4:3, 2× rotated Galaga viewport) with `48 kHz` embedded stereo PCM audio. The prototype RTL currently defaults to **1 Coin / 1 Play** (`dip_b = 8'h97`; set `8'h90` for Free Play).
 - **Persistence Check** *(after `embFlash` programming)*: Unplug USB power, wait a couple of seconds, replug, and confirm `LED0` stays solid ON and `LED5` resumes blinking without re-flashing.
 
 ---
@@ -164,6 +167,7 @@ Check the board immediately after programming:
 
 | Symptom / Error | Cause | Fix |
 |---|---|---|
+| `Searching the USB cable which unique id is FACTORYAIOT_PRO.` → `Error: Cable failed to open via the channel.` | `programmer_cli.exe` reads the BL702 UID as `null` (`USB Debugger A/0/<loc>/null`), and `--uid` only works for `Gowin USB Cable(FT2CH)`. | Omit `--uid`; select the board with `--cable-index 4` (plus optional non-zero `--location` from `--scan-cables F`) or use `Flash-Tn9k.ps1`. |
 | `Error: Cable failed to open via the channel.` and `USB Debugger A/0/0/null` (`USB location:0`) | Onboard BL702 USB-JTAG bridge is wedged (`Win32Error=31`, `ERROR_GEN_FAILURE` on D2XX `CreateFile`, even if the UART COM port still opens). | Close Gowin Programmer GUI, unplug the Tang Nano 9K USB-C cable for ~3 s, and replug (prefer a motherboard USB port over a hub). Re-run `--scan-cables F` and verify a non-zero location (e.g., `13329`). If needed, reinstall FTDI drivers or run `GowinUSBCableDriverV5_for_win7+.exe` from `Programmer\driver\`. |
 | Board verifies during flash, then does nothing after power cycle | Programmed external SPI flash (`exFlash`, ops `8`–`15`) instead of Embedded Flash (`embFlash`). | Re-flash using **Embedded Flash Mode** (`--operation_index 5` or `6`). |
 | `embFlash` write fails with default cable | Omitted `--cable-index 4`; default `Gowin USB Cable(FT2CH)` at `2.5MHz` fails embedded-flash writes. | Explicitly pass `--cable-index 4 --frequency 15MHz` (or select `USB Debugger A` @ `15 MHz` in GUI). |

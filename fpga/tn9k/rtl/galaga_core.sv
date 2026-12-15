@@ -11,7 +11,8 @@ module galaga_core #(
     parameter SPRITE_GFX_ROM = "",
     parameter TILE_CLUT_PROM = "",
     parameter SPR_CLUT_PROM  = "",
-    parameter SOUND_PROM     = ""
+    parameter SOUND_PROM     = "",
+    parameter NAMCO54_ROM    = ""
 ) (
     input  wire               cpu_clk,     // 3.072 MHz
     input  wire               video_clk,   // 6.144 MHz
@@ -95,7 +96,9 @@ module galaga_core #(
         .raster_line(raster_line)
     );
 
-    galaga_io_06xx io_06xx (
+    galaga_io_06xx #(
+        .NAMCO54_ROM(NAMCO54_ROM)
+    ) io_06xx (
         .cpu_clk(cpu_clk),
         .reset_n(peripherals_reset_n),
         .io_control(io_control),

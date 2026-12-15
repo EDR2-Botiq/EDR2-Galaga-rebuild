@@ -4,10 +4,10 @@ Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former
 
 ## Architecture
 
-- **Core (`rtl/galaga_core.sv`)**: Triple-Z80 CPU board (`galaga_cpu_board`), Namco 06xx/51xx/54xx custom I/O & SFX (`galaga_io_06xx`), 3-channel WSG + DSP IIR audio (`galaga_sound`), and tilemap/64-sprite/starfield video renderer (`galaga_video`).
+- **Core (`rtl/galaga_core.sv`)**: Triple-Z80 CPU board (`galaga_cpu_board`), Namco 06xx/51xx/54xx custom I/O & SFX (`galaga_io_06xx` + full Fujitsu `MB8844` 4-bit MCU soft-core in `mb8844.sv` executing `54xx.bin` + 3 parallel MFB bandpass biquad filters in `galaga_54xx.sv`), 3-channel WSG + DSP IIR audio (`galaga_sound`), and tilemap/64-sprite/starfield video renderer (`galaga_video` with authentic Namco 05xx 16-bit LFSR starfield and single-BSRAM line-tagged sprite line buffer).
 - **Frame-Locked 4-Line Ring Buffer (`rtl/galaga_linebuffer.sv`)**: Replaces the ACG525's 28-BSRAM full framebuffer (which exceeds the GW1NR-9's 26 BSRAM blocks) with a single-BSRAM (2048 × 7-bit) 4-line ring buffer. A Bresenham NCO generates `video_clk` (`512/2275 × 27 MHz = 6.0765 MHz`, `cpu_clk = 3.0382 MHz`) locked to the exact 720×480p59.94 HDMI frame rate (`384 × 264 = 101,376` video clocks per `858 × 525 = 450,450` HDMI pixel clocks) and released at HDMI line `y = 14`, keeping writes 1.0–2.3 lines ahead of HDMI reads with zero tearing or drift.
 - **HDMI Output (`boards/tn9k/tn9k_hdmi_output.sv`)**: 720×480p59.94 (CTA VIC 2, 4:3) with 2× rotated viewport (576×448 centered at `(72, 16)`), 50% CRT scanlines, and 48 kHz 16-bit stereo PCM HDMI audio via a single `rPLL` (27 MHz → 135 MHz), `CLKDIV /5`, `OSER10`, and `ELVDS_OBUF`.
-- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse), onboard S2 = auto coin+start / S1 = soft reset. Physical DIP banks, 3-position VOL switch, START 2P, and spare I2S output are **currently disabled** (pins reserved): the RTL hardwires **FREE PLAY** (`dip_b = 8'h90`, `dip_a = 8'hF4`; 51xx pins credit byte at `0xA0`) and MEDIUM volume; the deployed audio path is the HDMI stream itself (48 kHz PCM → LCD driver board → PAM8403).
+- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse), onboard S2 = auto coin+start / S1 = soft reset. Physical DIP banks, 3-position VOL switch, START 2P, and spare I2S output are **currently disabled** (pins reserved): the RTL hardwires factory defaults (**1 coin 1 play**, `dip_b = 8'h97`, `dip_a = 8'hF4`; set `dip_b_l = 8'h90` for Free Play) and MEDIUM volume; the deployed audio path is the HDMI stream itself (48 kHz PCM → LCD driver board → PAM8403).
 
 ## Resource Utilization (`GW1NR-LV9QN88PC6/I5`)
 
@@ -15,13 +15,13 @@ Verified with Gowin EDA `V1.9.12.04` (2026-12-15):
 
 | Resource | Used | Available | Utilization |
 |---|---:|---:|---:|
-| Logic (LUT/ALU/SSRAM) | 6,823 | 8,640 | 79% |
-| Registers | 1,779 | 6,693 | 27% |
-| BSRAM (18 Kb) | 24 | 26 | 93% |
-| DSP | 3.25 | 10 | 33% |
+| Logic (LUT/ALU/SSRAM) | 7,523 | 8,640 | 88% |
+| Registers | 1,987 | 6,693 | 30% |
+| BSRAM (18 Kb) | 23 | 26 | 89% |
+| DSP | 8.75 | 10 | 88% |
 | rPLL | 1 | 2 | 50% |
 
-Timing: **0 setup violations, 0 hold violations** (`clk_27m` Fmax `234.82 MHz` vs `27 MHz`, `pixel_clk` Fmax `41.56 MHz` vs `27 MHz`, `video_clk` Fmax `39.52 MHz` vs `6.75 MHz` constraint / `6.08 MHz` NCO, `cpu_clk` Fmax `17.76 MHz` vs `3.375 MHz` constraint / `3.04 MHz` NCO).
+Timing: **0 setup violations, 0 hold violations** (`clk_27m` Fmax `216.75 MHz` vs `27 MHz`, `pixel_clk` Fmax `41.14 MHz` vs `27 MHz`, `video_clk` Fmax `41.70 MHz` vs `6.75 MHz` constraint / `6.08 MHz` NCO, `cpu_clk` Fmax `18.64 MHz` vs `3.375 MHz` constraint / `3.04 MHz` NCO).
 
 ## Tang Nano 9K Pinout
 
@@ -61,9 +61,9 @@ difficulty, demo sound, freeze, rack test, cabinet type): see
 swapped vs the original board silk — `dip_a_n` carries original **DIPSW B**
 (difficulty bank), `dip_b_n` carries original **DIPSW A** (coinage bank).
 Factory-default sticker ON patterns: bank `dip_b_n` = switches 1, 2, 3, 5, 8
-(`8'h97`); bank `dip_a_n` = switches 3, 5, 6, 7, 8 (`8'hF4`). Currently, the
-prototype RTL hardwires **FREE PLAY** (`dip_b = 8'h90`, switches 1–3 off;
-`dip_a = 8'hF4`).
+(`8'h97`); bank `dip_a_n` = switches 3, 5, 6, 7, 8 (`8'hF4`). The prototype RTL
+currently hardwires these factory defaults (`dip_b = 8'h97` = 1 coin 1 play,
+`dip_a = 8'hF4`; set `dip_b_l = 8'h90` in `galaga_tn9k_top.sv` for Free Play).
 
 **Pin status:** All active `galaga.cst` pins (including `nfc_coin_n` on pin 36)
 pass Gowin `V1.9.12.04` P&R cleanly (2026-12-15). The disabled/reserved pins
@@ -115,6 +115,7 @@ Operation **embFlash Erase,Program** (or **SRAM Program**), cable
 Notes from bring-up:
 - The board boots from the **embedded** flash (`embFlash`, operations `5`/`6`). Writing external SPI flash (operations `8`–`15`) verifies but the board does not boot from it.
 - Do not omit `--cable-index 4` — the default cable (`Gowin USB Cable(FT2CH)` at `2.5MHz`) failed embedded-flash writes.
+- Do not pass `--uid FACTORYAIOT_PRO` to `programmer_cli.exe` — the BL702 FTDI UID reports as `null` (`USB Debugger A/0/<loc>/null`); select the cable with `--cable-index 4` (and optional non-zero `--location`).
 - Use `MHz` suffix strings (`15MHz`, `10MHz`, `2.5MHz`) for `--frequency` in Gowin V1.9.12.04, not raw Hz integers (`15000000`).
 - If `programmer` / `programmer_cli` reports `USB Debugger A/0/0/null` (`USB location:0`) and `Error: Cable failed to open via the channel.`, the onboard BL702 USB-JTAG bridge is wedged (`Win32Error=31`). Close the GUI, unplug the USB-C cable for ~3 s, replug (prefer a motherboard port over a hub), and confirm `--scan-cables F` shows a non-zero USB location.
 - Set `PYTHONIOENCODING=utf-8` so `programmer_cli.exe` does not crash with a `surrogateescape` error.

@@ -30,8 +30,10 @@ module galaga_cpu_board #(
     reg [7:0] main_rom [0:16383];
     reg [7:0] motion_rom [0:4095];
     reg [7:0] sound_rom [0:4095];
-    // 0000–07ff tile RAM, 0800–13ff the three work RAM banks.
-    reg [7:0] shared_ram [0:5119];
+    // 0000–0fff (4 KiB): tile RAM + work1 + work2 -> 2 DPB BSRAMs
+    // 1000–13ff (1 KiB): work3 -> 1 DPB BSRAM (avoids 8 KiB rounding = saves 1 BSRAM)
+    (* syn_ramstyle = "block_ram" *) reg [7:0] shared_ram_lo [0:4095];
+    (* syn_ramstyle = "block_ram" *) reg [7:0] shared_ram_hi [0:1023];
 
     initial begin
         if (MAIN_ROM != "") $readmemh(MAIN_ROM, main_rom);
@@ -53,7 +55,8 @@ module galaga_cpu_board #(
     reg [1:0] irq_pending;
     reg sound_nmi;
     reg [2:0] watchdog_frames;
-    reg watchdog_reset;
+    reg [2:0] watchdog_rst_cnt;
+    wire      watchdog_reset = (watchdog_rst_cnt != 3'd0);
     wire system_reset_n = reset_n && !watchdog_reset;
     assign peripherals_reset_n = system_reset_n && misc_latch[3];
     wire [2:0] cpu_reset_n = {peripherals_reset_n, peripherals_reset_n, system_reset_n};
@@ -120,11 +123,11 @@ module galaga_cpu_board #(
         if (work3_select) ram_addr = {3'd4, bus_addr[9:0]};
     end
 
-    wire io_select = bus_addr[15:8] == 8'h70 || bus_addr == 16'h7100;
+    wire io_select = (bus_addr[15:8] == 8'h70) || (bus_addr[15:8] == 8'h71);
     wire dip_select = bus_addr[15:3] == 13'h0d00;
     wire misc_select = bus_addr[15:3] == 13'h0d04;
     wire video_select = bus_addr[15:3] == 13'h1400;
-    assign io_control = bus_addr == 16'h7100;
+    assign io_control = (bus_addr[15:8] == 8'h71);
     assign io_read = bus_read && io_select;
     assign io_write = bus_write && io_select;
     assign io_write_data = bus_out;
@@ -143,29 +146,39 @@ module galaga_cpu_board #(
         end
     end
 
-    reg [7:0] ram_read_data, peripheral_read_data;
-    reg ram_read;
+    reg [7:0] ram_lo_rd, ram_hi_rd, peripheral_read_data;
+    reg       ram_read, ram_hi_sel;
     always @(negedge cpu_clk) begin
-        if (bus_write && ram_select)
-            shared_ram[ram_addr] <= bus_out;
+        if (bus_write && ram_select && !ram_addr[12])
+            shared_ram_lo[ram_addr[11:0]] <= bus_out;
         else
-            ram_read_data <= shared_ram[ram_addr];
-        ram_read <= bus_read && ram_select;
+            ram_lo_rd <= shared_ram_lo[ram_addr[11:0]];
+
+        if (bus_write && ram_select && ram_addr[12])
+            shared_ram_hi[ram_addr[9:0]] <= bus_out;
+        else
+            ram_hi_rd <= shared_ram_hi[ram_addr[9:0]];
+
+        ram_read   <= bus_read && ram_select;
+        ram_hi_sel <= ram_addr[12];
         if (bus_read) begin
             if (io_select) peripheral_read_data <= io_read_data;
             else if (dip_select) peripheral_read_data <= {6'b0, dip_a[bus_addr[2:0]], dip_b[bus_addr[2:0]]};
             else peripheral_read_data <= 8'hff;
         end
     end
+    wire [7:0] ram_read_data = ram_hi_sel ? ram_hi_rd : ram_lo_rd;
     always @* shared_read_data = ram_read ? ram_read_data : peripheral_read_data;
 
-    reg [7:0] video_ram_raw;
-    reg       video_ram_oob;
+    reg [7:0] vram_lo_rd, vram_hi_rd;
+    reg       vram_hi_sel, video_ram_oob;
     always @(posedge video_clk) begin
-        video_ram_raw <= shared_ram[video_ram_addr];
+        vram_lo_rd    <= shared_ram_lo[video_ram_addr[11:0]];
+        vram_hi_rd    <= shared_ram_hi[video_ram_addr[9:0]];
+        vram_hi_sel   <= video_ram_addr[12];
         video_ram_oob <= (video_ram_addr >= 13'h1400);
     end
-    always @* video_ram_data = video_ram_oob ? 8'hff : video_ram_raw;
+    always @* video_ram_data = video_ram_oob ? 8'hff : (vram_hi_sel ? vram_hi_rd : vram_lo_rd);
 
     // One CPU tick corresponds to two pixel clocks.
     wire next_line = raster_pair == 8'd191;
@@ -174,19 +187,21 @@ module galaga_cpu_board #(
 
     always @(negedge cpu_clk or negedge reset_n) begin
         if (!reset_n) begin
-            raster_pair <= 0;
-            raster_line <= 0;
-            watchdog_frames <= 0;
-            watchdog_reset <= 0;
+            raster_pair      <= 0;
+            raster_line      <= 0;
+            watchdog_frames  <= 0;
+            watchdog_rst_cnt <= 3'd0;
         end else begin
             raster_pair <= next_line ? 8'd0 : raster_pair + 1'b1;
             if (next_line) raster_line <= raster_line == 9'd263 ? 9'd0 : raster_line + 1'b1;
 
-            watchdog_reset <= 0;
+            if (watchdog_rst_cnt != 3'd0)
+                watchdog_rst_cnt <= watchdog_rst_cnt - 3'd1;
+
             if (bus_write && bus_addr == 16'h6830) watchdog_frames <= 0;
             else if (enter_vblank) begin
                 watchdog_frames <= watchdog_frames + 1'b1;
-                watchdog_reset <= watchdog_frames == 3'd7;
+                if (watchdog_frames == 3'd7) watchdog_rst_cnt <= 3'd7;
             end
         end
     end
@@ -202,7 +217,7 @@ module galaga_cpu_board #(
             if (enter_vblank) irq_pending <= misc_latch[1:0];
             if (bus_write && misc_select && bus_addr[2:0] < 4) begin
                 misc_latch[bus_addr[1:0]] <= bus_out[0];
-                if (!bus_addr[2:1] && !bus_out[0]) irq_pending[bus_addr[0]] <= 0;
+                if (bus_addr[2:1] == 2'b00 && !bus_out[0]) irq_pending[bus_addr[0]] <= 0;
             end
             if (bus_write && video_select) video_latch[bus_addr[2:0]] <= bus_out[0];
         end

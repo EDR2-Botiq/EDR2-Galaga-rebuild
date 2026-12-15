@@ -76,6 +76,7 @@ module galaga_full_tb;
         $readmemh({rom_dir, "/sprite_clut.hex"},  dut.video.sprite_clut);
         $readmemh({rom_dir, "/sound_prom.hex"},   dut.sound.wave_prom);
         $readmemh({rom_dir, "/palette_prom.hex"}, pal.palette_prom);
+        $readmemh({rom_dir, "/54xx.hex"},         dut.io_06xx.u_54xx.u_mcu.rom);
 
         #1 reset_n = 0;
         repeat (6) @(posedge cpu_clk);

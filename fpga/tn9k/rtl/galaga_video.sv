@@ -102,19 +102,16 @@ module galaga_video #(
     reg        tile_req_color_d;
 
     // -------------------------------------------------------------------------
-    // Sprite evaluation & rendering into ping-pong line buffer
-    // Ping-pong bank: cur_y[0] is read/cleared for display; ~cur_y[0] is written
-    // by the sprite engine for next_y.
-    // Each entry is 5 bits: {opaque, clut[3:0]}.
+    // Sprite evaluation & rendering into ping-pong line buffer (1 shared SDPB)
+    // 1024x12 entry = {1'b1, line_y[7:1], clut[3:0]}; zeroed during VBlank.
+    // Even lines (bank 0) and odd lines (bank 1) carry distinct y[7:1] tags
+    // within a frame, eliminating per-line clears and Read-Before-Write.
     // -------------------------------------------------------------------------
-    reg [4:0] spr_buf0 [0:287];
-    reg [4:0] spr_buf1 [0:287];
+    (* syn_ramstyle = "block_ram" *) reg [11:0] spr_buf [0:1023];
     integer i;
     initial begin
-        for (i = 0; i < 288; i = i + 1) begin
-            spr_buf0[i] = 5'd0;
-            spr_buf1[i] = 5'd0;
-        end
+        for (i = 0; i < 1024; i = i + 1)
+            spr_buf[i] = 12'd0;
     end
 
     // Sprite FSM states
@@ -144,15 +141,26 @@ module galaga_video #(
     reg        sp_ram_valid;
     reg [3:0]  sp_ram_dest;
 
-    // Sprite coordinate decode
-    wire       sp_flipx = sp_flags[0] ^ flip_screen;
-    wire       sp_flipy = sp_flags[1] ^ flip_screen;
-    wire       sp_sizex = sp_flags[2];
-    wire       sp_sizey = sp_flags[3];
-    wire [8:0] sp_sy_calc = 9'd257 - {1'b0, sp_sy_raw} - (sp_sizey ? 9'd16 : 9'd0);
+    // Sprite coordinate decode (2-cycle early SY reject in SP_REQ_FLAGS,
+    // exact sizey check in SP_CHK_VIS, and cocktail flip_screen Y inversion).
+    wire       sp_flipx     = sp_flags[0] ^ flip_screen;
+    wire       sp_flipy     = sp_flags[1] ^ flip_screen;
+    wire       sp_sizex     = sp_flags[2];
+    wire       sp_sizey     = sp_flags[3];
+    wire       sp_chk_sizey = video_ram_data[3];
+    wire [7:0] eval_y       = flip_screen ? (8'd223 - next_y) : next_y;
+
+    wire [8:0]        sp_sy_pre0    = 9'd257 - {1'b0, video_ram_data};
+    wire [8:0]        sp_sy_pre1    = 9'd241 - {1'b0, video_ram_data};
+    wire signed [9:0] sp_dy_pre0    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre0[7:0]}) - 10'sd32);
+    wire signed [9:0] sp_dy_pre1    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre1[7:0]}) - 10'sd32);
+    wire              sp_sy_could_vis = ((sp_dy_pre0 >= 10'sd0) && (sp_dy_pre0 < 10'sd16)) ||
+                                        ((sp_dy_pre1 >= 10'sd0) && (sp_dy_pre1 < 10'sd32));
+
+    wire [8:0] sp_sy_calc   = 9'd257 - {1'b0, sp_sy_raw} - (sp_chk_sizey ? 9'd16 : 9'd0);
     wire signed [9:0]  sp_sy_pos = $signed({2'b00, sp_sy_calc[7:0]}) - 10'sd32;
-    wire signed [9:0]  sp_dy_s   = $signed({2'b00, next_y}) - sp_sy_pos;
-    wire               sp_vis    = (sp_dy_s >= 10'sd0) && (sp_dy_s < (sp_sizey ? 10'sd32 : 10'sd16));
+    wire signed [9:0]  sp_dy_s   = $signed({2'b00, eval_y}) - sp_sy_pos;
+    wire               sp_vis    = (sp_dy_s >= 10'sd0) && (sp_dy_s < (sp_chk_sizey ? 10'sd32 : 10'sd16));
     wire signed [10:0] sp_sx_pos = $signed({1'b0, sp_sx_hi, sp_sx_lo}) - 11'sd40;
 
     // Sprite GFX ROM address for current draw pixel
@@ -173,7 +181,7 @@ module galaga_video #(
 
     wire [1:0] sp_px_val = {sp_gfx_byte[3'd4 + {1'b0, sp_bit_idx_d1}], sp_gfx_byte[{1'b0, sp_bit_idx_d1}]};
     wire [3:0] sp_clut_val = sprite_clut[{sp_color_d1, sp_px_val}][3:0];
-    wire       sp_write_en = sp_draw_d1 && (sp_clut_val != 4'hF) &&
+    wire       sp_write_en = sp_draw_d1 && (h_cnt != 9'd0) && (sp_clut_val != 4'hF) &&
                              (sp_draw_x_d1 >= 11'sd0) && (sp_draw_x_d1 < 11'sd288);
     wire [8:0] sp_write_x  = flip_screen ? (9'd287 - sp_draw_x_d1[8:0]) : sp_draw_x_d1[8:0];
 
@@ -205,46 +213,57 @@ module galaga_video #(
     end
 
     // -------------------------------------------------------------------------
-    // Scrolling Starfield (Namco 05xx behavioral)
+    // Scrolling Starfield (Namco 05xx 16-bit Fibonacci LFSR, 0 DSPs)
+    // Taps at bits 16,13,11,6 ([0],[3],[5],[10]); seed 0x7FFF when !star_enable.
     // -------------------------------------------------------------------------
-    reg [8:0]  star_scroll;
-    reg [2:0]  star_frame_div;
-    reg        vblank_d;
-    wire       in_vblank = (raster_line == 9'd224);
+    reg [15:0] star_lfsr;
+    reg [13:0] star_vb_rem;
+    reg [1:0]  star_sf;
+
+    wire        star_lfsr_fb   = star_lfsr[0] ^ star_lfsr[3] ^ star_lfsr[5] ^ star_lfsr[10];
+    wire [15:0] star_lfsr_next = {star_lfsr_fb, star_lfsr[15:1]};
+    wire        star_in_box    = active_line && (h_cnt >= 9'd16) && (h_cnt < 9'd272);
+
+    reg [13:0] star_vb_target;
+    always @* begin
+        case (video_latch[2:0])
+            3'd0: star_vb_target = 14'd8192;
+            3'd1: star_vb_target = 14'd8193;
+            3'd2: star_vb_target = 14'd8194;
+            3'd3: star_vb_target = 14'd8195;
+            3'd4: star_vb_target = 14'd8188;
+            3'd5: star_vb_target = 14'd8189;
+            3'd6: star_vb_target = 14'd8190;
+            3'd7: star_vb_target = 14'd8191;
+        endcase
+    end
 
     always @(posedge video_clk or negedge reset_n) begin
         if (!reset_n) begin
-            star_scroll    <= 9'd0;
-            star_frame_div <= 3'd0;
-            vblank_d       <= 1'b0;
-        end else begin
-            vblank_d <= in_vblank;
-            if (in_vblank && !vblank_d && star_enable) begin
-                star_frame_div <= star_frame_div + 3'd1;
-                case (video_latch[2:0])
-                    3'd0: ; // stopped
-                    3'd1: if (star_frame_div[0]) star_scroll <= star_scroll + 9'd1;
-                    3'd2: star_scroll <= star_scroll + 9'd1;
-                    3'd3: star_scroll <= star_scroll + 9'd2;
-                    3'd4: star_scroll <= star_scroll - 9'd2;
-                    3'd5: star_scroll <= star_scroll - 9'd1;
-                    3'd6: if (star_frame_div[0]) star_scroll <= star_scroll - 9'd1;
-                    3'd7: star_scroll <= star_scroll + 9'd3;
-                endcase
-            end
+            star_lfsr   <= 16'h7FFF;
+            star_vb_rem <= 14'd0;
+            star_sf     <= 2'd0;
+        end else if (!star_enable) begin
+            star_lfsr   <= 16'h7FFF;
+            star_vb_rem <= 14'd0;
+        end else if (star_in_box) begin
+            star_lfsr <= star_lfsr_next;
+        end else if ((raster_line == 9'd224) && (h_cnt == 9'd0)) begin
+            star_sf     <= video_latch[4:3];
+            star_vb_rem <= star_vb_target;
+        end else if (star_vb_rem != 14'd0) begin
+            star_lfsr   <= star_lfsr_next;
+            star_vb_rem <= star_vb_rem - 14'd1;
         end
     end
 
-    // Smoothly scrolling 2D starfield along the native X axis (DSP-accelerated hash)
-    wire [7:0] star_x0 = h_cnt[7:0] + star_scroll[7:0];
-    wire [7:0] star_y0 = cur_y;
-    (* syn_multstyle = "dsp" *) wire [15:0] star_m0 = (star_x0 ^ {star_y0[3:0], star_y0[7:4]}) * 8'h2D;
-    (* syn_multstyle = "dsp" *) wire [15:0] star_m1 = (star_y0 ^ {star_x0[4:0], star_x0[7:5]}) * 8'h53;
-    wire [7:0] star_h0 = star_m0[7:0] + star_y0;
-    wire [7:0] star_h1 = star_m1[7:0] + star_x0;
-    wire       star_hit = star_enable && (star_h0[7:4] == 4'hA) && (star_h1[7:3] == 5'b10101) &&
-                          (star_h0[5:0] != 6'd0);
-    wire [5:0] star_color = {star_h0[1:0], star_h1[1:0], star_h0[3:2]};
+    wire       star_match  = ((star_lfsr & 16'hFA14) == 16'h7800);
+    wire [1:0] star_set    = {star_lfsr[10], star_lfsr[8]};
+    wire       star_set_ok = star_set[1] ? (star_set[0] == star_sf[1]) : (star_set[0] == star_sf[0]);
+    wire [5:0] star_color  = {~star_lfsr[3], ~star_lfsr[1], ~star_lfsr[0],
+                              ~star_lfsr[7], ~star_lfsr[6], ~star_lfsr[5]};
+    wire       star_hit    = star_enable && star_in_box && star_match && star_set_ok &&
+                             (star_color != 6'd0);
 
     // -------------------------------------------------------------------------
     // Main video pipeline (tilemap, sprite FSM, line buffers, final pixel mux)
@@ -255,8 +274,11 @@ module galaga_video #(
     reg       active_d1;
     reg [8:0] x_d1;
     reg [7:0] y_d1;
-    reg [4:0] spr_read_d1;
-    reg       star_hit_d1;
+    reg [10:0] spr_clr_cnt;
+    reg [11:0] spr_read_raw_d1;
+    wire       spr_opaque_d1 = (spr_read_raw_d1[11:4] == {1'b1, y_d1[7:1]});
+    wire [3:0] spr_clut_d1   = spr_read_raw_d1[3:0];
+    reg        star_hit_d1;
     reg [5:0] star_color_d1;
 
     wire [2:0] tile_px_x = flip_screen ? (3'd7 - h_cnt[2:0]) : h_cnt[2:0];
@@ -270,6 +292,20 @@ module galaga_video #(
     wire disp_bank = cur_y[0];
     wire draw_bank = ~cur_y[0];
     wire disp_active = active_line && (h_cnt < 9'd288);
+
+    wire        spr_we    = !spr_clr_cnt[10] || sp_write_en;
+    wire [9:0]  spr_waddr = !spr_clr_cnt[10] ? spr_clr_cnt[9:0] : {draw_bank, sp_write_x};
+    wire [11:0] spr_wdat  = !spr_clr_cnt[10] ? 12'd0 : {1'b1, next_y[7:1], sp_clut_val};
+
+    // Single-BSRAM SDPB sprite line buffer (pure 1R / 1W, zero Read-Before-Write)
+    always @(posedge video_clk) begin
+        if (spr_we)
+            spr_buf[spr_waddr] <= spr_wdat;
+    end
+
+    always @(posedge video_clk) begin
+        spr_read_raw_d1 <= spr_buf[{disp_bank, (h_cnt < 9'd288) ? h_cnt : 9'd0}];
+    end
 
     always @(posedge video_clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -285,7 +321,7 @@ module galaga_video #(
             active_d1        <= 1'b0;
             x_d1             <= 9'd0;
             y_d1             <= 8'd0;
-            spr_read_d1      <= 5'd0;
+            spr_clr_cnt      <= 11'h400;
             star_hit_d1      <= 1'b0;
             star_color_d1    <= 6'd0;
             sp_state         <= SP_IDLE;
@@ -333,22 +369,10 @@ module galaga_video #(
             star_hit_d1   <= star_hit;
             star_color_d1 <= star_color;
 
-            // Read display bank of sprite line buffer, and clear previous pixel
-            if (disp_bank == 1'b0) begin
-                spr_read_d1 <= spr_buf0[h_cnt < 9'd288 ? h_cnt : 9'd0];
-                if (active_d1) spr_buf0[x_d1] <= 5'd0;
-            end else begin
-                spr_read_d1 <= spr_buf1[h_cnt < 9'd288 ? h_cnt : 9'd0];
-                if (active_d1) spr_buf1[x_d1] <= 5'd0;
-            end
-
-            // Write sprite pixel into draw bank (opposite of disp_bank)
-            if (sp_write_en) begin
-                if (draw_bank == 1'b0)
-                    spr_buf0[sp_write_x] <= {1'b1, sp_clut_val};
-                else
-                    spr_buf1[sp_write_x] <= {1'b1, sp_clut_val};
-            end
+            if (raster_line == 9'd224 && h_cnt == 9'd0)
+                spr_clr_cnt <= 11'd0;
+            else if (!spr_clr_cnt[10])
+                spr_clr_cnt <= spr_clr_cnt + 11'd1;
 
             // -----------------------------------------------------------------
             // Final pixel composition (Tile > Sprite > Starfield > Black)
@@ -358,8 +382,8 @@ module galaga_video #(
             pixel_y     <= y_d1;
             if (tile_clut_val != 4'hF)
                 pixel_code <= {1'b0, 2'b01, tile_clut_val};      // Palette 16..31 (Tile)
-            else if (spr_read_d1[4])
-                pixel_code <= {1'b0, 2'b00, spr_read_d1[3:0]};   // Palette 0..15 (Sprite)
+            else if (spr_opaque_d1)
+                pixel_code <= {1'b0, 2'b00, spr_clut_d1};        // Palette 0..15 (Sprite)
             else if (star_hit_d1)
                 pixel_code <= {1'b1, star_color_d1};             // Starfield RGB222
             else
@@ -383,8 +407,8 @@ module galaga_video #(
                 endcase
             end
 
-            // Sprite GFX read pipeline
-            sp_draw_d1    <= (sp_state == SP_DRAW);
+            // Sprite GFX read pipeline (block writing past h_cnt == 383 into flipped bank)
+            sp_draw_d1    <= (sp_state == SP_DRAW) && (h_cnt != 9'd383);
             sp_gfx_byte   <= sprite_gfx[sp_gfx_addr];
             sp_bit_idx_d1 <= sp_bit_idx;
             sp_color_d1   <= sp_color;
@@ -400,10 +424,21 @@ module galaga_video #(
             end else begin
                 case (sp_state)
                     SP_REQ_SY:    if (!tile_ram_busy) sp_state <= SP_REQ_FLAGS;
-                    SP_REQ_FLAGS: if (!tile_ram_busy) sp_state <= SP_CHK_VIS;
+                    SP_REQ_FLAGS: begin
+                        if (sp_ram_valid && (sp_ram_dest == SP_REQ_SY) && !sp_sy_could_vis) begin
+                            if (sp_idx == 6'd63) begin
+                                sp_state <= SP_DONE;
+                            end else begin
+                                sp_idx   <= sp_idx + 6'd1;
+                                sp_state <= SP_REQ_SY;
+                            end
+                        end else if (!tile_ram_busy) begin
+                            sp_state <= SP_CHK_VIS;
+                        end
+                    end
                     SP_CHK_VIS: begin
-                        // Wait 1 cycle so sp_flags has latched from sp_ram_valid
-                        if (!sp_ram_valid) begin
+                        // Evaluate visibility on the same cycle sp_flags latches from sp_ram_valid
+                        if (sp_ram_valid && (sp_ram_dest == SP_REQ_FLAGS)) begin
                             if (sp_vis) begin
                                 sp_dy    <= sp_dy_s[4:0];
                                 sp_state <= SP_REQ_CODE;

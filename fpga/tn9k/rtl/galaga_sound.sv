@@ -85,10 +85,16 @@ module galaga_sound #(
     wire signed [4:0] cur_vol_s     = {1'b0, cur_vol};
     (* syn_multstyle = "dsp" *) wire signed [9:0] voice_prod = sample_signed * cur_vol_s;
 
-    // 1-pole IIR low-pass smoothing filter (y[n] = (3*y[n-1] + x[n]) / 4) using DSP
-    wire signed [15:0] raw_mix = ({wsg_acc, 5'd0}) + ({{2{sfx_audio[11]}}, sfx_audio, 2'd0});
-    (* syn_multstyle = "dsp" *) wire signed [18:0] filt_prev = audio_pcm * 3'sd3;
-    wire signed [18:0] filt_next = filt_prev + {{3{raw_mix[15]}}, raw_mix};
+    // 1-pole IIR low-pass smoothing filter on WSG only (y[n] = (3*y[n-1] + x[n]) / 4),
+    // then sum with already-bandpass-filtered 54xx SFX and saturate to 16-bit signed.
+    reg  signed [15:0] wsg_filt;
+    wire signed [15:0] wsg_scaled = {wsg_acc, 5'd0};
+    (* syn_multstyle = "dsp" *) wire signed [18:0] filt_prev = wsg_filt * 3'sd3;
+    wire signed [18:0] filt_next = filt_prev + {{3{wsg_scaled[15]}}, wsg_scaled};
+    wire signed [16:0] pcm_sum   = {wsg_filt[15], wsg_filt} + {{3{sfx_audio[11]}}, sfx_audio, 2'd0};
+    wire signed [15:0] pcm_sat   = (pcm_sum > 17'sd32767)  ?  16'sd32767 :
+                                   (pcm_sum < -17'sd32768) ? -16'sd32768 :
+                                   pcm_sum[15:0];
 
     always @(posedge cpu_clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -97,6 +103,7 @@ module galaga_sound #(
             acc1       <= 20'd0;
             acc2       <= 20'd0;
             wsg_acc    <= 11'sd0;
+            wsg_filt   <= 16'sd0;
             audio_pcm  <= 16'sd0;
         end else begin
             sample_div <= sample_div + 5'd1;
@@ -112,7 +119,10 @@ module galaga_sound #(
                     wsg_acc <= wsg_acc + {{1{voice_prod[9]}}, voice_prod};
                 end
                 5'd4: begin
-                    audio_pcm <= filt_next[17:2];
+                    wsg_filt <= filt_next[17:2];
+                end
+                5'd5: begin
+                    audio_pcm <= pcm_sat;
                 end
                 default: ;
             endcase

@@ -12,6 +12,7 @@ module galaga_tn9k_top #(
     parameter SPR_CLUT_PROM  = "sprite_clut.hex",
     parameter SOUND_PROM     = "sound_prom.hex",
     parameter PALETTE_PROM   = "palette_prom.hex",
+    parameter NAMCO54_ROM    = "54xx.hex",
     // Number of coins inserted per NFC tap (1..15). NFC taps never auto-start;
     // the player presses START 1P or START 2P to play.
     parameter NFC_COINS_PER_TAP = 4'd1
@@ -71,28 +72,59 @@ module galaga_tn9k_top #(
     // -------------------------------------------------------------------------
     // Button Debouncing in pixel_clk (27 MHz) domain (~9.7 ms debounce)
     //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P, [4]=Coin 1,
-    //   btns_db[5]=S1 (Soft Reset), [6]=S2 (Coin+Start),
-    //   btns_db[7]=NFC tap, [8]=VOL B, [9]=VOL A, [10]=START 2P
+    //   btns_db[5]=S1 (Soft Reset), [6]=S2 (Coin+Start), [7]=NFC tap
     // -------------------------------------------------------------------------
-    wire [10:0] btns_raw = {1'b1, 1'b1, 1'b1, nfc_coin_n,
-                            btn_s2_n, btn_s1_n,
-                            coin1_n, start1_n, fire_n, right_n, left_n};
-    reg  [10:0] btns_s0, btns_s1, btns_db;
-    reg [17:0] db_cnt;
-    wire       db_tick = (db_cnt == 18'd262143);
+    wire [7:0] btns_raw = {nfc_coin_n, btn_s2_n, btn_s1_n,
+                           coin1_n, start1_n, fire_n, right_n, left_n};
+    reg  [7:0] btns_s0, btns_s1, btns_db;
+    reg  [17:0] db_cnt;
+    wire        db_tick = (db_cnt == 18'd262143);
+
+    // Longer (~48.5 ms, 5 consecutive db_tick samples) stability debouncer for
+    // coin1_n (btns_s1[4]) and nfc_coin_n (btns_s1[7]) so noisy switches/wires
+    // do not double-trigger credits.
+    reg        coin1_db, nfc_db;
+    reg  [2:0] coin1_cnt, nfc_cnt;
+    wire       coin1_raw = ~btns_s1[4];
+    wire       nfc_raw   = ~btns_s1[7];
 
     always @(posedge pixel_clk) begin
         if (video_reset) begin
-            btns_s0 <= 11'h7FF;
-            btns_s1 <= 11'h7FF;
-            btns_db <= 11'h000;
-            db_cnt  <= 18'd0;
+            btns_s0   <= 8'hFF;
+            btns_s1   <= 8'hFF;
+            btns_db   <= 8'h00;
+            db_cnt    <= 18'd0;
+            coin1_db  <= 1'b0;
+            coin1_cnt <= 3'd0;
+            nfc_db    <= 1'b0;
+            nfc_cnt   <= 3'd0;
         end else begin
             btns_s0 <= btns_raw;
             btns_s1 <= btns_s0;
             db_cnt  <= db_cnt + 18'd1;
             if (db_tick) begin
                 btns_db <= ~btns_s1;
+                if (coin1_raw != coin1_db) begin
+                    if (coin1_cnt == 3'd4) begin
+                        coin1_db  <= coin1_raw;
+                        coin1_cnt <= 3'd0;
+                    end else begin
+                        coin1_cnt <= coin1_cnt + 3'd1;
+                    end
+                end else begin
+                    coin1_cnt <= 3'd0;
+                end
+
+                if (nfc_raw != nfc_db) begin
+                    if (nfc_cnt == 3'd4) begin
+                        nfc_db  <= nfc_raw;
+                        nfc_cnt <= 3'd0;
+                    end else begin
+                        nfc_cnt <= nfc_cnt + 3'd1;
+                    end
+                end else begin
+                    nfc_cnt <= 3'd0;
+                end
             end
         end
     end
@@ -126,13 +158,13 @@ module galaga_tn9k_top #(
     wire seq_coin1  = start_seq_active && (start_seq_cnt < 23'd1350000);
     wire seq_start1 = start_seq_active && (start_seq_cnt >= 23'd4050000) && (start_seq_cnt < 23'd5850000);
 
-    // NFC coin: each tap (falling edge of debounced nfc_coin) emits
-    // NFC_COINS_PER_TAP coin pulses, 50 ms asserted every 100 ms — the same
-    // pulse shape the S2 sequencer uses. Taps never assert Start.
+    // NFC coin: each tap (rising edge of ~48.5 ms stability-debounced nfc_db)
+    // emits NFC_COINS_PER_TAP coin pulses: 50 ms asserted with a 250 ms
+    // lockout window (re-trigger blocked while nfc_coins_left != 0).
     reg        nfc_d;
     reg [3:0]  nfc_coins_left;
     reg [23:0] nfc_timer;
-    wire       nfc_tap = btns_db[7] & ~nfc_d;
+    wire       nfc_tap = nfc_db & ~nfc_d & (nfc_coins_left == 4'd0);
 
     always @(posedge pixel_clk) begin
         if (video_reset) begin
@@ -140,12 +172,12 @@ module galaga_tn9k_top #(
             nfc_coins_left <= 4'd0;
             nfc_timer      <= 24'd0;
         end else begin
-            nfc_d <= btns_db[7];
+            nfc_d <= nfc_db;
             if (nfc_tap) begin
                 nfc_coins_left <= NFC_COINS_PER_TAP;
                 nfc_timer      <= 24'd0;
             end else if (nfc_coins_left != 4'd0) begin
-                if (nfc_timer == 24'd2700000 - 24'd1) begin
+                if (nfc_timer == 24'd6750000 - 24'd1) begin
                     nfc_coins_left <= nfc_coins_left - 4'd1;
                     nfc_timer      <= 24'd0;
                 end else begin
@@ -162,12 +194,8 @@ module galaga_tn9k_top #(
     wire ctrl_fire   = btns_db[2];
     wire ctrl_start1 = btns_db[3] || seq_start1;
     wire ctrl_start2 = 1'b0;      // START 2P disabled for now (pin 33 reserved)
-    wire ctrl_coin1  = btns_db[4] || nfc_coin1 || seq_coin1;
-    // VOL switch disabled for now: both lines tied released = MEDIUM volume
-    // (the carrier amp has its own analog pot). btns_db[9:8] stay unused.
-    wire ctrl_vol_low  = 1'b0;
-    wire ctrl_vol_med  = 1'b1;
-    wire ctrl_vol_high = 1'b0;
+    wire ctrl_coin1  = coin1_db || nfc_coin1 || seq_coin1;
+    // VOL switch disabled for now (pins 34/35 reserved; carrier amp has its own pot).
     wire soft_reset  = btns_db[5];
 
     // -------------------------------------------------------------------------
@@ -176,10 +204,10 @@ module galaga_tn9k_top #(
     //   NOTE: port names follow the FPGA core, not the original board silk:
     //   dip_a = original DIPSW B, dip_b = original DIPSW A.
     //   dip_a = 8'hF4 (B: Medium, attract sound on, normal, upright)
-    //   dip_b = 8'h90 (A: FREE PLAY, bonus 20K/70K, 3 fighters)
+    //   dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K, 3 fighters)
     // -------------------------------------------------------------------------
     wire [7:0] dip_a_l = 8'hF4;
-    wire [7:0] dip_b_l = 8'h90;   // coinage switches 1-3 off = free play
+    wire [7:0] dip_b_l = 8'h97;   // coinage switches 1-3 on = 1 coin 1 play
 
     // -------------------------------------------------------------------------
     // Frame-Locked Galaga Clock Generation (exact 512/2275 of 27 MHz)
@@ -212,7 +240,9 @@ module galaga_tn9k_top #(
             if (nco_next >= 13'd2275) begin
                 nco_acc       <= nco_next[11:0] - 12'd2275;
                 video_clk_raw <= ~video_clk_raw;
-                if (!video_clk_raw)
+                // Toggle cpu_clk on negedge video_clk so negedge cpu_clk falls
+                // half a video_clk (~82 ns) away from posedge video_clk.
+                if (video_clk_raw)
                     cpu_clk_raw <= ~cpu_clk_raw;
             end else begin
                 nco_acc <= nco_next[11:0];
@@ -244,7 +274,8 @@ module galaga_tn9k_top #(
         .SPRITE_GFX_ROM(SPRITE_GFX_ROM),
         .TILE_CLUT_PROM(TILE_CLUT_PROM),
         .SPR_CLUT_PROM(SPR_CLUT_PROM),
-        .SOUND_PROM(SOUND_PROM)
+        .SOUND_PROM(SOUND_PROM),
+        .NAMCO54_ROM(NAMCO54_ROM)
     ) core (
         .cpu_clk(galaga_cpu_clk),
         .video_clk(galaga_video_clk),

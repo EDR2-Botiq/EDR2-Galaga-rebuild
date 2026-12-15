@@ -20,7 +20,7 @@ $gowin = $GowinShell
 Write-Host "Using Gowin CLI: $gowin"
 
 $romFiles = @('gg1_1b.3p', 'gg1_2b.3m', 'gg1_3.2m', 'gg1_4b.2l', 'gg1_5b.3f', 'gg1_7b.2c', 'gg1_9.4l',
-    'gg1_10.4f', 'gg1_11.4d', 'prom-5.5n', 'prom-4.2n', 'prom-3.1c', 'prom-1.1d')
+    'gg1_10.4f', 'gg1_11.4d', 'prom-5.5n', 'prom-4.2n', 'prom-3.1c', 'prom-1.1d', '54xx.bin')
 $missing = $romFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RomDirectory $_) -PathType Leaf) }
 if ($missing) {
     throw "Missing Galaga ROM files in ${RomDirectory}: $($missing -join ', '). Unzip the MAME 'galaga' set there."

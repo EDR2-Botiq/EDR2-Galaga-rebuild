@@ -12,10 +12,10 @@ remain to be validated by Gowin P&R and the Sipeed 9K bit-map once re-enabled.
 > **DISABLED for now (pins RESERVED for future use):** START 2P (33), VOL
 > switch (34, 35), both DIP banks (37-42, 53, 54 and 55-57, 51, 27-30) and
 > I2S audio (25, 26, 63). Their ports are removed from the RTL and their pins
-> are unassigned in `galaga.cst`. The RTL currently hardwires **FREE PLAY**
-> (`dip_a` = 8'hF4, `dip_b` = 8'h90: Medium, attract sound on, upright,
-> free play, bonus 20K/70K, 3 lives; 51xx pins credit byte at `0xA0`), MEDIUM
-> volume, no START 2P, and HDMI-only audio. Do not wire these yet; the
+> are unassigned in `galaga.cst`. The RTL currently hardwires factory defaults
+> (`dip_a` = 8'hF4, `dip_b` = 8'h97: Medium, attract sound on, upright,
+> 1 coin 1 play, bonus 20K/70K, 3 lives; set `dip_b_l = 8'h90` for Free Play),
+> MEDIUM volume, no START 2P, and HDMI-only audio. Do not wire these yet; the
 > sections below describing them are the planned mapping, to be restored when
 > re-enabled.
 
@@ -71,10 +71,10 @@ the onboard S2 button.
 | VCC | 3.3 V rail | — |
 | GND | GND | — |
 
-Each tap = `NFC_COINS_PER_TAP` coins (top-level parameter, default 1), added
-as 50 ms coin pulses 100 ms apart. **Taps never auto-start** — the player
-presses START 1P or 2P. (Full PN532 UART interface is reserved for later;
-pins TBD, see `docs/nfc-coin.md`.)
+Each tap = `NFC_COINS_PER_TAP` coins (top-level parameter, default 1),
+~50 ms stability-debounced, emitting 50 ms coin pulses with a 250 ms lockout
+per coin. **Taps never auto-start** — the player presses START 1P or 2P. (Full
+PN532 UART interface is reserved for later; pins TBD, see `docs/nfc-coin.md`.)
 
 ### I2S audio pins (pins 25/26/63) — dual-path option, DNP per bench
 

@@ -70,8 +70,8 @@ table: 30K-based values — only matters if you set 5 lives.)
 | 4 | 3 | 40 | Demo (attract) sound | **sound on** ← factory | sound off |
 | 5 | 4 | 41 | Freeze (test: freezes gameplay) | screen freezes | **normal** ← factory |
 | 6 | 5 | 42 | Rack test (service screens) | rack test screens | **normal** ← factory |
-| 7 | 6 | 43 | unused | — | — |
-| 8 | 7 | 44 | Cabinet type | cocktail mode | **upright** ← factory |
+| 7 | 6 | 53 | unused | — | — |
+| 8 | 7 | 54 | Cabinet type | cocktail mode | **upright** ← factory |
 
 Keep switch 8 **on** (upright): the prototype has no P2 controls wired, and
 cocktail mode flips the screen for a second player.
@@ -83,12 +83,58 @@ cocktail mode flips the screen for a second player.
 | **A** (RTL `dip_b_n`) | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K/70K · 3 fighters |
 | **B** (RTL `dip_a_n`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
 
-These two ON-patterns produce exactly the `dip_b = 8'h97` / `dip_a = 8'hF4`
-values the core shipped with.
+These two ON-patterns produce the `dip_b = 8'h97` / `dip_a = 8'hF4`
+factory values. Note: while the physical DIP banks are disabled in the
+prototype RTL (2026-12-15), `galaga_tn9k_top.sv` hardwires **FREE PLAY**
+(`dip_b = 8'h90`, switches 1–3 off; `dip_a = 8'hF4`) and `galaga_io_06xx.sv`
+pins the 51xx credit byte at `0xA0`.
+
+## How to set Free Play (and switch back to Coin / NFC mode)
+
+### 1. Current prototype (physical DIP banks disabled — RTL edit)
+
+Edit `dip_b_l` in `fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv` (line 182):
+
+- **Free Play (current default)**:
+  ```systemverilog
+  wire [7:0] dip_b_l = 8'h90;   // bits [2:0] = 3'b000 (DIPSW A sw 1-3 OFF)
+  ```
+- **1 Coin / 1 Play (coin / NFC credit mode)**:
+  ```systemverilog
+  wire [7:0] dip_b_l = 8'h97;   // bits [2:0] = 3'b111 (DIPSW A sw 1-3 ON)
+  ```
+
+To pick another coinage ratio from the **DIPSW A Switches 1–3** table above,
+set the low 3 bits `dip_b_l[2:0]` (`1` = switch ON, `0` = switch OFF) while
+keeping `dip_b_l[7:3]` at `8'h90` (bonus 20K/70K, 3 fighters). After editing,
+rebuild and flash the Tang Nano 9K following [`docs/programming.md`](programming.md).
+
+### 2. Carrier board with physical DIP switches (when re-enabled)
+
+1. On **SW2** (original **DIPSW A**, RTL `dip_b_n`, FPGA pins `55, 56, 57, 51, 27, 28, 29, 30`):
+   - Set switches **1, 2, 3 = OFF** for **Free Play** (or **ON, ON, ON** for **1 Coin / 1 Play**).
+   - Leave switches 4–8 at factory defaults (5 ON, 8 ON).
+2. Press onboard **S1** (soft reset) or power-cycle the board so the FPGA
+   re-latches the switches — DIP changes never take effect mid-game.
+
+### 3. How Free Play works in RTL
+
+- `fpga/tn9k/rtl/galaga_core.sv` asserts `dip_free_play = (dip_b[2:0] == 3'd0)`.
+- `fpga/tn9k/rtl/galaga_io_06xx.sv` also tracks `free_play` when the Galaga
+  main CPU configures the 51xx with `0` coins/credit, and whenever
+  `free_play || dip_free_play` is true it pins `credits` at `100` so every
+  credit-mode read returns BCD `0xA0` (matching the original arcade 51xx).
+
+### 4. How to verify
+
+- On the attract screen, the bottom/HUD banner shows **`FREE PLAY`** instead of
+  `CREDIT 0` / `INSERT COIN`.
+- Pressing **START 1P** starts a game directly without inserting a coin or
+  pressing onboard **S2**.
 
 ## For the NFC deployment
 
-Set DIPSW A switches 1–3 to **off/off/off = free play** if credits should be
-managed purely by the NFC/tap system, and leave the rest at factory
-defaults. With coinage active instead, each NFC tap adds
-`NFC_COINS_PER_TAP` real coins toward the next credit.
+When NFC taps should gate credits per play, set coinage to **1 coin → 1 play**
+(`8'h97` / SW2 switches 1–3 **ON**) so each tap adds `NFC_COINS_PER_TAP` credits.
+With **free play** (`8'h90` / SW2 switches 1–3 **OFF**) active instead, players
+can press START freely without coins.

@@ -4,19 +4,20 @@
 Detailed docs: `docs/controls-pin-map.md` (ribbon mapping),
 `docs/dip-switches.md` (settings), `docs/controls-pinout.md` (deck side).
 
-Status 2026-12-07: pins 31, 32, 48, 49 + onboard S1/S2/LEDs are **proven on
-hardware**. All other external pins below are **new and unverified** — run a
-Gowin build (it rejects bad pins) and check the Sipeed 9K bit-map before
-wiring anything to them.
+Status 2026-12-15: pins 31, 32, 48, 49 + onboard S1/S2/LEDs are **proven on
+hardware**. Active `galaga.cst` pins (including `nfc_coin_n` on pin 36) pass
+Gowin `V1.9.12.04` P&R cleanly (2026-12-15). The disabled/reserved pins below
+remain to be validated by Gowin P&R and the Sipeed 9K bit-map once re-enabled.
 
 > **DISABLED for now (pins RESERVED for future use):** START 2P (33), VOL
 > switch (34, 35), both DIP banks (37-42, 53, 54 and 55-57, 51, 27-30) and
 > I2S audio (25, 26, 63). Their ports are removed from the RTL and their pins
-> are unassigned in `galaga.cst`. The RTL uses the factory DIP defaults
-> (`dip_a` = 8'hF4, `dip_b` = 8'h97: Medium, attract sound on, upright,
-> 1 coin 1 play, bonus 20K/70K, 3 lives), MEDIUM volume, no START 2P, and
-> HDMI-only audio. Do not wire these yet; the sections below describing them
-> are the planned mapping, to be restored when re-enabled.
+> are unassigned in `galaga.cst`. The RTL currently hardwires **FREE PLAY**
+> (`dip_a` = 8'hF4, `dip_b` = 8'h90: Medium, attract sound on, upright,
+> free play, bonus 20K/70K, 3 lives; 51xx pins credit byte at `0xA0`), MEDIUM
+> volume, no START 2P, and HDMI-only audio. Do not wire these yet; the
+> sections below describing them are the planned mapping, to be restored when
+> re-enabled.
 
 ---
 
@@ -46,9 +47,9 @@ goes to the FPGA — power and speaker stay on the carrier.
 | 22 | **Joystick RIGHT** | 49 | `right_n` | in game | |
 | 23 | **FIRE** | 31 | `fire_n` | in game | |
 | 12 | **START 1P** | 32 | `start1_n` | in game | |
-| 11 | **START 2P** | � | disabled (pin 33 reserved) | � | |
-| 37 | **VOL line A** (3-pos switch) | � | disabled | � | both 37+38 open = MED (confirmed) |
-| 38 | **VOL line B** (3-pos switch) | � | disabled | � | which line = LOW vs HIGH: bench test |
+| 11 | **START 2P** | — | disabled (pin 33 reserved) | — | |
+| 37 | **VOL line A** (3-pos switch) | — | disabled (pin 34 reserved) | — | both 37+38 open = MED (confirmed) |
+| 38 | **VOL line B** (3-pos switch) | — | disabled (pin 35 reserved) | — | which line = LOW vs HIGH: bench test |
 | 14, 18 | Ground | board GND | — | confirmed | |
 | 29–32 | Ground | board GND | — | probable | beep to 14 first |
 | 19, 20 | Up/Down connector | — | — | — | unused on Galaga (2-way stick) |
@@ -107,7 +108,7 @@ after **S1 reset** — never mid-game. Full tables: `docs/dip-switches.md`.
 
 | Switch | Pin | Setting | off | on |
 |---:|---:|---|---|---|
-| 1+2 | 37, 38 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on/on = Easy |
+| 1+2 | 37, 38 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on+on = Easy |
 | 3 | 39 | unused | | |
 | 4 | 40 | Demo sound | **on** (attract audible) | muted |
 | 5 | 41 | Freeze test | screen freezes | **normal** |
@@ -157,21 +158,21 @@ factory.
 | 3 | `btn_s2_n` | in | S2 coin+start (onboard) | proven |
 | 4 | `btn_s1_n` | in | S1 soft reset (onboard) | proven |
 | 10–16 | `led_n[0..5]` | out | LEDs (pins 10,11,13,14,15,16) | proven |
-| 25 | `i2s_bclk` | out | I2S bit clock → PCM5102 | new |
-| 26 | `i2s_lrclk` | out | I2S word select | new |
-| 63 | `i2s_dout` | out | I2S data | new |
-| 27–30 | `dip_b_n[4..7]` | in | DIP bank B bits 4–7 | new |
+| 25 | `i2s_bclk` | out | I2S bit clock → PCM5102 | reserved (disabled) |
+| 26 | `i2s_lrclk` | out | I2S word select | reserved (disabled) |
+| 63 | `i2s_dout` | out | I2S data | reserved (disabled) |
+| 27–30 | `dip_b_n[4..7]` | in | DIP bank B bits 4–7 | reserved (disabled) |
 | 31 | `fire_n` | in | FIRE (IDC 23) | in game |
 | 32 | `start1_n` | in | START 1P (IDC 12) | in game |
-| 33 | `btn_start2_n` | in | START 2P (IDC 11) | new |
-| 34 | `vol_a_n` | in | VOL line A (IDC 37) | new |
-| 35 | `vol_b_n` | in | VOL line B (IDC 38) | new |
-| 36 | `nfc_coin_n` | in | NFC tap pulse | new |
-| 37–42, 53, 54 | `dip_a_n[0..7]` | in | DIP bank A bits 0–7 | new |
-| 55, 56, 57, 51 | `dip_b_n[0..3]` | in | DIP bank B bits 0–3 | new |
+| 33 | `btn_start2_n` | in | START 2P (IDC 11) | reserved (disabled) |
+| 34 | `vol_a_n` | in | VOL line A (IDC 37) | reserved (disabled) |
+| 35 | `vol_b_n` | in | VOL line B (IDC 38) | reserved (disabled) |
+| 36 | `nfc_coin_n` | in | NFC tap pulse | P&R verified |
+| 37–42, 53, 54 | `dip_a_n[0..7]` | in | DIP bank A bits 0–7 | reserved (disabled) |
+| 55, 56, 57, 51 | `dip_b_n[0..3]` | in | DIP bank B bits 0–3 | reserved (disabled) |
 | 48 | `left_n` | in | LEFT (IDC 21) | in game |
 | 49 | `right_n` | in | RIGHT (IDC 22) | in game |
-| 50 | `coin1_n` | in | Coin 1 (spare, no deck switch) | internal pull-up |
+| 50 | `coin1_n` | in | Coin 1 (spare, no deck switch) | P&R verified (internal pull-up) |
 | 52 | `clk` | in | 27 MHz oscillator | proven |
 | 68/69 | `hdmi_clk_n/p` | out | TMDS clock | proven |
 | 70–75 | `hdmi_data_n/p[0..2]` | out | TMDS data | proven |
@@ -182,8 +183,7 @@ See the carrier socket table in `docs/adapter-pcb.md` for physical J3 pad number
 
 ## 7. Bench checklist (open)
 
-1. Gowin build: validate all new `IO_LOC` pins, then record the real header
-   (J4/P2) positions next to each new pin in this sheet.
+1. Active `galaga.cst` pins (including `nfc_coin_n` pin 36) pass Gowin `V1.9.12.04` P&R (2026-12-15); validate reserved pins once re-enabled, and record real header (J4/P2) positions next to each new pin in this sheet.
 2. CON1 pin-1 orientation (ribbon red stripe).
 3. VOL switch: record which of IDC 37/38 grounds on LOW and on HIGH.
 4. Grounds: beep IDC 29–32 to IDC 14.

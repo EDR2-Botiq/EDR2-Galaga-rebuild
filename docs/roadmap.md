@@ -24,12 +24,13 @@ Summary table lives in README; this is the working breakdown. Statuses:
 
 Order matters: video path first (visible progress), then CPU, then sound.
 
-- [ ] **3.1 Toolchain baseline** — Gowin EDA + programmer running, blink +
-  TN9K_HDMI example build passes on our board (prior art: `EDR2-Botiq/TN9K_HDMI`)
-  [ACTIVE — board ordered 2026-12-02 by Terence Ang]
+- [x] **3.1 Toolchain baseline** — Gowin EDA `V1.9.12.04` build (`Build-Galaga.ps1`)
+  plus both SRAM and Embedded Flash programming (`programmer.exe` and
+  `programmer_cli.exe` via `.agents/skills/tn9k-flashing/scripts/Flash-Tn9k.ps1`)
+  verified end-to-end on our Tang Nano 9K (`0x1100481B`, 2026-12-15)
 - [x] **3.2 Clocks** — prototype: one rPLL 27 -> 135 MHz TMDS; video 6.0765 MHz /
   CPU 3.038 MHz via NCO locked to the 59.94 Hz HDMI frame (`fpga/tn9k`).
-  Timing report to be re-checked on hardware
+  Timing verified clean in Gowin `V1.9.12.04` (2026-12-15: 0 setup/hold violations)
 - [~] **3.3 HDMI frame** — prototype outputs 720x480p59.94, 2x rotated 576x448
   viewport; panel scaler format (1280x1024) still to be matched/tested.
   Original item: — static test pattern at the chosen format, pre-rotated
@@ -43,7 +44,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
 - [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
   (`tools/Prepare-GalagaRoms.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
-- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO; S2 = auto coin+start, S1 = soft reset; START 2P button; 3-position VOL switch lines; NFC tap pulse input with `NFC_COINS_PER_TAP` coins per tap, no auto start; two 8-way physical DIP banks latched at reset, settings in `docs/dip-switches.md`) — — 51xx register-level re-implementation reading carrier
+- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; S2 = auto coin+start, S1 = soft reset; NFC tap pulse on pin 36 with `NFC_COINS_PER_TAP` coins per tap, no auto start; **FREE PLAY** `dip_b = 8'h90` + 51xx `0xA0` credit pinning hardwired while physical DIP/VOL/START 2P pins are reserved in `galaga.cst`) — — 51xx register-level re-implementation reading carrier
   GPIO (pull-ups + debounce); free-play DIP default for NFC deployment
 - [~] **3.8 Sound** (prototype: 3-voice WSG + behavioral 54xx SFX -> HDMI 48 kHz audio — the primary path; audio extracted by the LCD driver board -> PAM8403. Fallback path: RTL I2S transmitter -> PCM5102 module (DNP unless needed) -> same PAM8403; JP3/JP4 select the left/right source. Bench: confirm the driver board exposes audio out) — — WSG 3-voice; 54xx explosion generator via discrete model
   (MAME `galaga_discrete` as reference); I2S -> PCM5102. Accept: recognizable

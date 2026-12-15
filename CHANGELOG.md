@@ -31,6 +31,23 @@ board concept locked, trace session packaged.
 - Carrier schematic/layout, FPGA core (phase 3)
 
 ## [Unreleased]
+- **TN9K flashing skill, programming guide & verified CLI workflow** (2026-12-15):
+  added contributor programming guide (`docs/programming.md`) and project-scoped
+  `tn9k-flashing` skill (`.agents/skills/tn9k-flashing/SKILL.md` +
+  `scripts/Flash-Tn9k.ps1`), and verified `programmer_cli.exe` end-to-end on
+  Tang Nano 9K (`--cable-index 4 --frequency 15MHz`) for both volatile SRAM
+  (`--operation_index 4`) and persistent Embedded Flash (`--operation_index 6`),
+  along with BL702 `USB location:0` (`Win32Error=31`) replug recovery
+- **Free play mode & clean Gowin V1.9.12.04 build** (2026-12-15): hardwired
+  `dip_b = 8'h90` (FREE PLAY) in `galaga_tn9k_top.sv` and `0xA0` credit-byte
+  pinning in `galaga_io_06xx.sv`; rebuilt bitstream in Gowin `V1.9.12.04`
+  (79% logic, 24/26 BSRAM, 0 setup/hold violations; active `galaga.cst` pins
+  including `nfc_coin_n` pin 36 pass P&R)
+- **Control ports split & optional I/O pins reserved** (2026-12-12): replaced
+  `joy_n[4:0]` with `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; disabled
+  physical DIP banks, VOL, START 2P, and I2S with pins reserved in `galaga.cst`;
+  added `gw_sh.exe` auto-detection to `Build-Galaga.ps1` and `-use_sspi_as_gpio 1`
+  to `build-galaga.tcl`
 - **EasyEDA Pro + official MCP adopted** (`docs/easyeda-mcp.md`): carrier
   board toolchain corrected from the Std/online editor to the **Pro desktop
   client** (v4.1.70+ required for the built-in `easyeda-pro` CLI; team runs

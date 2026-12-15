@@ -47,7 +47,7 @@ Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
 |-------|------|--------|
 | 1. Identify the machine | Cabinet type, manufacturer, board set, ROM set | **Done — Arcade1Up Galaga cabinet, 2018 (see docs/findings.md)** |
 | 2. Display | Identified: AUO M170ETN01.1 17" 1280x1024 LVDS panel; drive via HDMI->LVDS board | **Done (docs/display.md)** |
-| 3. FPGA core | Tang Nano 9K: 3x Z80, video, Namco customs (06xx/51xx/54xx, 05xx starfield, WSG), HDMI out. **Prototype builds (`fpga/tn9k`, 720x480p, HDMI audio); bench-board bring-up + panel format pending** | In progress |
+| 3. FPGA core | Tang Nano 9K: 3x Z80, video, Namco customs (06xx/51xx/54xx, 05xx starfield, WSG), HDMI out. **Prototype builds & flashes cleanly (`fpga/tn9k`, 720x480p, HDMI audio, SRAM + embedded flash verified); bench-board bring-up + panel format pending** | In progress |
 | 4. Carrier board | EasyEDA design, JLCPCB fab, trace + assemble | Pending |
 | 5. Cabinet integration | Mounting, wiring, controls, audio, safety review | Pending |
 | 6. Public deployment | Endurance test, artwork, signage, maintenance guide | Pending |
@@ -86,7 +86,7 @@ fpga/tn9k/        Tang Nano 9K Galaga core (phase 3; see fpga/tn9k/README.md)
 1. Machine and display identified — see `docs/findings.md` and `docs/display.md`.
 2. Current actions: control trace session (`docs/controls-trace-form.md`),
    driver-board bench test on arrival (`docs/display.md`), power brick label photo.
-3. Carrier board design: `docs/adapter-pcb.md`. Original hardware notes:
+3. Carrier board design: `docs/adapter-pcb.md`. FPGA build & flashing: `docs/programming.md`. Original hardware notes:
    `docs/original-hardware.md`. Build timeline: `docs/chronology.md`.
 4. Project tracking: **github.com/orgs/EDR2-Botiq/projects/1** ("Galaga
    rebuild") — setup reference in `docs/project-board.md`.

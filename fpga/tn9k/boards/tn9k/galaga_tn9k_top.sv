@@ -307,7 +307,7 @@ module galaga_tn9k_top #(
     );
 
     // -------------------------------------------------------------------------
-    // 4-Line Ring Buffer, Palette, and 50% CRT Scanlines
+    // 4-Line Ring Buffer and Palette
     // -------------------------------------------------------------------------
     wire        vp_active;
     wire [8:0]  vp_native_x;
@@ -317,7 +317,6 @@ module galaga_tn9k_top #(
     wire [6:0]  fb_rd_code;
     wire [23:0] pal_rgb;
     reg         vp_active_d;
-    reg         scanline_d;
 
     rotated_viewport viewport (
         .pixel_x(pixel_x),
@@ -348,13 +347,9 @@ module galaga_tn9k_top #(
 
     always @(posedge pixel_clk) begin
         vp_active_d <= !video_reset && vp_active;
-        scanline_d  <= pixel_y[0];
     end
 
-    wire [23:0] scan_rgb = scanline_d
-        ? {1'b0, pal_rgb[23:17], 1'b0, pal_rgb[15:9], 1'b0, pal_rgb[7:1]}
-        : pal_rgb;
-    assign hdmi_rgb = vp_active_d ? scan_rgb : 24'h000000;
+    assign hdmi_rgb = vp_active_d ? pal_rgb : 24'h000000;
 
     // -------------------------------------------------------------------------
     // Audio CDC (cpu_clk -> 27 MHz) & 48 kHz HDMI Audio Sample Generator

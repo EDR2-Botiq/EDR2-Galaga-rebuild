@@ -55,7 +55,7 @@ See [`dip-switches.md`](dip-switches.md#how-to-set-free-play-and-switch-back-to-
 
 - **Bitstream**: `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
 - **Resource report** (`fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt`) — verified baseline (`V1.9.12.04`, 2026-12-15):
-  - Logic: `7,523 / 8,640` (`88%`)
+  - Logic: `7,465 / 8,640` (`87%`)
   - Registers: `1,987 / 6,693` (`30%`)
   - BSRAM (18 Kb): `23 / 26` (`89%`) — watch closely if adding BRAM logic
   - DSP: `8.75 / 10` (`88%`), rPLL: `1 / 2` (`50%`)

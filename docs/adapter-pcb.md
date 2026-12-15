@@ -27,7 +27,9 @@ Proposed fab specs:
 
 ## Current carrier schematic
 
-The five EasyEDA Pro sheets under `hardware/Galaga Rebuild/sch/Carrier` implement the following connector schedule. Pin lists read from pad 1 upwards. The Tang, LM2596 buck, optional PCM5102 DAC and PAM8403 amplifier are removable modules. The carrier itself uses through-hole connectors, DIP switches and F1, plus surface-mount SS34 diodes, 0805 resistors and SOT-23-6 ESD arrays. Allow for mixed assembly when ordering.
+> **Update (display & audio change):** The AUO M170ETN01.1 LVDS driver board and audio extraction are not working, and the project now uses a **standalone HDMI LCD monitor** with **HDMI audio only** (I2S is removed from the FPGA build). The existing EasyEDA v1 schematic under `hardware/Galaga Rebuild/sch/Carrier` still contains `J2` (12 V LCD driver), `J10` (PCM5102 I²S DAC), `J11` (driver-board line audio), and `JP3`/`JP4`; leave those **DNP / unused** on v1 builds or remove them in the next carrier revision.
+
+The five EasyEDA Pro sheets under `hardware/Galaga Rebuild/sch/Carrier` implement the following connector schedule (including the now-unused `J2`, `J10`, `J11`, `JP3`/`JP4` audio/LVDS blocks). Pin lists read from pad 1 upwards. The Tang, LM2596 buck, optional PCM5102 DAC (DNP) and PAM8403 amplifier are removable modules. The carrier itself uses through-hole connectors, DIP switches and F1, plus surface-mount SS34 diodes, 0805 resistors and SOT-23-6 ESD arrays. Allow for mixed assembly when ordering.
 
 | Ref | Connection | Pad order or function |
 |---|---|---|
@@ -62,8 +64,9 @@ The 3 A PPTC holds 3.00 A at 23 °C, 2.43 A at 40 °C and 2.16 A at 50 °C. Its 
 | Volume A, volume B, NFC tap | 34, 35, 36 | 12, 14, 3 |
 | SW1, DIP A bits 0–7 | 37, 38, 39, 40, 41, 42, 53, 54 | 2, 1, 4, 13, 15, 16, 18, 19 |
 | SW2, DIP B bits 0–7 | 55, 56, 57, 51, 27, 28, 29, 30 | 20, 21, 22, 17, 7, 8, 9, 10 |
-| I²S BCLK, LRCLK, DATA | 25, 26, 63 | 5, 6, 48 |
 | Tang 5 V in, GND, 3.3 V out | — | 31, 26, 25 |
+
+*(J3 pads 5, 6, 48 — FPGA pins 25, 26, 63 — were wired to J10 for the removed I²S path and are now unused/no-connect in FPGA builds.)*
 
 The seven deck inputs and the NFC input each have a 330 Ω series resistor, 10 kΩ pull-up and an ESD-array channel. Place the ESD arrays near the incoming connectors with a short ground return. Both DIP banks close to ground through their own 330 Ω series paths and have 10 kΩ pull-ups. The carrier shares several Tang pins with the onboard microSD and LCD functions. Leave the microSD slot and LCD expansion connectors unused in this configuration. Verify header orientation on the physical module before routing the PCB.
 
@@ -80,24 +83,23 @@ BL702 gives USB-JTAG **and** USB-UART.
 
 | Function | 9K pins |
 |---|---|
-| HDMI video | 0 (onboard connector) — audio rides the same HDMI stream to the driver board |
+| HDMI video + audio | 0 (onboard connector) — `720×480p59.94` video and `48 kHz` stereo PCM audio go directly to the HDMI LCD monitor |
 | Controls in (L/R, FIRE, START 1P, START 2P, coin) | 5 |
 | VOL 3-position switch lines A/B | 2 |
 | NFC coin tap pulse (J5; full PN532 interface would add ~3 more) | 1 |
-| I2S (spare — audio now via driver board; kept as fallback/debug breakout) | 3 |
 | DIP switch banks 2x8 | 16 |
 | Debug UART (BL702) | 2 |
 | Status LED out | 1 |
-| **Used** | **~30 of ~35** (27 in the RTL today + UART + LED) |
+| **Used** | **~27 of ~35** (24 planned GPIO + UART + LED) |
 
-The carrier assignments are recorded in `fpga/tn9k/boards/tn9k/galaga.cst`. New assignments still require a Gowin place-and-route run and hardware bring-up. DIP behavior is documented in `docs/dip-switches.md`.
+The active/planned carrier assignments are recorded in `fpga/tn9k/boards/tn9k/galaga.cst`. New assignments still require a Gowin place-and-route run and hardware bring-up. DIP behavior is documented in `docs/dip-switches.md`.
 
 ## Open items before layout
 
 - [x] Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed
       IDC socket** -> carrier needs a 2x20 shrouded box header (keyed)
-- [x] 9K pin budget check — done; RTL now allocates 27 of ~35 GPIO (see table
-      above)
+- [x] 9K pin budget check — done; planned allocation uses 24 of ~35 GPIO (see table
+      above; I2S removed)
 - [x] Trace session (Swee Seng, 2026-12-03): 18 pins mapped —
       `docs/controls-pinout.md`. L/R direction confirmed in game
       (2026-12-07); 3 small open items remain (pin-1 orientation,

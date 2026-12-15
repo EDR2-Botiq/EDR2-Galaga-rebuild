@@ -66,7 +66,7 @@ What this performs:
 ### Build Output & Verification
 - **Bitstream**: `C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs`
 - Verify the `.fs` file timestamp is fresh.
-- Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt` for resource fit — watch **BSRAM** closely (verified baseline 2026-12-15: `23/26 = 89%`, Logic `7523/8640 = 88%`, Registers `1987/6693 = 30%`, DSP `8.75/10 = 88%`).
+- Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.rpt.txt` for resource fit — watch **BSRAM** closely (verified baseline 2026-12-15: `23/26 = 89%`, Logic `7465/8640 = 87%`, Registers `1987/6693 = 30%`, DSP `8.75/10 = 88%`).
 - Check `fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.tr` to confirm **0 setup violations and 0 hold violations**.
 
 ---

@@ -89,8 +89,10 @@ module galaga_sound #(
     // then sum with already-bandpass-filtered 54xx SFX and saturate to 16-bit signed.
     reg  signed [15:0] wsg_filt;
     wire signed [15:0] wsg_scaled = {wsg_acc, 5'd0};
-    (* syn_multstyle = "dsp" *) wire signed [18:0] filt_prev = wsg_filt * 3'sd3;
-    wire signed [18:0] filt_next = filt_prev + {{3{wsg_scaled[15]}}, wsg_scaled};
+    (* syn_multstyle = "dsp" *) wire signed [17:0] filt_prev = wsg_filt * 3'sd3;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire signed [17:0] filt_next = filt_prev + {{2{wsg_scaled[15]}}, wsg_scaled};
+    /* verilator lint_on UNUSEDSIGNAL */
     wire signed [16:0] pcm_sum   = {wsg_filt[15], wsg_filt} + {{3{sfx_audio[11]}}, sfx_audio, 2'd0};
     wire signed [15:0] pcm_sat   = (pcm_sum > 17'sd32767)  ?  16'sd32767 :
                                    (pcm_sum < -17'sd32768) ? -16'sd32768 :

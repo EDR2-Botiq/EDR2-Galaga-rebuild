@@ -45,9 +45,7 @@ module galaga_core #(
     output wire signed [15:0] audio_pcm,
 
     // Live telemetry for status displays
-    output wire               stat_vblank,
-    output wire               stat_star_en,
-    output wire [7:0]         stat_credits_bcd
+    output wire               stat_vblank
 );
     wire        io_nmi_n;
     wire [7:0]  io_read_data;
@@ -119,12 +117,10 @@ module galaga_core #(
         .p2_right(p2_right),
         .p2_fire(p2_fire),
         .test_sw(test_sw),
-        .sfx_audio(sfx_audio),
-        .credits_bcd(stat_credits_bcd)
+        .sfx_audio(sfx_audio)
     );
 
-    assign stat_vblank  = (raster_line >= 9'd224);
-    assign stat_star_en = video_latch[5];
+    assign stat_vblank = (raster_line >= 9'd224);
 
     galaga_sound #(
         .SOUND_PROM(SOUND_PROM)

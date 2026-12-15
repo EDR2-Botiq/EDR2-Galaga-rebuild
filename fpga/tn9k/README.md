@@ -7,7 +7,7 @@ Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former
 - **Core (`rtl/galaga_core.sv`)**: Triple-Z80 CPU board (`galaga_cpu_board`), Namco 06xx/51xx/54xx custom I/O & SFX (`galaga_io_06xx` + full Fujitsu `MB8844` 4-bit MCU soft-core in `mb8844.sv` executing `54xx.bin` + 3 parallel MFB bandpass biquad filters in `galaga_54xx.sv`), 3-channel WSG + DSP IIR audio (`galaga_sound`), and tilemap/64-sprite/starfield video renderer (`galaga_video` with authentic Namco 05xx 16-bit LFSR starfield and single-BSRAM line-tagged sprite line buffer).
 - **Frame-Locked 4-Line Ring Buffer (`rtl/galaga_linebuffer.sv`)**: Replaces the ACG525's 28-BSRAM full framebuffer (which exceeds the GW1NR-9's 26 BSRAM blocks) with a single-BSRAM (2048 × 7-bit) 4-line ring buffer. A Bresenham NCO generates `video_clk` (`512/2275 × 27 MHz = 6.0765 MHz`, `cpu_clk = 3.0382 MHz`) locked to the exact 720×480p59.94 HDMI frame rate (`384 × 264 = 101,376` video clocks per `858 × 525 = 450,450` HDMI pixel clocks) and released at HDMI line `y = 14`, keeping writes 1.0–2.3 lines ahead of HDMI reads with zero tearing or drift.
 - **HDMI Output (`boards/tn9k/tn9k_hdmi_output.sv`)**: 720×480p59.94 (CTA VIC 2, 4:3) with 2× rotated viewport (576×448 centered at `(72, 16)`), 50% CRT scanlines, and 48 kHz 16-bit stereo PCM HDMI audio via a single `rPLL` (27 MHz → 135 MHz), `CLKDIV /5`, `OSER10`, and `ELVDS_OBUF`.
-- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse), onboard S2 = auto coin+start / S1 = soft reset. Physical DIP banks, 3-position VOL switch, START 2P, and spare I2S output are **currently disabled** (pins reserved): the RTL hardwires factory defaults (**1 coin 1 play**, `dip_b = 8'h97`, `dip_a = 8'hF4`; set `dip_b_l = 8'h90` for Free Play) and MEDIUM volume; the deployed audio path is the HDMI stream itself (48 kHz PCM → LCD driver board → PAM8403).
+- **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse), onboard S2 = auto coin+start / S1 = soft reset. Physical DIP banks, 3-position VOL switch, and START 2P are **currently disabled** (pins reserved): the RTL hardwires factory defaults (**1 coin 1 play**, `dip_b = 8'h97`, `dip_a = 8'hF4`; set `dip_b_l = 8'h90` for Free Play) and MEDIUM volume; audio rides the HDMI stream directly (48 kHz stereo PCM to the HDMI LCD monitor; no I2S output).
 
 ## Resource Utilization (`GW1NR-LV9QN88PC6/I5`)
 
@@ -15,7 +15,7 @@ Verified with Gowin EDA `V1.9.12.04` (2026-12-15):
 
 | Resource | Used | Available | Utilization |
 |---|---:|---:|---:|
-| Logic (LUT/ALU/SSRAM) | 7,523 | 8,640 | 88% |
+| Logic (LUT/ALU/SSRAM) | 7,465 | 8,640 | 87% |
 | Registers | 1,987 | 6,693 | 30% |
 | BSRAM (18 Kb) | 23 | 26 | 89% |
 | DSP | 8.75 | 10 | 88% |
@@ -46,9 +46,6 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `coin1_n` | 50 | 3.3V | External **Coin 1** (RGB LCD J4 pin 40, YU) |
 | ~~`dip_a_n[0..7]`~~ **(disabled — no pin assigned)** | 37, 38, 39, 40, 41, 42, 53, 54 | 3.3V | **DIP bank A** — switch ON = 1; latched while the core is in reset |
 | ~~`dip_b_n[0..7]`~~ **(disabled — no pin assigned)** | 55, 56, 57, 51, 27, 28, 29, 30 | 3.3V | **DIP bank B** — switch ON = 1; latched while the core is in reset |
-| ~~`i2s_bclk`~~ **(disabled, pin reserved)** | 25 | 3.3V | I2S bit clock (2.25 MHz) to carrier PCM5102 |
-| ~~`i2s_lrclk`~~ **(disabled, pin reserved)** | 26 | 3.3V | I2S word select (46.875 kHz frame) |
-| ~~`i2s_dout`~~ **(disabled, pin reserved)** | 63 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | Active-low LEDs: PLL Lock, Left, Right, Fire, Coin/Start, Heartbeat |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | HDMI TMDS Clock |
 | `hdmi_data_p/n[0]` | 71 / 70 | 3.3V | HDMI TMDS Data 0 |
@@ -67,7 +64,7 @@ currently hardwires these factory defaults (`dip_b = 8'h97` = 1 coin 1 play,
 
 **Pin status:** All active `galaga.cst` pins (including `nfc_coin_n` on pin 36)
 pass Gowin `V1.9.12.04` P&R cleanly (2026-12-15). The disabled/reserved pins
-(`btn_start2_n` 33, `vol_a_n`/`vol_b_n` 34/35, DIP banks, and I2S 25/26/63)
+(`btn_start2_n` 33, `vol_a_n`/`vol_b_n` 34/35, and DIP banks)
 are mapped to carrier J3 pads and remain to be validated by P&R when re-enabled.
 
 ## Build & Flash

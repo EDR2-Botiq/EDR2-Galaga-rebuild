@@ -37,9 +37,7 @@ module galaga_full_tb;
         .pixel_y(pixel_y),
         .pixel_code(pixel_code),
         .audio_pcm(audio_pcm),
-        .stat_vblank(),
-        .stat_star_en(),
-        .stat_credits_bcd()
+        .stat_vblank()
     );
 
     galaga_palette pal (

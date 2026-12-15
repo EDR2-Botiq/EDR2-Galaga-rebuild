@@ -56,5 +56,4 @@ IO_PORT "hdmi_data_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 //   34, 35           VOL switch A/B   (vol_a_n, vol_b_n, active-low, pull-up)
 //   37-42, 53, 54    DIP bank A       (dip_a_n[0..7], active-low, pull-up)
 //   55-57, 51, 27-30 DIP bank B       (dip_b_n[0..7], active-low, pull-up)
-//   25, 26, 63       I2S out          (i2s_bclk, i2s_lrclk, i2s_dout, no pull)
 // Pins 54-56 are dual-purpose SSPI pins (see use_sspi_as_gpio in build-galaga.tcl).

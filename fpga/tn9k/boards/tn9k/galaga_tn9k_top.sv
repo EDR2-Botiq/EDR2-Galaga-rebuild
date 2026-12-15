@@ -71,12 +71,13 @@ module galaga_tn9k_top #(
 
     // -------------------------------------------------------------------------
     // Button Debouncing in pixel_clk (27 MHz) domain (~9.7 ms debounce)
-    //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P, [4]=Coin 1,
-    //   btns_db[5]=S1 (Soft Reset), [6]=S2 (Coin+Start), [7]=NFC tap
+    //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P,
+    //   btns_db[4]=S1 (Soft Reset), [5]=S2 (Coin+Start)
     // -------------------------------------------------------------------------
     wire [7:0] btns_raw = {nfc_coin_n, btn_s2_n, btn_s1_n,
                            coin1_n, start1_n, fire_n, right_n, left_n};
-    reg  [7:0] btns_s0, btns_s1, btns_db;
+    reg  [7:0] btns_s0, btns_s1;
+    reg  [5:0] btns_db;
     reg  [17:0] db_cnt;
     wire        db_tick = (db_cnt == 18'd262143);
 
@@ -92,7 +93,7 @@ module galaga_tn9k_top #(
         if (video_reset) begin
             btns_s0   <= 8'hFF;
             btns_s1   <= 8'hFF;
-            btns_db   <= 8'h00;
+            btns_db   <= 6'h00;
             db_cnt    <= 18'd0;
             coin1_db  <= 1'b0;
             coin1_cnt <= 3'd0;
@@ -103,7 +104,7 @@ module galaga_tn9k_top #(
             btns_s1 <= btns_s0;
             db_cnt  <= db_cnt + 18'd1;
             if (db_tick) begin
-                btns_db <= ~btns_s1;
+                btns_db <= ~{btns_s1[6], btns_s1[5], btns_s1[3:0]};
                 if (coin1_raw != coin1_db) begin
                     if (coin1_cnt == 3'd4) begin
                         coin1_db  <= coin1_raw;
@@ -140,8 +141,8 @@ module galaga_tn9k_top #(
             start_seq_cnt    <= 23'd0;
             start_seq_active <= 1'b0;
         end else begin
-            s2_d <= btns_db[6];
-            if (btns_db[6] && !s2_d && !start_seq_active) begin
+            s2_d <= btns_db[5];
+            if (btns_db[5] && !s2_d && !start_seq_active) begin
                 start_seq_active <= 1'b1;
                 start_seq_cnt    <= 23'd0;
             end else if (start_seq_active) begin
@@ -193,10 +194,9 @@ module galaga_tn9k_top #(
     wire ctrl_right  = btns_db[1];
     wire ctrl_fire   = btns_db[2];
     wire ctrl_start1 = btns_db[3] || seq_start1;
-    wire ctrl_start2 = 1'b0;      // START 2P disabled for now (pin 33 reserved)
     wire ctrl_coin1  = coin1_db || nfc_coin1 || seq_coin1;
     // VOL switch disabled for now (pins 34/35 reserved; carrier amp has its own pot).
-    wire soft_reset  = btns_db[5];
+    wire soft_reset  = btns_db[4];
 
     // -------------------------------------------------------------------------
     // DIP switches disabled for now: factory defaults (ON = 1), see
@@ -221,7 +221,7 @@ module galaga_tn9k_top #(
     reg        video_clk_raw   = 1'b0;
     reg        cpu_clk_raw     = 1'b0;
 
-    wire [12:0] nco_next = {1'b0, nco_acc} + 13'd1024;
+    wire [11:0] nco_next = nco_acc + 12'd1024;
 
     always @(posedge pixel_clk) begin
         if (video_reset || soft_reset) begin
@@ -237,15 +237,15 @@ module galaga_tn9k_top #(
                 cpu_clk_raw     <= 1'b0;
             end
         end else begin
-            if (nco_next >= 13'd2275) begin
-                nco_acc       <= nco_next[11:0] - 12'd2275;
+            if (nco_next >= 12'd2275) begin
+                nco_acc       <= nco_next - 12'd2275;
                 video_clk_raw <= ~video_clk_raw;
                 // Toggle cpu_clk on negedge video_clk so negedge cpu_clk falls
                 // half a video_clk (~82 ns) away from posedge video_clk.
                 if (video_clk_raw)
                     cpu_clk_raw <= ~cpu_clk_raw;
             end else begin
-                nco_acc <= nco_next[11:0];
+                nco_acc <= nco_next;
             end
         end
     end
@@ -261,7 +261,9 @@ module galaga_tn9k_top #(
     // -------------------------------------------------------------------------
     wire               fb_wr_en;
     wire [8:0]         fb_wr_x;
+    /* verilator lint_off UNUSEDSIGNAL */
     wire [7:0]         fb_wr_y;
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [6:0]         fb_wr_code;
     wire signed [15:0] core_audio_pcm;
     wire               core_vblank;
@@ -288,7 +290,7 @@ module galaga_tn9k_top #(
         .coin1(ctrl_coin1),
         .coin2(1'b0),
         .start1(ctrl_start1),
-        .start2(ctrl_start2),
+        .start2(1'b0),
         .p1_left(ctrl_left),
         .p1_right(ctrl_right),
         .p1_fire(ctrl_fire),
@@ -301,9 +303,7 @@ module galaga_tn9k_top #(
         .pixel_y(fb_wr_y),
         .pixel_code(fb_wr_code),
         .audio_pcm(core_audio_pcm),
-        .stat_vblank(core_vblank),
-        .stat_star_en(),
-        .stat_credits_bcd()
+        .stat_vblank(core_vblank)
     );
 
     // -------------------------------------------------------------------------
@@ -311,7 +311,9 @@ module galaga_tn9k_top #(
     // -------------------------------------------------------------------------
     wire        vp_active;
     wire [8:0]  vp_native_x;
+    /* verilator lint_off UNUSEDSIGNAL */
     wire [7:0]  vp_native_y;
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [6:0]  fb_rd_code;
     wire [23:0] pal_rgb;
     reg         vp_active_d;
@@ -329,11 +331,11 @@ module galaga_tn9k_top #(
         .wr_clk(galaga_video_clk),
         .wr_en(fb_wr_en),
         .wr_x(fb_wr_x),
-        .wr_y(fb_wr_y),
+        .wr_y(fb_wr_y[1:0]),
         .wr_data(fb_wr_code),
         .rd_clk(pixel_clk),
         .rd_x(vp_native_x),
-        .rd_y(vp_native_y),
+        .rd_y(vp_native_y[1:0]),
         .rd_data(fb_rd_code)
     );
 
@@ -415,7 +417,7 @@ module galaga_tn9k_top #(
     assign audio_sample_valid = audio_sample_valid_r;
     assign aud_sample_pix     = aud_sample_reg;
 
-    // I2S output disabled for now (pins 25/26/63 reserved); audio is HDMI-only.
+    // Audio is HDMI-only (48 kHz stereo PCM directly to the HDMI LCD monitor; no I2S output).
     // -------------------------------------------------------------------------
     // Onboard Active-Low LEDs
     //   [0]=PLL Lock, [1]=Left, [2]=Right, [3]=Fire, [4]=Coin/Start, [5]=Heartbeat
@@ -428,5 +430,5 @@ module galaga_tn9k_top #(
             vblank_div <= vblank_div + 6'd1;
     end
 
-    assign led_n = ~{vblank_div[5], (ctrl_coin1 || ctrl_start1 || ctrl_start2), ctrl_fire, ctrl_right, ctrl_left, pll_locked};
+    assign led_n = ~{vblank_div[5], (ctrl_coin1 || ctrl_start1), ctrl_fire, ctrl_right, ctrl_left, pll_locked};
 endmodule

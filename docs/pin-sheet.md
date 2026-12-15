@@ -10,13 +10,14 @@ Gowin `V1.9.12.04` P&R cleanly (2026-12-15). The disabled/reserved pins below
 remain to be validated by Gowin P&R and the Sipeed 9K bit-map once re-enabled.
 
 > **DISABLED for now (pins RESERVED for future use):** START 2P (33), VOL
-> switch (34, 35), both DIP banks (37-42, 53, 54 and 55-57, 51, 27-30) and
-> I2S audio (25, 26, 63). Their ports are removed from the RTL and their pins
-> are unassigned in `galaga.cst`. The RTL currently hardwires factory defaults
-> (`dip_a` = 8'hF4, `dip_b` = 8'h97: Medium, attract sound on, upright,
-> 1 coin 1 play, bonus 20K/70K, 3 lives; set `dip_b_l = 8'h90` for Free Play),
-> MEDIUM volume, no START 2P, and HDMI-only audio. Do not wire these yet; the
-> sections below describing them are the planned mapping, to be restored when
+> switch (34, 35), and both DIP banks (37-42, 53, 54 and 55-57, 51, 27-30).
+> Their ports are removed from the RTL and their pins are unassigned in
+> `galaga.cst`. The RTL currently hardwires factory defaults (`dip_a` = 8'hF4,
+> `dip_b` = 8'h97: Medium, attract sound on, upright, 1 coin 1 play, bonus
+> 20K/70K, 3 lives; set `dip_b_l = 8'h90` for Free Play), MEDIUM volume, and no
+> START 2P. **Audio is HDMI-only** (`48 kHz` stereo PCM directly to the HDMI
+> LCD monitor; I2S is removed and not used). Do not wire the reserved pins yet;
+> the sections below describing them are the planned mapping, to be restored when
 > re-enabled.
 
 ---
@@ -76,11 +77,9 @@ Each tap = `NFC_COINS_PER_TAP` coins (top-level parameter, default 1),
 per coin. **Taps never auto-start** — the player presses START 1P or 2P. (Full
 PN532 UART interface is reserved for later; pins TBD, see `docs/nfc-coin.md`.)
 
-### I2S audio pins (pins 25/26/63) — dual-path option, DNP per bench
+### Audio — HDMI only
 
-The off-board PAM8403 takes left and right line inputs from J-AMP and power from J8. JP3 (left) and JP4 (right) select one source each. Fit both shunts at 1–2 for the HDMI display driver's line output on J11. Fit both at 2–3 for the optional PCM5102 module on J10. J-SPK carries one amplifier channel's differential output to IDC 39/40. The I²S package pins are 25 (BCLK), 26 (LRCLK) and 63 (DATA).
-
-The bench display test (`docs/display.md`) decides which path ships.
+Audio goes directly over the **HDMI** stream (`48 kHz` 16-bit stereo PCM) to the standalone HDMI LCD monitor. The previously planned I2S/PCM5102 and LVDS driver-board audio paths are not used, and pins `25`, `26`, and `63` are free/unused.
 
 ---
 
@@ -158,9 +157,6 @@ factory.
 | 3 | `btn_s2_n` | in | S2 coin+start (onboard) | proven |
 | 4 | `btn_s1_n` | in | S1 soft reset (onboard) | proven |
 | 10–16 | `led_n[0..5]` | out | LEDs (pins 10,11,13,14,15,16) | proven |
-| 25 | `i2s_bclk` | out | I2S bit clock → PCM5102 | reserved (disabled) |
-| 26 | `i2s_lrclk` | out | I2S word select | reserved (disabled) |
-| 63 | `i2s_dout` | out | I2S data | reserved (disabled) |
 | 27–30 | `dip_b_n[4..7]` | in | DIP bank B bits 4–7 | reserved (disabled) |
 | 31 | `fire_n` | in | FIRE (IDC 23) | in game |
 | 32 | `start1_n` | in | START 1P (IDC 12) | in game |

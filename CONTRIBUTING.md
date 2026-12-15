@@ -34,9 +34,9 @@ We are actively looking for people with the following skills.
 |-------|------|
 | **Beginner / learning track** | Pick a `good first issue` or `learning`-labeled task — a mentor works it with you and explains every step |
 | **PCB designer** | Carrier board in EasyEDA (schematic + layout), JLCPCB production files |
-| **FPGA / HDL** | Galaga core in Verilog for Tang Nano 9K (Z80 cores, video timing, Namco custom re-implementation, HDMI out, I2S audio) |
-| **Electronics** | Power/buck rails, audio path, LCD driver-board interfacing, bench testing, fault-finding on the dead board |
-| **Woodwork** | Cabinet modifications: shelf for carrier + driver board, panel tweaks, marquee frame |
+| **FPGA / HDL** | Galaga core in Verilog for Tang Nano 9K (Z80 cores, video timing, Namco custom re-implementation, HDMI video & audio) |
+| **Electronics** | Power/buck rails, HDMI LCD monitor integration, bench testing, fault-finding on the dead board |
+| **Woodwork** | Cabinet modifications: shelf for carrier + monitor mount, panel tweaks, marquee frame |
 | **Artist** | Artwork for cabinet/marquee/docs. **Must be original art** — no copies of Bandai Namco or Arcade1Up copyrighted artwork; trademark-safe titles only (see README trademark note) |
 | **Docs / testing** | Photo build log, proofreading, on-machine playtesting |
 

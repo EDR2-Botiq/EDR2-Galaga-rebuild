@@ -29,8 +29,7 @@ module galaga_io_06xx #(
     input  wire        test_sw,
 
     // 54xx synthesized sound effects output (signed 12-bit)
-    output wire signed [11:0] sfx_audio,
-    output wire [7:0]         credits_bcd
+    output wire signed [11:0] sfx_audio
 );
     // 06xx control register and exponential NMI timer (64 << nmi_div)
     reg [7:0]  ctrl;
@@ -86,10 +85,11 @@ module galaga_io_06xx #(
 
     // Exact DSP reciprocal-multiply BCD conversion for 0..99:
     //   tens = floor(credits * 205 / 2048), ones = credits - tens * 10
+    /* verilator lint_off UNUSEDSIGNAL */
     (* syn_multstyle = "dsp" *) wire [14:0] cred_div10 = credits * 8'd205;
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [3:0] cred_tens = cred_div10[14:11];
-    wire [6:0] cred_rem  = credits - ({cred_tens, 3'd0} + {2'd0, cred_tens, 1'b0});
-    wire [3:0] cred_ones = cred_rem[3:0];
+    wire [3:0] cred_ones = credits[3:0] - ({cred_tens[0], 3'd0} + {cred_tens[2:0], 1'b0});
 
     // Joystick encoding for 51xx credit mode (Galaga only uses Left/Right + Fire)
     wire [3:0] p1_joy = remap_joy
@@ -309,6 +309,4 @@ module galaga_io_06xx #(
         .cmd_data(cmd_54xx),
         .sfx_audio(sfx_audio)
     );
-
-    assign credits_bcd = {cred_tens, cred_ones};
 endmodule

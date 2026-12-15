@@ -213,7 +213,7 @@ module galaga_cpu_board #(
             sound_nmi <= 0;
             video_latch <= 0;
         end else begin
-            sound_nmi <= sound_nmi_tick && !misc_latch[2] && peripherals_reset_n;
+            sound_nmi <= sound_nmi_tick && !misc_latch[2] && misc_latch[3];
             if (enter_vblank) irq_pending <= misc_latch[1:0];
             if (bus_write && misc_select && bus_addr[2:0] < 4) begin
                 misc_latch[bus_addr[1:0]] <= bus_out[0];

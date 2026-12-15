@@ -14,7 +14,9 @@ module galaga_video #(
     // Raster timing and video control from galaga_cpu_board
     input  wire [7:0]  raster_pair,
     input  wire [8:0]  raster_line,
+    /* verilator lint_off UNUSEDSIGNAL */
     input  wire [7:0]  video_latch,
+    /* verilator lint_on UNUSEDSIGNAL */
 
     // Shared RAM video read port (1-cycle registered read on posedge video_clk)
     output reg  [12:0] video_ram_addr,
@@ -77,14 +79,13 @@ module galaga_video #(
     //   h_cnt = 280..287 -> display col 35
     // -------------------------------------------------------------------------
     wire       prefetch_next_line = (h_cnt >= 9'd376);
-    wire [8:0] prefetch_x = prefetch_next_line ? (h_cnt - 9'd376) : (h_cnt + 9'd8);
-    wire       tile_prefetch_en = (prefetch_next_line && next_line_visible) ||
-                                  (active_line && (h_cnt < 9'd280));
-    wire       tile_req_code    = tile_prefetch_en && (h_cnt[2:0] == 3'd0);
-    wire       tile_req_color   = tile_prefetch_en && (h_cnt[2:0] == 3'd1);
-    wire       tile_ram_busy    = tile_req_code || tile_req_color;
+    wire       tile_prefetch_en   = (prefetch_next_line && next_line_visible) ||
+                                    (active_line && (h_cnt < 9'd280));
+    wire       tile_req_code      = tile_prefetch_en && (h_cnt[2:0] == 3'd0);
+    wire       tile_req_color     = tile_prefetch_en && (h_cnt[2:0] == 3'd1);
+    wire       tile_ram_busy      = tile_req_code || tile_req_color;
 
-    wire [5:0] raw_col = prefetch_x[8:3];
+    wire [5:0] raw_col = prefetch_next_line ? 6'd0 : (h_cnt[8:3] + 6'd1);
     wire [4:0] raw_row = prefetch_next_line ? next_y[7:3] : cur_y[7:3];
     wire [5:0] eff_col = flip_screen ? (6'd35 - raw_col) : raw_col;
     wire [4:0] eff_row = flip_screen ? (5'd27 - raw_row) : raw_row;
@@ -131,7 +132,7 @@ module galaga_video #(
     reg [3:0]  sp_state;
     reg [5:0]  sp_idx;
     reg [7:0]  sp_sy_raw;
-    reg [7:0]  sp_flags;
+    reg [3:0]  sp_flags;
     reg [6:0]  sp_code;
     reg [5:0]  sp_color;
     reg [7:0]  sp_sx_lo;
@@ -150,15 +151,15 @@ module galaga_video #(
     wire       sp_chk_sizey = video_ram_data[3];
     wire [7:0] eval_y       = flip_screen ? (8'd223 - next_y) : next_y;
 
-    wire [8:0]        sp_sy_pre0    = 9'd257 - {1'b0, video_ram_data};
-    wire [8:0]        sp_sy_pre1    = 9'd241 - {1'b0, video_ram_data};
-    wire signed [9:0] sp_dy_pre0    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre0[7:0]}) - 10'sd32);
-    wire signed [9:0] sp_dy_pre1    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre1[7:0]}) - 10'sd32);
+    wire [7:0]        sp_sy_pre0    = 8'd1 - video_ram_data;
+    wire [7:0]        sp_sy_pre1    = 8'd241 - video_ram_data;
+    wire signed [9:0] sp_dy_pre0    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre0}) - 10'sd32);
+    wire signed [9:0] sp_dy_pre1    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre1}) - 10'sd32);
     wire              sp_sy_could_vis = ((sp_dy_pre0 >= 10'sd0) && (sp_dy_pre0 < 10'sd16)) ||
                                         ((sp_dy_pre1 >= 10'sd0) && (sp_dy_pre1 < 10'sd32));
 
-    wire [8:0] sp_sy_calc   = 9'd257 - {1'b0, sp_sy_raw} - (sp_chk_sizey ? 9'd16 : 9'd0);
-    wire signed [9:0]  sp_sy_pos = $signed({2'b00, sp_sy_calc[7:0]}) - 10'sd32;
+    wire [7:0] sp_sy_calc   = (sp_chk_sizey ? 8'd241 : 8'd1) - sp_sy_raw;
+    wire signed [9:0]  sp_sy_pos = $signed({2'b00, sp_sy_calc}) - 10'sd32;
     wire signed [9:0]  sp_dy_s   = $signed({2'b00, eval_y}) - sp_sy_pos;
     wire               sp_vis    = (sp_dy_s >= 10'sd0) && (sp_dy_s < (sp_chk_sizey ? 10'sd32 : 10'sd16));
     wire signed [10:0] sp_sx_pos = $signed({1'b0, sp_sx_hi, sp_sx_lo}) - 11'sd40;
@@ -327,7 +328,7 @@ module galaga_video #(
             sp_state         <= SP_IDLE;
             sp_idx           <= 6'd0;
             sp_sy_raw        <= 8'd0;
-            sp_flags         <= 8'd0;
+            sp_flags         <= 4'd0;
             sp_code          <= 7'd0;
             sp_color         <= 6'd0;
             sp_sx_lo         <= 8'd0;
@@ -398,7 +399,7 @@ module galaga_video #(
             if (sp_ram_valid) begin
                 case (sp_ram_dest)
                     SP_REQ_SY:    sp_sy_raw <= video_ram_data;
-                    SP_REQ_FLAGS: sp_flags  <= video_ram_data;
+                    SP_REQ_FLAGS: sp_flags  <= video_ram_data[3:0];
                     SP_REQ_CODE:  sp_code   <= video_ram_data[6:0];
                     SP_REQ_COLOR: sp_color  <= video_ram_data[5:0];
                     SP_REQ_SXLO:  sp_sx_lo  <= video_ram_data;

@@ -1,6 +1,19 @@
 # Display
 
-## Identified panel (photo contributed by Swee Seng)
+## Current Display (Active)
+
+Bench testing showed that the stock **AUO M170ETN01.1 LVDS panel + HDMI→LVDS driver board kit is not working** (along with the driver-board audio extraction path). The rebuild now uses a **standalone HDMI LCD monitor** receiving `720×480p59.94` video (2× pre-rotated `576×448` portrait viewport inside a landscape frame) and `48 kHz` 16-bit stereo PCM **HDMI audio** directly from the Tang Nano 9K.
+
+- No HDMI→LVDS scaler board is used.
+- No separate audio DAC (I2S / PCM5102) or driver-board audio extraction is used — audio goes directly to the HDMI LCD monitor.
+
+---
+
+## Archived / Superseded (not used): AUO M170ETN01.1 + HDMI→LVDS driver board
+
+The sections below are preserved as historical documentation of the original cabinet panel identification and LVDS driver-board assessment prior to switching to a standalone HDMI LCD monitor.
+
+### Identified panel (photo contributed by Swee Seng, not used)
 
 Label on back: **M170ETN01 1**, barcode date code `Gi201809`, "MADE IN CHINA",
 "LIGHT GUIDE: PMMA".
@@ -20,7 +33,7 @@ Context: the machine is an **Arcade1Up Galaga** home cabinet (3/4-scale
 replica, 2018 date code). The panel is mounted **rotated 90 deg (portrait)**
 for vertical games like Galaga.
 
-## Driving the panel from the Tang Nano 9K
+### Driving the panel from the Tang Nano 9K (superseded)
 
 The 9K cannot serialize LVDS directly at the required per-lane rates, so the
 chain is: **Tang Nano 9K HDMI out -> HDMI-to-LVDS LCD driver board -> panel**.
@@ -80,7 +93,7 @@ upright in the cabinet.
 Aspect handling: usable raster after rotation is 1024x1280. Galaga's 224x288
 (7:9) at x4 integer scale = 896x1152, leaving small even margins in both axes.
 
-## Direct LVDS from a bigger Tang board? (checked, no)
+### Direct LVDS from a bigger Tang board? (checked, no)
 
 Requirement: 1280x1024@60 **dual-channel** LVDS = 2 clock lanes + 8 data
 lanes; each channel carries half the frame (~54 MHz pixel clock), serialized
@@ -98,9 +111,9 @@ lanes; each channel carries half the frame (~54 MHz pixel clock), serialized
 - Even with direct LVDS we would still need a WLED constant-current driver for
   the 6-pin backlight connector — the scaler kit already includes one.
 
-**Decision: keep Tang Nano 9K + HDMI->LVDS driver board.**
+**Decision (updated):** The AUO M170ETN01.1 panel + HDMI→LVDS driver board kit did not work on bench testing and was dropped. We now use the **Tang Nano 9K driving a standalone HDMI LCD monitor** directly (video + 48 kHz HDMI audio).
 
-## Panel interface notes
+### Panel interface notes (archived, not used)
 
 - [x] Manufacturer/model: AUO M170ETN01.1 (datasheet in `docs/datasheets/`)
 - [x] Interface: dual-channel 8-bit LVDS, 30-pin 1.0 mm, 5 V panel power

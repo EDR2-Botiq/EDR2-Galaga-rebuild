@@ -93,10 +93,11 @@ module galaga_tn9k_top #(
     // Longer (~48.5 ms, 5 consecutive db_tick samples) stability debouncer for
     // coin1_n (btns_s1[4]) and nfc_coin_n (btns_s1[7]) so noisy switches/wires
     // do not double-trigger credits.
-    reg        coin1_db, nfc_db;
-    reg  [2:0] coin1_cnt, nfc_cnt;
-    wire       coin1_raw = ~btns_s1[4];
-    wire       nfc_raw   = ~btns_s1[7];
+    wire [1:0] credit_raw = ~{btns_s1[7], btns_s1[4]};
+    reg  [1:0] credit_db;
+    reg  [2:0] stable_count [0:1];
+    wire coin1_db = credit_db[0];
+    wire nfc_db = credit_db[1];
 
     always @(posedge clk) begin
         if (controls_reset) begin
@@ -104,36 +105,28 @@ module galaga_tn9k_top #(
             btns_s1   <= 8'hFF;
             btns_db   <= 6'h00;
             db_cnt    <= 18'd0;
-            coin1_db  <= 1'b0;
-            coin1_cnt <= 3'd0;
-            nfc_db    <= 1'b0;
-            nfc_cnt   <= 3'd0;
         end else begin
             btns_s0 <= btns_raw;
             btns_s1 <= btns_s0;
             db_cnt  <= db_cnt + 1'b1;
-            if (db_tick) begin
+            if (db_tick)
                 btns_db <= ~{btns_s1[6], btns_s1[5], btns_s1[3:0]};
-                if (coin1_raw != coin1_db) begin
-                    if (coin1_cnt == 3'd4) begin
-                        coin1_db  <= coin1_raw;
-                        coin1_cnt <= 3'd0;
-                    end else begin
-                        coin1_cnt <= coin1_cnt + 3'd1;
-                    end
-                end else begin
-                    coin1_cnt <= 3'd0;
-                end
+        end
+    end
 
-                if (nfc_raw != nfc_db) begin
-                    if (nfc_cnt == 3'd4) begin
-                        nfc_db  <= nfc_raw;
-                        nfc_cnt <= 3'd0;
-                    end else begin
-                        nfc_cnt <= nfc_cnt + 3'd1;
-                    end
+    for (genvar i = 0; i < 2; i++) begin : debounce_credit
+        always @(posedge clk) begin
+            if (controls_reset) begin
+                credit_db[i] <= 1'b0;
+                stable_count[i] <= 3'd0;
+            end else if (db_tick) begin
+                if (credit_raw[i] == credit_db[i]) begin
+                    stable_count[i] <= 3'd0;
+                end else if (stable_count[i] == 3'd4) begin
+                    credit_db[i] <= credit_raw[i];
+                    stable_count[i] <= 3'd0;
                 end else begin
-                    nfc_cnt <= 3'd0;
+                    stable_count[i] <= stable_count[i] + 1'b1;
                 end
             end
         end
@@ -173,23 +166,23 @@ module galaga_tn9k_top #(
     // lockout window (re-trigger blocked while nfc_coins_left != 0).
     reg        nfc_d;
     reg [3:0]  nfc_coins_left;
-    reg [23:0] nfc_timer;
+    reg [22:0] nfc_timer;
     wire       nfc_tap = nfc_db & ~nfc_d & (nfc_coins_left == 4'd0);
 
     always @(posedge clk) begin
         if (controls_reset) begin
             nfc_d          <= 1'b0;
             nfc_coins_left <= 4'd0;
-            nfc_timer      <= 24'd0;
+            nfc_timer      <= 23'd0;
         end else begin
             nfc_d <= nfc_db;
             if (nfc_tap) begin
                 nfc_coins_left <= NFC_COINS_PER_TAP;
-                nfc_timer      <= 24'd0;
+                nfc_timer      <= 23'd0;
             end else if (nfc_coins_left != 4'd0) begin
-                if (nfc_timer == 24'd6750000 - 1'b1) begin
+                if (nfc_timer == 23'd6750000 - 1'b1) begin
                     nfc_coins_left <= nfc_coins_left - 4'd1;
-                    nfc_timer      <= 24'd0;
+                    nfc_timer      <= 23'd0;
                 end else begin
                     nfc_timer <= nfc_timer + 1'b1;
                 end
@@ -197,7 +190,7 @@ module galaga_tn9k_top #(
         end
     end
 
-    wire nfc_coin1 = (nfc_coins_left != 4'd0) && (nfc_timer < 24'd1350000);
+    wire nfc_coin1 = (nfc_coins_left != 4'd0) && (nfc_timer < 23'd1350000);
 
     // Synchronize the debounced controls before use by the HDMI and core clocks.
     reg [5:0] controls_27m;
@@ -255,12 +248,7 @@ module galaga_tn9k_top #(
             video_clk_raw   <= 1'b0;
             cpu_clk_raw     <= 1'b0;
         end else if (!galaga_sync_run) begin
-            if (pixel_x == 12'd0 && pixel_y == 11'd20) begin
-                galaga_sync_run <= 1'b1;
-                nco_acc         <= 12'd0;
-                video_clk_raw   <= 1'b0;
-                cpu_clk_raw     <= 1'b0;
-            end
+            galaga_sync_run <= pixel_x == 12'd0 && pixel_y == 11'd20;
         end else begin
             if (nco_acc >= NCO_WRAP) begin
                 nco_acc       <= nco_acc - NCO_WRAP;
@@ -307,9 +295,6 @@ module galaga_tn9k_top #(
         .cpu_clk(galaga_cpu_clk),
         .video_clk(galaga_video_clk),
         .reset_n(galaga_reset_n),
-        // DIP banks from real switches, latched at reset (see DIP block above);
-        // defaults with all switches as shipped: attract sound on, 3 lives,
-        // medium difficulty
         .dip_a(dip_a_l),
         .dip_b(dip_b_l),
         .coin1(ctrl_coin1),

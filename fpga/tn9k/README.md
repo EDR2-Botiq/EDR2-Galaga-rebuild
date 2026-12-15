@@ -4,24 +4,34 @@ Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former
 
 ## Architecture
 
-- **Core (`rtl/galaga_core.sv`)**: Triple-Z80 CPU board (`galaga_cpu_board`), Namco 06xx/51xx/54xx custom I/O & SFX (`galaga_io_06xx` + full Fujitsu `MB8844` 4-bit MCU soft-core in `mb8844.sv` executing `54xx.bin` + 3 parallel MFB bandpass biquad filters in `galaga_54xx.sv`), 3-channel WSG + DSP IIR audio (`galaga_sound`), and tilemap/64-sprite/starfield video renderer (`galaga_video` with authentic Namco 05xx 16-bit LFSR starfield and single-BSRAM line-tagged sprite line buffer).
-- **Frame-locked line buffer (`rtl/galaga_linebuffer.sv`)** uses four BSRAM blocks for 16 lines. The frame-locked clock produces 101,376 core video clocks (6.08256 MHz) for every 1,237,500 HDMI pixel clocks. Starting the core at HDMI line 20 lets the producer stay ahead of the 3× viewport throughout each frame.
+- **Core (`rtl/galaga_core.sv`)** combines three Z80s, Namco 06xx/51xx I/O, a three-voice WSG and a tilemap, sprite and starfield renderer. The 54xx sound processor runs `54xx.bin` on the MB8844. Its three bandpass filters share one arithmetic datapath. They sample all DACs together, process one channel per clock and finish before the next mixer update.
+- **Frame-locked line buffer (`rtl/galaga_linebuffer.sv`)** stores 16 rows in three BSRAM banks covering columns 0–127, 128–255 and 256–287. The core runs for 101,376 video clocks (6.08256 MHz) per 1,237,500 HDMI pixel clocks. Starting the core at HDMI line 20 keeps writes ahead of the 3× viewport throughout each frame.
 - **HDMI output (`boards/tn9k/tn9k_hdmi_output.sv`)** targets 1280×720 at 60 Hz (CTA VIC 4) with a 3× rotated viewport (864×672, starting at `(208, 24)`) and 48 kHz 16-bit stereo PCM. The `rPLL` generates 371.25 MHz for `OSER10` and `CLKDIV /5` supplies the 74.25 MHz pixel clock. This is 742.5 Mb/s per TMDS lane. Gowin lists 650 Mb/s as the stable DVI rate for the C6/I5 speed grade, so monitor compatibility requires a bench check. [Gowin DVI TX/RX guide](https://www.gowinsemi.com/upload/database_doc/2720/document/69cab0e35c660.pdf#page=22)
 - **Controls & cabinet I/O (top-level)**: debounced active-low inputs (L/R/fire, START 1P, coin, NFC tap pulse), onboard S2 = auto coin+start / S1 = soft reset. Physical DIP banks, 3-position VOL switch, and START 2P are **currently disabled** (pins reserved): the RTL hardwires factory defaults (**1 coin 1 play**, `dip_b = 8'h97`, `dip_a = 8'hF4`; set `dip_b_l = 8'h90` for Free Play) and MEDIUM volume; audio rides the HDMI stream directly (48 kHz stereo PCM to the HDMI LCD monitor; no I2S output).
 
 ## Resource Utilization (`GW1NR-LV9QN88PC6/I5`)
 
-Verified with Gowin EDA `V1.9.12.04` (2026-12-15):
+Gowin EDA `V1.9.12.04` reported the following utilization for 720p60 on 2026-12-16.
 
 | Resource | Used | Available | Utilization |
 |---|---:|---:|---:|
-| Logic (LUT/ALU/SSRAM) | 7,485 | 8,640 | 87% |
-| Registers | 2,205 | 6,693 | 33% |
-| BSRAM (18 Kb) | 26 | 26 | 100% |
-| DSP | 8.75 | 10 | 88% |
+| Logic (LUT/ALU/SSRAM) | 7,468 | 8,640 | 87% |
+| Registers | 2,292 | 6,693 | 35% |
+| BSRAM (18 Kb) | 25 | 26 | 97% |
+| DSP | 3.75 | 10 | 38% |
 | rPLL | 1 | 2 | 50% |
 
-Gowin reports **0 setup violations and 0 hold violations**, with a pixel-clock Fmax of 75.356 MHz against the 74.25 MHz target. Physical HDMI output remains unverified.
+Gowin reports **0 setup violations and 0 hold violations**, with a pixel-clock Fmax of 94.676 MHz against the 74.25 MHz target. Physical HDMI output remains unverified.
+
+### Audio regression test
+
+From `fpga/tn9k`, run this ROM-free check with Icarus Verilog to verify that all three DACs sample together and the shared filters finish before the mixer reads them.
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null
+iverilog -g2012 -s galaga_audio_tb -o build/galaga_audio_tb.vvp -f rtl/galaga_core.f sim/galaga_audio_tb.sv
+vvp build/galaga_audio_tb.vvp
+```
 
 ## Tang Nano 9K Pinout
 

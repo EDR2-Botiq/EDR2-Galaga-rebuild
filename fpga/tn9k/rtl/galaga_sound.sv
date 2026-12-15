@@ -1,5 +1,5 @@
 // Namco 3-channel Waveform Sound Generator (WSG) + 54xx SFX mixer for Galaga.
-// Clocked at cpu_clk (3.072 MHz); updates phase accumulators at 96 kHz (cpu_clk / 32).
+// Updates phase accumulators at cpu_clk / 32.
 module galaga_sound #(
     parameter SOUND_PROM = ""
 ) (
@@ -12,7 +12,7 @@ module galaga_sound #(
     output reg  signed [15:0] audio_pcm
 );
     // 256 x 8-bit waveform PROM (lower 4 bits used: 8 waveforms x 32 samples)
-    // Kept in LUT-ROM to preserve BSRAM headroom on GW5A-25.
+    // Kept in LUT-ROM to preserve BSRAM headroom.
     (* syn_romstyle = "logic" *) reg [7:0] wave_prom [0:255];
     initial begin
         if (SOUND_PROM != "") $readmemh(SOUND_PROM, wave_prom);
@@ -69,7 +69,7 @@ module galaga_sound #(
     // Time-multiplexed combinational PROM lookup (LUT-ROM, saves 1 BSRAM) + shared DSP MAC
     reg [7:0]         prom_addr;
     reg [3:0]         cur_vol;
-    reg signed [10:0] wsg_acc;
+    reg signed [9:0]  wsg_acc;
 
     always @* begin
         case (sample_div[1:0])
@@ -85,18 +85,13 @@ module galaga_sound #(
     wire signed [4:0] cur_vol_s     = {1'b0, cur_vol};
     (* syn_multstyle = "dsp" *) wire signed [9:0] voice_prod = sample_signed * cur_vol_s;
 
-    // 1-pole IIR low-pass smoothing filter on WSG only (y[n] = (3*y[n-1] + x[n]) / 4),
-    // then sum with already-bandpass-filtered 54xx SFX and saturate to 16-bit signed.
-    reg  signed [15:0] wsg_filt;
-    wire signed [15:0] wsg_scaled = {wsg_acc, 5'd0};
-    (* syn_multstyle = "dsp" *) wire signed [17:0] filt_prev = wsg_filt * 3'sd3;
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire signed [17:0] filt_next = filt_prev + {{2{wsg_scaled[15]}}, wsg_scaled};
-    /* verilator lint_on UNUSEDSIGNAL */
-    wire signed [16:0] pcm_sum   = {wsg_filt[15], wsg_filt} + {{3{sfx_audio[11]}}, sfx_audio, 2'd0};
-    wire signed [15:0] pcm_sat   = (pcm_sum > 17'sd32767)  ?  16'sd32767 :
-                                   (pcm_sum < -17'sd32768) ? -16'sd32768 :
-                                   pcm_sum[15:0];
+    // Three voices at [-8,7] * [0,15] sum to [-360,315]. After scaling
+    // and smoothing, WSG stays in [-11520,10080]. Even with 12-bit SFX
+    // at 4x gain the mix fits signed 16 bits.
+    reg signed [15:0] wsg_filt;
+    wire signed [15:0] wsg_scaled = {wsg_acc[9], wsg_acc, 5'd0};
+    wire signed [15:0] filt_delta = wsg_scaled - wsg_filt;
+    wire signed [15:0] sfx_scaled = {{2{sfx_audio[11]}}, sfx_audio, 2'd0};
 
     always @(posedge cpu_clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -104,7 +99,7 @@ module galaga_sound #(
             acc0       <= 20'd0;
             acc1       <= 20'd0;
             acc2       <= 20'd0;
-            wsg_acc    <= 11'sd0;
+            wsg_acc    <= 10'sd0;
             wsg_filt   <= 16'sd0;
             audio_pcm  <= 16'sd0;
         end else begin
@@ -115,16 +110,17 @@ module galaga_sound #(
                     acc0    <= acc0 + freq0;
                     acc1    <= acc1 + {freq1, 4'd0};
                     acc2    <= acc2 + {freq2, 4'd0};
-                    wsg_acc <= 11'sd0;
+                    wsg_acc <= 10'sd0;
                 end
                 5'd1, 5'd2, 5'd3: begin
-                    wsg_acc <= wsg_acc + {{1{voice_prod[9]}}, voice_prod};
+                    wsg_acc <= wsg_acc + voice_prod;
                 end
                 5'd4: begin
-                    wsg_filt <= filt_next[17:2];
+                    // Equivalent to floor((3 * previous + sample) / 4).
+                    wsg_filt <= wsg_filt + (filt_delta >>> 2);
                 end
                 5'd5: begin
-                    audio_pcm <= pcm_sat;
+                    audio_pcm <= wsg_filt + sfx_scaled;
                 end
                 default: ;
             endcase

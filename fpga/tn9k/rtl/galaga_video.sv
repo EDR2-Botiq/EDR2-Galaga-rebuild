@@ -45,17 +45,15 @@ module galaga_video #(
     wire star_enable = video_latch[5];
 
     // Derive 0..383 pixel counter synced to raster_pair (0..191)
-    reg [7:0] raster_pair_d;
+    reg       pair_nonzero_d;
     reg [8:0] h_cnt;
     always @(posedge video_clk or negedge reset_n) begin
         if (!reset_n) begin
-            raster_pair_d <= 8'd0;
-            h_cnt         <= 9'd0;
+            pair_nonzero_d <= 1'b0;
+            h_cnt          <= 9'd0;
         end else begin
-            raster_pair_d <= raster_pair;
-            if (raster_pair == 8'd0 && raster_pair_d != 8'd0)
-                h_cnt <= 9'd0;
-            else if (h_cnt == 9'd383)
+            pair_nonzero_d <= raster_pair != 8'd0;
+            if ((raster_pair == 8'd0 && pair_nonzero_d) || h_cnt == 9'd383)
                 h_cnt <= 9'd0;
             else
                 h_cnt <= h_cnt + 9'd1;
@@ -126,8 +124,7 @@ module galaga_video #(
         SP_REQ_SXLO  = 4'd6,
         SP_REQ_SXHI  = 4'd7,
         SP_WAIT_SXHI = 4'd8,
-        SP_DRAW      = 4'd9,
-        SP_DONE      = 4'd10;
+        SP_DRAW      = 4'd9;
 
     reg [3:0]  sp_state;
     reg [5:0]  sp_idx;
@@ -138,7 +135,7 @@ module galaga_video #(
     reg [7:0]  sp_sx_lo;
     reg [1:0]  sp_sx_hi;
     reg [4:0]  sp_dy;
-    reg [5:0]  sp_sub_x;
+    reg [4:0]  sp_sub_x;
     reg        sp_ram_valid;
     reg [3:0]  sp_ram_dest;
 
@@ -151,17 +148,15 @@ module galaga_video #(
     wire       sp_chk_sizey = video_ram_data[3];
     wire [7:0] eval_y       = flip_screen ? (8'd223 - next_y) : next_y;
 
-    wire [7:0]        sp_sy_pre0    = 8'd1 - video_ram_data;
-    wire [7:0]        sp_sy_pre1    = 8'd241 - video_ram_data;
-    wire signed [9:0] sp_dy_pre0    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre0}) - 10'sd32);
-    wire signed [9:0] sp_dy_pre1    = $signed({2'b00, eval_y}) - ($signed({2'b00, sp_sy_pre1}) - 10'sd32);
-    wire              sp_sy_could_vis = ((sp_dy_pre0 >= 10'sd0) && (sp_dy_pre0 < 10'sd16)) ||
-                                        ((sp_dy_pre1 >= 10'sd0) && (sp_dy_pre1 < 10'sd32));
-
-    wire [7:0] sp_sy_calc   = (sp_chk_sizey ? 8'd241 : 8'd1) - sp_sy_raw;
-    wire signed [9:0]  sp_sy_pos = $signed({2'b00, sp_sy_calc}) - 10'sd32;
-    wire signed [9:0]  sp_dy_s   = $signed({2'b00, eval_y}) - sp_sy_pos;
-    wire               sp_vis    = (sp_dy_s >= 10'sd0) && (sp_dy_s < (sp_chk_sizey ? 10'sd32 : 10'sd16));
+    // The 16-row sprite covers the bottom half of the 32-row candidate.
+    // For visible eval_y (0..223), eval_y + 32 ranges from 32 to 255.
+    // A negative row difference wraps to at least 33, outside both sizes.
+    // Re-evaluate with the current flip latch when the flags arrive.
+    wire [7:0] row_offset = eval_y + 8'd47; // +32 - 241 mod 256
+    wire [7:0] candidate_row = row_offset + video_ram_data;
+    wire [7:0] sp_tall_row = row_offset + sp_sy_raw;
+    wire sp_sy_could_vis = candidate_row < 8'd32;
+    wire sp_vis = sp_tall_row < 8'd32 && (sp_chk_sizey || sp_tall_row[4]);
     wire signed [10:0] sp_sx_pos = $signed({1'b0, sp_sx_hi, sp_sx_lo}) - 11'sd40;
 
     // Sprite GFX ROM address for current draw pixel
@@ -334,7 +329,7 @@ module galaga_video #(
             sp_sx_lo         <= 8'd0;
             sp_sx_hi         <= 2'd0;
             sp_dy            <= 5'd0;
-            sp_sub_x         <= 6'd0;
+            sp_sub_x         <= 5'd0;
             sp_ram_valid     <= 1'b0;
             sp_ram_dest      <= SP_IDLE;
             sp_gfx_byte      <= 8'd0;
@@ -413,7 +408,7 @@ module galaga_video #(
             sp_gfx_byte   <= sprite_gfx[sp_gfx_addr];
             sp_bit_idx_d1 <= sp_bit_idx;
             sp_color_d1   <= sp_color;
-            sp_draw_x_d1  <= sp_sx_pos + $signed({5'd0, sp_sub_x});
+            sp_draw_x_d1  <= sp_sx_pos + $signed({6'd0, sp_sub_x});
 
             // Start sprite evaluation for next_y at h_cnt == 0
             if (h_cnt == 9'd0) begin
@@ -421,14 +416,14 @@ module galaga_video #(
                 if (next_line_visible)
                     sp_state <= SP_REQ_SY;
                 else
-                    sp_state <= SP_DONE;
+                    sp_state <= SP_IDLE;
             end else begin
                 case (sp_state)
                     SP_REQ_SY:    if (!tile_ram_busy) sp_state <= SP_REQ_FLAGS;
                     SP_REQ_FLAGS: begin
                         if (sp_ram_valid && (sp_ram_dest == SP_REQ_SY) && !sp_sy_could_vis) begin
                             if (sp_idx == 6'd63) begin
-                                sp_state <= SP_DONE;
+                                sp_state <= SP_IDLE;
                             end else begin
                                 sp_idx   <= sp_idx + 6'd1;
                                 sp_state <= SP_REQ_SY;
@@ -441,10 +436,10 @@ module galaga_video #(
                         // Evaluate visibility on the same cycle sp_flags latches from sp_ram_valid
                         if (sp_ram_valid && (sp_ram_dest == SP_REQ_FLAGS)) begin
                             if (sp_vis) begin
-                                sp_dy    <= sp_dy_s[4:0];
+                                sp_dy    <= {sp_chk_sizey && sp_tall_row[4], sp_tall_row[3:0]};
                                 sp_state <= SP_REQ_CODE;
                             end else if (sp_idx == 6'd63) begin
-                                sp_state <= SP_DONE;
+                                sp_state <= SP_IDLE;
                             end else begin
                                 sp_idx   <= sp_idx + 6'd1;
                                 sp_state <= SP_REQ_SY;
@@ -456,22 +451,22 @@ module galaga_video #(
                     SP_REQ_SXLO:  if (!tile_ram_busy) sp_state <= SP_REQ_SXHI;
                     SP_REQ_SXHI:  if (!tile_ram_busy) sp_state <= SP_WAIT_SXHI;
                     SP_WAIT_SXHI: begin
-                        sp_sub_x <= 6'd0;
+                        sp_sub_x <= 5'd0;
                         sp_state <= SP_DRAW;
                     end
                     SP_DRAW: begin
-                        if (sp_sub_x == (sp_sizex ? 6'd31 : 6'd15)) begin
+                        if (sp_sub_x == (sp_sizex ? 5'd31 : 5'd15)) begin
                             if (sp_idx == 6'd63)
-                                sp_state <= SP_DONE;
+                                sp_state <= SP_IDLE;
                             else begin
                                 sp_idx   <= sp_idx + 6'd1;
                                 sp_state <= SP_REQ_SY;
                             end
                         end else begin
-                            sp_sub_x <= sp_sub_x + 6'd1;
+                            sp_sub_x <= sp_sub_x + 5'd1;
                         end
                     end
-                    default: ; // SP_IDLE, SP_DONE
+                    default: ; // SP_IDLE
                 endcase
             end
         end

@@ -25,26 +25,25 @@ Order matters: video path first (visible progress), then CPU, then sound.
   plus both SRAM and Embedded Flash programming (`programmer.exe` and
   `programmer_cli.exe` via `.agents/skills/tn9k-flashing/scripts/Flash-Tn9k.ps1`)
   verified end-to-end on our Tang Nano 9K (`0x1100481B`, 2026-12-15)
-- [x] **3.2 Clocks** — prototype: one rPLL 27 -> 135 MHz TMDS; video 6.0765 MHz /
-  CPU 3.038 MHz via NCO locked to the 59.94 Hz HDMI frame (`fpga/tn9k`).
-  Timing verified clean in Gowin `V1.9.12.04` (2026-12-15: 0 setup/hold violations)
-- [x] **3.3 HDMI frame** — outputs `720x480p59.94` with a 2x rotated `576x448`
-  viewport directly to the standalone HDMI LCD monitor (pre-rotated portrait
-  layout drawn on screen)
+- [x] **3.2 Clocks** — one rPLL converts 27 MHz to 371.25 MHz for TMDS.
+  The 6.08256 MHz video and 3.04128 MHz CPU clocks lock to the 60 Hz HDMI frame.
+  [Gowin timing and resource results](../fpga/tn9k/README.md#resource-utilization-gw1nr-lv9qn88pc6i5)
+- [x] **3.3 HDMI frame** — the `720p` branch targets `1280×720p60` with a centered
+  3× rotated `864×672` viewport. Monitor verification is pending.
 - [x] **3.4 Z80 integration** (prototype: 3x TV80, `galaga_cpu_board.sv`; sim TBs in `fpga/tn9k/sim`) — — pick core (TV80/T80-class Verilog), instantiate
   3x, MAME memory map (galaga_map: ROM at 0x0000, videoram 0x8000, work RAM
   0x8800/9000/9800, I/O 0x7000), shared-bus arbitration for the 3-CPU design
-- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 4-line ring buffer + single-BSRAM line-tagged sprite buffer + Namco 05xx 16-bit LFSR starfield; MAME screenshot comparison still open) — — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
+- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 16-line ring buffer + single-BSRAM line-tagged sprite buffer + Namco 05xx 16-bit LFSR starfield) — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
   1-scanline delay), color PROM palette + LUT lookup, starfield per 05xx
   behavior. Accept: matches MAME screenshots on known frames
 - [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
-  (`tools/Prepare-GalagaRoms.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
+  (`tools/RomImages.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
   loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
 - [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; S2 = auto coin+start, S1 = soft reset; NFC tap pulse on pin 36 with `NFC_COINS_PER_TAP` coins per tap, no auto start; **1 coin 1 play** `dip_b = 8'h97`, `dip_a = 8'hF4` hardwired while physical DIP/VOL/START 2P pins are reserved in `galaga.cst`) — 51xx register-level re-implementation reading carrier
   GPIO (pull-ups + debounce); DIP setting configurable for NFC / Free Play deployment
 - [x] **3.8 Sound** — 3-voice WSG + full Namco 54xx SFX: Fujitsu MB8844 4-bit MCU
-  soft-core in `mb8844.sv` executing `54xx.bin` + 3 parallel MFB bandpass
-  biquad filters in `galaga_54xx.sv` -> **HDMI 48 kHz stereo PCM audio** directly
+  soft-core in `mb8844.sv` executing `54xx.bin` + 3 MFB bandpass filters sharing
+  one datapath in `galaga_54xx.sv` -> **HDMI 48 kHz stereo PCM audio** directly
   to the HDMI LCD monitor (I2S / PCM5102 and LVDS driver-board audio removed)
 - [ ] **3.9 Playable milestone** — attract mode + full game on desk bench
   (carrier + panel, before cab)

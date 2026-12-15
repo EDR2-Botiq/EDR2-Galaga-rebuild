@@ -176,10 +176,10 @@ module galaga_tn9k_top #(
     //   NOTE: port names follow the FPGA core, not the original board silk:
     //   dip_a = original DIPSW B, dip_b = original DIPSW A.
     //   dip_a = 8'hF4 (B: Medium, attract sound on, normal, upright)
-    //   dip_b = 8'h97 (A: 1 coin 1 play, bonus 20K/70K, 3 fighters)
+    //   dip_b = 8'h90 (A: FREE PLAY, bonus 20K/70K, 3 fighters)
     // -------------------------------------------------------------------------
     wire [7:0] dip_a_l = 8'hF4;
-    wire [7:0] dip_b_l = 8'h97;
+    wire [7:0] dip_b_l = 8'h90;   // coinage switches 1-3 off = free play
 
     // -------------------------------------------------------------------------
     // Frame-Locked Galaga Clock Generation (exact 512/2275 of 27 MHz)

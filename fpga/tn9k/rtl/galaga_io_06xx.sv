@@ -13,6 +13,7 @@ module galaga_io_06xx (
     output reg         io_nmi_n,
 
     // Active-high player / cabinet inputs
+    input  wire        dip_free_play, // DIP coinage = free play (also forces free play)
     input  wire        coin1,
     input  wire        coin2,
     input  wire        start1,
@@ -43,6 +44,7 @@ module galaga_io_06xx (
     reg        credit_mode;
     reg        remap_joy;
     reg [2:0]  coin_args_left;
+    reg        free_play;     // game programmed 0 coins/credit: start needs no coin
     reg [3:0]  coin1_coins;
     reg [3:0]  coin1_credits;
     reg [3:0]  coin1_acc;
@@ -122,6 +124,7 @@ module galaga_io_06xx (
             credit_mode    <= 1'b0;
             remap_joy      <= 1'b1;
             coin_args_left <= 3'd0;
+            free_play      <= 1'b0;
             coin1_coins    <= 4'd1;
             coin1_credits  <= 4'd1;
             coin1_acc      <= 4'd0;
@@ -188,6 +191,11 @@ module galaga_io_06xx (
                 end
             end
 
+            // Free play: the main CPU reads the 51xx credit byte and treats the
+            // BCD value 0xA0 (100) as FREE PLAY. Pin credits at 100 so every
+            // credit-mode read returns 0xA0, matching the arcade 51xx.
+            if ((free_play || dip_free_play) && credits < 7'd100) credits <= 7'd100;
+
             // 06xx NMI pulse & timer
             if (nmi_pulse != 5'd0) begin
                 nmi_pulse <= nmi_pulse - 5'd1;
@@ -220,6 +228,7 @@ module galaga_io_06xx (
                 end else if (chip_51xx && !dir_read) begin
                     if (coin_args_left != 3'd0) begin
                         coin_args_left <= coin_args_left - 3'd1;
+                        if (coin_args_left == 3'd4) free_play     <= (io_write_data[3:0] == 4'd0);
                         if (coin_args_left == 3'd4) coin1_coins   <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
                         if (coin_args_left == 3'd3) coin1_credits <= (io_write_data[3:0] == 4'd0) ? 4'd1 : io_write_data[3:0];
                     end else begin

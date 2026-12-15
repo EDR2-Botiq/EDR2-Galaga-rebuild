@@ -104,6 +104,7 @@ module galaga_core #(
         .io_write_data(io_write_data),
         .io_read_data(io_read_data),
         .io_nmi_n(io_nmi_n),
+        .dip_free_play(dip_b[2:0] == 3'd0),
         .coin1(coin1),
         .coin2(coin2),
         .start1(start1),

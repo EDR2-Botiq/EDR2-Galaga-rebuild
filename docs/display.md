@@ -4,6 +4,8 @@
 
 Bench testing showed that the stock **AUO M170ETN01.1 LVDS panel + HDMI→LVDS driver board kit is not working** (along with the driver-board audio extraction path). The rebuild now uses a **standalone HDMI LCD monitor** receiving `720×480p59.94` video (2× pre-rotated `576×448` portrait viewport inside a landscape frame) and `48 kHz` 16-bit stereo PCM **HDMI audio** directly from the Tang Nano 9K.
 
+The `720p` branch targets `1280×720p60` with a centered, 3× pre-rotated `864×672` viewport and the same `48 kHz` HDMI audio. See the [Tang Nano 9K build notes](../fpga/tn9k/README.md) for the higher TMDS clock and board verification status.
+
 - No HDMI→LVDS scaler board is used.
 - No separate audio DAC (I2S / PCM5102) or driver-board audio extraction is used — audio goes directly to the HDMI LCD monitor.
 

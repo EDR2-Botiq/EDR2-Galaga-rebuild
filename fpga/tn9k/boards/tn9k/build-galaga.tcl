@@ -12,7 +12,7 @@ if {[catch {
         add_file [file join $tv80_dir $source]
     }
 
-    # Galaga RTL core (with 4-line ring buffer instead of full framebuffer)
+    # Galaga RTL core with a line ring buffer
     foreach source {
         galaga_cpu_board.sv
         mb8844.sv

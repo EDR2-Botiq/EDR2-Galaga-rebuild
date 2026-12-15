@@ -1,5 +1,5 @@
-// Tang Nano 9K (GW1NR-LV9QN88PC6/I5) 720x480p59.94 HDMI transmitter with 48 kHz PCM audio.
-// Uses a single rPLL (27 MHz -> 135 MHz serial_clk) + CLKDIV (/5 -> 27 MHz pixel_clk)
+// Tang Nano 9K (GW1NR-LV9QN88PC6/I5) 1280x720p60 HDMI transmitter with 48 kHz PCM audio.
+// Uses a single rPLL (27 MHz -> 371.25 MHz serial_clk) + CLKDIV (/5 -> 74.25 MHz pixel_clk)
 // and OSER10 + ELVDS_OBUF on the onboard HDMI connector.
 module tn9k_hdmi_output (
     input  wire        clk,                 // 27 MHz onboard crystal
@@ -8,7 +8,7 @@ module tn9k_hdmi_output (
     input  wire        audio_sample_valid,
     input  wire [15:0] audio_left,
     input  wire [15:0] audio_right,
-    output wire        pixel_clk,           // 27 MHz pixel clock
+    output wire        pixel_clk,           // 74.25 MHz pixel clock
     output wire        video_reset,         // active-high synchronous to pixel_clk
     output wire [11:0] pixel_x,
     output wire [10:0] pixel_y,
@@ -24,15 +24,15 @@ module tn9k_hdmi_output (
     wire [3:0]  serial_lane;
     wire [9:0]  lane_word  [3:0];
 
-    // 27 MHz * 5 = 135 MHz serial clock (VCO = 540 MHz)
+    // 27 MHz * 55 / 4 = 371.25 MHz serial clock (VCO = 742.5 MHz)
     rPLL #(
         .FCLKIN("27"),
         .DYN_IDIV_SEL("false"),
-        .IDIV_SEL(0),
+        .IDIV_SEL(3),
         .DYN_FBDIV_SEL("false"),
-        .FBDIV_SEL(4),
+        .FBDIV_SEL(54),
         .DYN_ODIV_SEL("false"),
-        .ODIV_SEL(4),
+        .ODIV_SEL(2),
         .PSDA_SEL("0000"),
         .DYN_DA_EN("true"),
         .DUTYDA_SEL("1000"),
@@ -90,10 +90,10 @@ module tn9k_hdmi_output (
     assign stereo_pcm[0] = audio_left;
     assign stereo_pcm[1] = audio_right;
 
-    // VIC 2: 720x480p59.94 (4:3) with 48 kHz 16-bit stereo PCM
+    // VIC 4: 1280x720p60 (16:9) with 48 kHz 16-bit stereo PCM
     hdmi #(
-        .VIDEO_ID_CODE(2),
-        .VIDEO_REFRESH_RATE(59.94),
+        .VIDEO_ID_CODE(4),
+        .VIDEO_REFRESH_RATE(60.0),
         .BIT_WIDTH(12),
         .BIT_HEIGHT(11),
         .AUDIO_RATE(48000),

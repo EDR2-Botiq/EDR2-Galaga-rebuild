@@ -16,94 +16,64 @@ module tmds_channel
     output logic [9:0] tmds
 );
 
-// First reduce bit transitions in each byte. Then choose whether to
-// invert that result to keep the running count of ones and zeros balanced.
-// See Section 5.4.4.1
-// Below is a direct implementation of Figure 5-7, using the same variable names.
+function automatic [3:0] ones_in_byte(input logic [7:0] value);
+    logic [2:0] low, high;
+    begin
+        low  = ({1'b0, value[0]} + {1'b0, value[1]}) + ({1'b0, value[2]} + {1'b0, value[3]});
+        high = ({1'b0, value[4]} + {1'b0, value[5]}) + ({1'b0, value[6]} + {1'b0, value[7]});
+        ones_in_byte = {1'b0, low} + {1'b0, high};
+    end
+endfunction
 
-logic signed [4:0] acc = 5'sd0;
+// Reduce transitions, then count the resulting bits in a separate cycle.
+wire [3:0] input_ones = ones_in_byte(video_data);
+wire use_xnor = input_ones > 4 || (input_ones == 4 && !video_data[0]);
+logic [8:0] transition_word, qm_stage1, qm_stage2;
+logic [2:0] mode_stage1 = 3'd0, mode_stage2 = 3'd0;
+logic [1:0] control_stage1, control_stage2;
+logic [3:0] island_stage1, island_stage2;
+logic balance_zero, balance_negative;
+logic signed [3:0] delta_inverted, delta_normal;
 
-logic [8:0] q_m;
-logic [9:0] q_out;
-logic [9:0] video_coding;
-assign video_coding = q_out;
-
-logic [3:0] N1D;
-logic signed [4:0] N1q_m07;
-logic signed [4:0] N0q_m07;
-always_comb
-begin
-    N1D = video_data[0] + video_data[1] + video_data[2] + video_data[3] + video_data[4] + video_data[5] + video_data[6] + video_data[7];
-    case(q_m[0] + q_m[1] + q_m[2] + q_m[3] + q_m[4] + q_m[5] + q_m[6] + q_m[7])
-        4'b0000: N1q_m07 = 5'sd0;
-        4'b0001: N1q_m07 = 5'sd1;
-        4'b0010: N1q_m07 = 5'sd2;
-        4'b0011: N1q_m07 = 5'sd3;
-        4'b0100: N1q_m07 = 5'sd4;
-        4'b0101: N1q_m07 = 5'sd5;
-        4'b0110: N1q_m07 = 5'sd6;
-        4'b0111: N1q_m07 = 5'sd7;
-        4'b1000: N1q_m07 = 5'sd8;
-        default: N1q_m07 = 5'sd0;
-    endcase
-    N0q_m07 = 5'sd8 - N1q_m07;
+assign transition_word[8] = !use_xnor;
+for (genvar bit_index = 0; bit_index < 8; bit_index++) begin : prefix
+    // XNOR complements the odd prefix positions only.
+    assign transition_word[bit_index] = (^video_data[bit_index:0]) ^ (use_xnor && (bit_index % 2 != 0));
 end
 
-logic signed [4:0] acc_add;
+wire [3:0] encoded_ones = ones_in_byte(qm_stage1[7:0]);
 
-integer i;
+always_ff @(posedge clk_pixel) begin
+    qm_stage1 <= transition_word;
+    mode_stage1 <= mode;
+    control_stage1 <= control_data;
+    island_stage1 <= data_island_data;
 
-always_comb
-begin
-    if (N1D > 4'd4 || (N1D == 4'd4 && video_data[0] == 1'd0))
-    begin
-        q_m[0] = video_data[0];
-        for(i = 0; i < 7; i++)
-            q_m[i + 1] = q_m[i] ~^ video_data[i + 1];
-        q_m[8] = 1'b0;
-    end
-    else
-    begin
-        q_m[0] = video_data[0];
-        for(i = 0; i < 7; i++)
-            q_m[i + 1] = q_m[i] ^ video_data[i + 1];
-        q_m[8] = 1'b1;
-    end
-    if (acc == 5'sd0 || (N1q_m07 == N0q_m07))
-    begin
-        if (q_m[8])
-        begin
-            acc_add = N1q_m07 - N0q_m07;
-            q_out = {~q_m[8], q_m[8], q_m[7:0]};
-        end
-        else
-        begin
-            acc_add = N0q_m07 - N1q_m07;
-            q_out = {~q_m[8], q_m[8], ~q_m[7:0]};
-        end
-    end
-    else
-    begin
-        if ((acc > 5'sd0 && N1q_m07 > N0q_m07) || (acc < 5'sd0 && N1q_m07 < N0q_m07))
-        begin
-            q_out = {1'b1, q_m[8], ~q_m[7:0]};
-            acc_add = (N0q_m07 - N1q_m07) + (q_m[8] ? 5'sd2 : 5'sd0);
-        end
-        else
-        begin
-            q_out = {1'b0, q_m[8], q_m[7:0]};
-            acc_add = (N1q_m07 - N0q_m07) - (~q_m[8] ? 5'sd2 : 5'sd0);
-        end
-    end
+    qm_stage2 <= qm_stage1;
+    mode_stage2 <= mode_stage1;
+    control_stage2 <= control_stage1;
+    island_stage2 <= island_stage1;
+    balance_zero <= encoded_ones == 4;
+    balance_negative <= encoded_ones < 4;
+    // Running disparity is measured in pairs of bits.
+    delta_inverted <= 4'sd4 - $signed(encoded_ones) + $signed({3'b0, qm_stage1[8]});
+    delta_normal <= $signed(encoded_ones) - 4'sd4 - $signed({3'b0, !qm_stage1[8]});
 end
 
-always_ff @(posedge clk_pixel) acc <= mode != 3'd1 ? 5'sd0 : acc + acc_add;
+logic signed [3:0] disparity = 4'sd0;
+wire invert_word = (disparity == 0 || balance_zero) ? !qm_stage2[8] :
+                   (disparity[3] == balance_negative);
+wire [9:0] video_coding = {invert_word, qm_stage2[8], qm_stage2[7:0] ^ {8{invert_word}}};
+
+always_ff @(posedge clk_pixel)
+    disparity <= mode_stage2 != 3'd1 ? 4'sd0 :
+                 (invert_word ? disparity + delta_inverted : disparity + delta_normal);
 
 // See Section 5.4.2
 logic [9:0] control_coding;
 always_comb
 begin
-    unique case(control_data)
+    unique case(control_stage2)
         2'b00: control_coding = 10'b1101010100;
         2'b01: control_coding = 10'b0010101011;
         2'b10: control_coding = 10'b0101010100;
@@ -115,7 +85,7 @@ end
 logic [9:0] terc4_coding;
 always_comb
 begin
-    unique case(data_island_data)
+    unique case(island_stage2)
         4'b0000 : terc4_coding = 10'b1010011100;
         4'b0001 : terc4_coding = 10'b1001100011;
         4'b0010 : terc4_coding = 10'b1011100100;
@@ -150,16 +120,16 @@ generate
     if (CN == 1 || CN == 2)
         assign data_guard_band = 10'b0100110011;
     else
-        assign data_guard_band = control_data == 2'b00 ? 10'b1010001110
-            : control_data == 2'b01 ? 10'b1001110001
-            : control_data == 2'b10 ? 10'b0101100011
+        assign data_guard_band = control_stage2 == 2'b00 ? 10'b1010001110
+            : control_stage2 == 2'b01 ? 10'b1001110001
+            : control_stage2 == 2'b10 ? 10'b0101100011
             : 10'b1011000011;
 endgenerate
 
 // Select the 10-bit symbol for video, control, a data island, or a guard band.
 always @(posedge clk_pixel)
 begin
-    case (mode)
+    case (mode_stage2)
         3'd0: tmds <= control_coding;
         3'd1: tmds <= video_coding;
         3'd2: tmds <= video_guard_band;

@@ -47,7 +47,7 @@ Note: the org already hosts `TN9K_HDMI` (SystemVerilog) and `TN9K_Invaders`
 |-------|------|--------|
 | 1. Identify the machine | Cabinet type, manufacturer, board set, ROM set | **Done — Arcade1Up Galaga cabinet, 2018 (see docs/findings.md)** |
 | 2. Display | Switched from non-working AUO M170ETN01.1 LVDS driver board to a standalone **HDMI LCD monitor** (video + HDMI audio) | **Done (docs/display.md)** |
-| 3. FPGA core | Tang Nano 9K: 3x Z80, video, Namco customs (06xx/51xx/54xx, 05xx starfield, WSG), HDMI video + 48 kHz HDMI audio. **Prototype builds & flashes cleanly (`fpga/tn9k`, 720x480p, HDMI audio, SRAM + embedded flash verified)** | In progress |
+| 3. FPGA core | Tang Nano 9K: 3x Z80, video, Namco customs (06xx/51xx/54xx, 05xx starfield, WSG), and HDMI with 48 kHz audio. The `720p` branch targets 1280×720 at 60 Hz. The earlier 480p prototype was verified in SRAM and embedded flash. | In progress |
 | 4. Carrier board | EasyEDA design, JLCPCB fab, trace + assemble | Pending |
 | 5. Cabinet integration | Mounting, wiring, controls, audio, safety review | Pending |
 | 6. Public deployment | Endurance test, artwork, signage, maintenance guide | Pending |

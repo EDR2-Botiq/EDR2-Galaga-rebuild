@@ -36,6 +36,7 @@ if {[catch {
     foreach source {
         tn9k_hdmi_output.sv
         rotated_viewport.sv
+        crt_filter.sv
         galaga_tn9k_top.sv
         galaga.cst
         galaga.sdc

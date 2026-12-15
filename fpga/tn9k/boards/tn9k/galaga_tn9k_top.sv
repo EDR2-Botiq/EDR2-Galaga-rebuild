@@ -321,22 +321,27 @@ module galaga_tn9k_top #(
     // -------------------------------------------------------------------------
     wire        vp_active;
     wire [8:0]  vp_native_x;
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire [7:0]  vp_native_y;
-    /* verilator lint_on UNUSEDSIGNAL */
+    wire [3:0]  vp_read_row;
+    wire        vp_vertical, vp_load, vp_scanline;
     wire [6:0]  fb_rd_code;
     wire [23:0] pal_rgb;
-    reg         vp_active_d, vp_active_dd;
+    reg [2:0]   vp_flags_d, vp_flags_dd;
     reg  [6:0]  pal_code;
 
-    rotated_viewport viewport (
+    // One extra clock for the palette and seven for CRT processing. The
+    // encoder already expects one synchronous read clock after pixel_x.
+    rotated_viewport #(.FETCH_LEAD(8)) viewport (
         .pixel_clk(pixel_clk),
         .video_reset(video_reset),
         .pixel_x(pixel_x),
         .pixel_y(pixel_y),
         .active(vp_active),
         .native_x(vp_native_x),
-        .native_y(vp_native_y)
+        .native_y(),
+        .read_row(vp_read_row),
+        .vertical_tap(vp_vertical),
+        .load_pixel(vp_load),
+        .scanline(vp_scanline)
     );
 
     galaga_linebuffer linebuffer (
@@ -347,7 +352,7 @@ module galaga_tn9k_top #(
         .wr_data(fb_wr_code),
         .rd_clk(pixel_clk),
         .rd_x(vp_native_x),
-        .rd_y(vp_native_y[3:0]),
+        .rd_y(vp_read_row),
         .rd_data(fb_rd_code)
     );
 
@@ -359,12 +364,21 @@ module galaga_tn9k_top #(
     );
 
     always @(posedge pixel_clk) begin
-        vp_active_d <= !video_reset && galaga_sync_run && vp_active;
-        vp_active_dd <= !video_reset && galaga_sync_run && vp_active_d;
+        vp_flags_d <= {vp_active, vp_vertical, vp_load};
+        vp_flags_dd <= vp_flags_d;
         pal_code <= fb_rd_code;
     end
 
-    assign hdmi_rgb = vp_active_dd ? pal_rgb : 24'h000000;
+    crt_filter crt (
+        .pixel_clk(pixel_clk),
+        .reset(video_reset || !galaga_sync_run),
+        .active(vp_flags_dd[2]),
+        .vertical_tap(vp_flags_dd[1]),
+        .load_pixel(vp_flags_dd[0]),
+        .scanline(vp_scanline),
+        .rgb_in(pal_rgb),
+        .rgb_out(hdmi_rgb)
+    );
 
     // -------------------------------------------------------------------------
     // Audio CDC (cpu_clk -> pixel_clk) & 48 kHz HDMI Audio Sample Generator

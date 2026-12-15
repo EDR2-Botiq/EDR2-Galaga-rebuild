@@ -7,6 +7,8 @@ Desktop.ini
 *.tmp
 *.bak
 ~$*
+/debug.log
+/schDrcLog_*.txt
 
 # FPGA tooling (Gowin EDA) build output — keep sources and constraints only
 fpga/impl/

@@ -1,12 +1,15 @@
 [CmdletBinding()]
 param (
-    [string] $RomDirectory = (Join-Path $PSScriptRoot '..\..\ROMS\galaga'),
-    [string] $BuildDirectory = (Join-Path $PSScriptRoot '..\..\build'),
+    [string] $RomDirectory,
+    [string] $BuildDirectory,
     # Path to gw_sh.exe; defaults to $env:GOWIN_SH, else the newest C:\Gowin\Gowin_V*\IDE\bin\gw_sh.exe
     [string] $GowinShell = $env:GOWIN_SH
 )
 
 $ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).ProviderPath
+if (!$RomDirectory) { $RomDirectory = Join-Path $root 'ROMS\galaga' }
+if (!$BuildDirectory) { $BuildDirectory = Join-Path $root 'build' }
 
 if (-not $GowinShell) {
     $GowinShell = Get-ChildItem -Path 'C:\Gowin\Gowin_V*\IDE\bin\gw_sh.exe' -ErrorAction SilentlyContinue |
@@ -18,7 +21,7 @@ if (-not $GowinShell -or -not (Test-Path -LiteralPath $GowinShell -PathType Leaf
 }
 Write-Host "Using Gowin CLI: $GowinShell"
 
-. (Join-Path $PSScriptRoot '..\..\tools\RomImages.ps1')
+. (Join-Path $root 'tools\RomImages.ps1')
 $images = Read-GalagaImages $RomDirectory
 
 $build = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory)
@@ -26,6 +29,11 @@ $build = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath
 # Prepare all Galaga ROM and PROM hex files into a clean Gowin project directory
 $projDir = Join-Path $build 'galaga_tn9k'
 if (Test-Path -LiteralPath $projDir) {
+    $project = Get-Item -LiteralPath $projDir -Force
+    if (!$project.PSIsContainer -or $project.Parent.FullName -ne $build.TrimEnd('\', '/') -or
+        ($project.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Unexpected project directory: $projDir"
+    }
     Remove-Item -LiteralPath $projDir -Recurse -Force
 }
 Write-RomImages $images $projDir

@@ -1,16 +1,16 @@
 # Controls pinout — Arcade1Up Galaga Gen1 deck ribbon (40-pin IDC)
 
 **TRACED** — measured by continuity testing by **Swee Seng, 2026-12-03**.
-Raw field log: `docs/controls-pinout-trace-log.md`. Method: continuity mode,
+Raw field log: [measurements](controls-pinout-trace-log.md). Method: continuity mode,
 power off, probe connector pin -> IDC pin. Worksheet was
-`docs/controls-trace-form.md`.
+[trace worksheet](controls-trace-form.md).
 
 ## Board
 
 - Control-deck PCB silkscreen: **"Galaga / Pac-Man / Space Invader"** — one
   shared board across three cabinet types (explains unused pins)
 - 40-pin IDC header: **CON1** (2 rows of 20)
-- Galaga deck: 2-way joystick + FIRE + 2x START + VOL +/- + OFF/ON + speaker
+- Galaga deck: 2-way joystick + FIRE + 2x START + 3-position VOL + OFF/ON + speaker
 
 ## Traced signals
 
@@ -55,27 +55,9 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
   spray (not WD-40 on plastic), inspect the dust cover and microswitch
   actuators; if it stays sticky, budget a replacement 2-way stick.
 
-## Open items (close these on the bench)
+## Bench follow-up
 
-1. **Pin-1 orientation of CON1** — critical: if flipped, all numbers mirror.
-   Confirm against the ribbon's red stripe / connector triangle mark.
-2. ~~Left vs Right: tilt the stick left/right while beeping IDC 21/22 to
-   connector 5 pin 1/3.~~ Done — verified in game on the actual machine
-   2026-12-07 by Victor, Billy and Terence: IDC 21 = Left, IDC 22 = Right,
-   matching `left_n`/`right_n`. Same session confirmed FIRE and
-   START 1P in game.
-2. VOL positions: with the switch on MED both IDC 37 and 38 should be open
-   (confirmed). Check LOW and HIGH: exactly one of IDC 37/38 should ground in
-   each position — record which, to resolve the A/B = LOW/HIGH assignment.
-4. Grounds: beep IDC 29-32 to IDC 14.
-
-## 9K mapping (draft)
-
-- Switch lines (11, 12, 21, 22, 23) -> 9K GPIO, 3.3 V, internal + external
-  10 k pull-up, switch closes to GND (14/18) -> GND.
-- LEFT/RIGHT + FIRE + START1 are all Galaga needs; START2 and VOL +/- are
-  spares (carrier uses the amp's own analog pot for volume).
-- Speaker pair (39/40) -> carrier PAM8403 output.
-- Power switch (35/36) reaches J9 as isolated dry contacts for an external
-  power-enable circuit.
-- Galaga game needs: LEFT/RIGHT + FIRE + START 1P. Everything else is bonus.
+Victor, Billy and Terence confirmed Left, Right, Fire and START 1P in
+game on 2026-12-07. The middle volume position leaves both lines open.
+The [bench checklist](pin-sheet.md#open-checks) tracks the remaining
+measurements. Use the [pin sheet](pin-sheet.md) for FPGA connections.

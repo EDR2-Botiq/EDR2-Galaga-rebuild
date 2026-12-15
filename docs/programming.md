@@ -18,39 +18,26 @@ Step-by-step contributor guide to building the Galaga bitstream from RTL + user-
    - Synthesis / P&R CLI: `C:\Gowin\Gowin_V1.9.12.04_x64\IDE\bin\gw_sh.exe`
    - Programmer GUI: `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer.exe`
    - Programmer CLI: `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe`
-2. **MAME `galaga` ROM Set (user-supplied, git-ignored)** — place all 14 files in `fpga\tn9k\ROMS\galaga\`:
-   - Main CPU: `gg1_1b.3p`, `gg1_2b.3m`, `gg1_3.2m`, `gg1_4b.2l`
-   - Motion & Sound CPUs: `gg1_5b.3f`, `gg1_7b.2c`
-   - Tile & Sprite GFX: `gg1_9.4l`, `gg1_10.4f`, `gg1_11.4d`
-   - PROMs: `prom-5.5n`, `prom-4.2n`, `prom-3.1c`, `prom-1.1d`
-   - Namco 54xx SFX MCU: `54xx.bin`
+2. Place the [14 local ROM files](../fpga/tn9k/ROMS/galaga/README.md) in `fpga/tn9k/ROMS/galaga/`.
 3. **USB-C Data Cable** — plugged directly into the Tang Nano 9K (avoid power-only cables and unpowered hubs).
 
 ---
 
 ## 1. Build the Bitstream
 
-Run [`fpga/tn9k/boards/tn9k/Build-Galaga.ps1`](../fpga/tn9k/boards/tn9k/Build-Galaga.ps1) with `-Command` (or directly via `&` inside an existing PowerShell prompt):
+Run PowerShell from the repository root. The default build uses one coin
+per play. For free play, change the [coinage setting](dip-switches.md#coinage-and-free-play)
+before building.
 
 ```powershell
-& "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -ExecutionPolicy Bypass `
-  -Command "& 'C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\boards\tn9k\Build-Galaga.ps1' -GowinShell 'C:\Gowin\Gowin_V1.9.12.04_x64\IDE\bin\gw_sh.exe'"
+.\fpga\tn9k\boards\tn9k\Build-Galaga.ps1
 ```
 
-The build script performs these steps.
-
-1. Loads and validates all 14 ROM/PROM/MCU files using `tools/RomImages.ps1`.
-2. Recreates `fpga\tn9k\build\galaga_tn9k\` and writes the 10 `.hex` files for FPGA BSRAM.
-3. Synthesizes and places/routes `galaga_tn9k_top` (`build-galaga.tcl`, with `-bit_compress 1` and `-use_sspi_as_gpio 1`).
-
-### Optional: Toggle Free Play vs. Coin Mode Before Building
-
-In [`fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv`](../fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv), set the low 3 coinage bits of `dip_b_l` before rebuilding.
-
-- `wire [7:0] dip_b_l = 8'h97;` — **1 Coin / 1 Play** (current default; coin / NFC credit mode; switches 1–3 ON)
-- `wire [7:0] dip_b_l = 8'h90;` — **Free Play** (switches 1–3 OFF)
-
-See [`dip-switches.md`](dip-switches.md#how-to-set-free-play-and-switch-back-to-coin--nfc-mode) for full DIP tables, RTL internals, and hardware switch instructions.
+The [build script](../fpga/tn9k/boards/tn9k/Build-Galaga.ps1) checks the ROMs
+before replacing `fpga/tn9k/build/galaga_tn9k/`. It writes the hex files and
+runs synthesis, placement and routing. Pass `-BuildDirectory` for a separate
+build, `-RomDirectory` for local ROMs elsewhere or `-GowinShell` to select
+a specific `gw_sh.exe`. Keep bitstreams private because they contain ROMs.
 
 ### Build Output & Verification
 
@@ -90,21 +77,24 @@ Use `C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer.exe`:
 
 ### Option A — Helper Script ([`Flash-Tn9k.ps1`](../.agents/skills/tn9k-flashing/scripts/Flash-Tn9k.ps1))
 
-The helper script automatically scans `--scan-cables F`, selects the detected `USB Debugger A` location, and aborts early with recovery steps if the BL702 bridge is wedged at `USB location:0`:
+Run the scan first. Confirm `GW1NR-9C` and ID `0x1100481B`. Then choose
+one programming command. Pass the file explicitly so the helper uses the
+build you just checked, even when the checkout is in another directory.
 
 ```powershell
-# Read-only connection & IDCODE check
-& "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -ExecutionPolicy Bypass `
-  -File "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\.agents\skills\tn9k-flashing\scripts\Flash-Tn9k.ps1" -ScanOnly
+$flash = '.\.agents\skills\tn9k-flashing\scripts\Flash-Tn9k.ps1'
+$bitstream = '.\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs'
+& $flash -ScanOnly
 
-# Volatile SRAM Program and Verify (~6 s)
-& "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -ExecutionPolicy Bypass `
-  -File "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\.agents\skills\tn9k-flashing\scripts\Flash-Tn9k.ps1" -Target SRAM -Verify
+# Temporary test, lost at power-off
+& $flash -Target SRAM -Verify -FsFile $bitstream
 
-# Persistent Embedded Flash Erase, Program, and Verify (~46 s)
-& "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -ExecutionPolicy Bypass `
-  -File "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\.agents\skills\tn9k-flashing\scripts\Flash-Tn9k.ps1" -Target Flash -Verify
+# Persistent boot image
+& $flash -Target Flash -Verify -FsFile $bitstream
 ```
+
+With a custom build directory, update `$bitstream` accordingly. Use
+`-ProgrammerCli` to override the default Gowin executable.
 
 ### Option B — Direct `programmer_cli.exe` Commands
 
@@ -121,12 +111,12 @@ $env:PYTHONIOENCODING = 'utf-8'
 # 3. Volatile SRAM Program (op 2) or SRAM Program and Verify (op 4)
 & "C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe" `
   --device GW1NR-9C --cable-index 4 --frequency 15MHz --operation_index 4 `
-  --fsFile "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs"
+  --fsFile ".\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs"
 
 # 4. Persistent Embedded Flash Erase,Program (op 5) or Erase,Program,Verify (op 6)
 & "C:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe" `
   --device GW1NR-9C --cable-index 4 --frequency 15MHz --operation_index 6 `
-  --fsFile "C:\Users\teren\source\repos\EDR2-Galaga-rebuild\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs"
+  --fsFile ".\fpga\tn9k\build\galaga_tn9k\impl\pnr\galaga_tn9k.fs"
 ```
 
 > **Do not pass `--uid FACTORYAIOT_PRO`:** `programmer_cli.exe` reads the BL702 FTDI UID as `null` (`USB Debugger A/0/13329/null`), and `--uid` only targets `Gowin USB Cable(FT2CH)`. Select the Tang Nano 9K with `--cable-index 4` (and optional non-zero `--location <loc>` from `--scan-cables F`).
@@ -154,7 +144,12 @@ Check the board immediately after programming:
   - **LED1–LED4 (pins 11, 13, 14, 15)**: Light while Left, Right, Fire, or Coin/Start are active.
 - **Onboard Buttons**:
   - **S1 (pin 4)**: Soft Reset Galaga core.
-  - **S2 (pin 3)**: Auto Insert Coin + Start 1P.
+  - **S2 (pin 3)** with default coinage (`dip_b = 8'h97`)
+    1. Press S2 at the title screen. A one-player game should start.
+    2. Press S2 once during active play. Listen for one coin chime.
+       Gameplay should continue without repeated chimes.
+    3. After game over, press the cabinet **START 1P** button (pin 32)
+       to use the saved credit. Pressing S2 here would insert another coin.
 - Check for **1280×720p60 HDMI** with a centered 3× rotated viewport and `48 kHz` embedded stereo PCM audio.
 - **Persistence Check** *(after `embFlash` programming)*: Unplug USB power, wait a couple of seconds, replug, and confirm `LED0` stays solid ON and `LED5` resumes blinking without re-flashing.
 
@@ -171,4 +166,3 @@ Check the board immediately after programming:
 | `programmer_cli.exe` crashes with `surrogateescape` error | Python stdout/stderr encoding issue in Gowin's bundled Python. | Set `$env:PYTHONIOENCODING = 'utf-8'` before running `programmer_cli.exe`. |
 | `programmer_cli.exe` rejects `--frequency 15000000` | Gowin `V1.9.12.04` requires unit-suffixed frequency strings. | Use `15MHz`, `10MHz`, `2.5MHz`, etc. (`< 25MHz` for `embFlash`). |
 | `--scan-cables L` shows `Gowin USB Cable(WINUSB)` | Another WinUSB JTAG probe (such as an Anlogic `AL-LINK-FT`) is also plugged in. | Ignore `--scan-cables L`; the Tang Nano 9K uses FTDI (`--scan-cables F`, `USB Debugger A`, `--cable-index 4`). |
-| `Build-Galaga.ps1` fails with `Join-Path : Cannot bind argument to parameter 'Path' because it is an empty string` | PowerShell 5.1 `-File` leaves `$PSScriptRoot` empty inside `param()` defaults. | Invoke with `powershell.exe -Command "& '...\Build-Galaga.ps1' ..."` or run `& "...\Build-Galaga.ps1"` directly inside PowerShell. |

@@ -8,7 +8,7 @@
 module mb8844 #(
     parameter ROM_FILE = ""
 ) (
-    input  wire       clk,     // 3.072 MHz (nominal cpu_clk)
+    input  wire       clk,     // cpu_clk
     input  wire       reset_n,
     input  wire       irq,     // Active-high logical IRQ (inverted physical /IRQ)
     input  wire [3:0] in_k,    // K3..K0 input port

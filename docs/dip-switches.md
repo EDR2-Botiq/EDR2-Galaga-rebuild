@@ -1,27 +1,33 @@
-# DIP switch settings — 2 × 8 banks
+# Game settings and DIP reference
 
-What each of the 16 physical switches does in the TN9K core. Settings and
-values match the original Galaga board, sourced from the MAME
-`src/mame/namco/galaga.cpp` driver (`INPUT_PORTS_START(galaga)`, DSWA/DSWB
-blocks with `PORT_DIPLOCATION`). The game reads both banks through the 06xx
-mux at addresses 0xD000–0xD007: address *n* returns bit *n* of bank A
-(data bit 0) and bit *n* of bank B (data bit 1).
+The current board build uses constants in
+[galaga_tn9k_top.sv](../fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv).
+The physical banks are reserved. Resetting with S1 does not change the settings.
 
-## Naming warning: RTL port vs original bank
+## Coinage and free play
 
-The RTL port names are **swapped** relative to the original board silk
-(matching the FPGA core the port names came from):
-
-| RTL port / pins | Original board bank | Contains |
+| Mode | `dip_b_l` | Effect |
 |---|---|---|
-| `dip_b_n[0..7]` — 55, 56, 57, 51, 27, 28, 29, 30 | **DIPSW A** | Coinage, bonus life, lives |
-| `dip_a_n[0..7]` — 37, 38, 39, 40, 41, 42, 53, 54 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
+| Default | `8'h97` | One coin per play. Each NFC tap requests one coin by default. |
+| Free play | `8'h90` | START 1P works without a coin. The title screen shows FREE PLAY. |
 
-Switch 1 of a bank = bit 0, switch 8 = bit 7. Physical convention for the
-prototype: switch **ON** closes to GND and reads as bit = 1. Values are
-latched at power-on / soft reset (S1).
+Edit `dip_b_l` and [rebuild and flash](programming.md). For other coin
+ratios, change bits 0–2 only. The default high bits select three fighters
+and bonus fighters at 20K, 70K and every 70K thereafter.
 
-## DIPSW A (RTL `dip_b_n`) — Coinage, bonus life, lives
+## Bank names
+
+The CPU reads one bit from each bank at each address from `0x6800` to
+`0x6807` in [galaga_cpu_board.sv](../fpga/tn9k/rtl/galaga_cpu_board.sv).
+Switch 1 corresponds to bit 0. In these tables ON means 1. The [original
+board labels](references.md) and the RTL bank names are reversed.
+
+| Original bank | RTL constant | CPU data bit | Reserved package pins in bit order |
+|---|---|---|---|
+| A, coinage and lives | `dip_b_l = 8'h97` | 0 | 55, 56, 57, 51, 27, 28, 29, 30 |
+| B, difficulty and sound | `dip_a_l = 8'hF4` | 1 | 37, 38, 39, 40, 41, 42, 53, 54 |
+
+## DIPSW A
 
 ### Switches 1–3: Coinage
 
@@ -61,7 +67,7 @@ table: 30K-based values — only matters if you set 5 lives.)
 | off | on | 3 ← factory |
 | on | on | 5 |
 
-## DIPSW B (RTL `dip_a_n`) — Difficulty, sound, test modes, cabinet
+## DIPSW B
 
 | Switch | Bit | Pin | Setting | off | on |
 |---|---|---|---|---|---|
@@ -80,61 +86,14 @@ cocktail mode flips the screen for a second player.
 
 | Bank | Switches ON | Meaning |
 |---|---|---|
-| **A** (RTL `dip_b_n`) | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K/70K · 3 fighters |
-| **B** (RTL `dip_a_n`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
+| **A** (`dip_b_l`) | 1, 2, 3, 5, 8 | 1 coin 1 play · bonus 20K/70K/70K · 3 fighters |
+| **B** (`dip_a_l`) | 3, 5, 6, 7, 8 | Medium · demo sound on · normal · upright |
 
-These two ON-patterns produce the `dip_b = 8'h97` / `dip_a = 8'hF4`
-factory values. While the physical DIP banks are disabled in the prototype
-RTL, `galaga_tn9k_top.sv` currently hardwires **1 Coin / 1 Play** (`dip_b =
-8'h97`, switches 1–3 on; `dip_a = 8'hF4`). Set `dip_b_l = 8'h90` to enable
-**Free Play** (see below).
-
-## How to set Free Play (and switch back to Coin / NFC mode)
-
-### 1. Current prototype (physical DIP banks disabled — RTL edit)
-
-Edit `dip_b_l` in `fpga/tn9k/boards/tn9k/galaga_tn9k_top.sv` (line 182):
-
-- **1 Coin / 1 Play (current default — coin / NFC credit mode)**:
-  ```systemverilog
-  wire [7:0] dip_b_l = 8'h97;   // bits [2:0] = 3'b111 (DIPSW A sw 1-3 ON)
-  ```
-- **Free Play**:
-  ```systemverilog
-  wire [7:0] dip_b_l = 8'h90;   // bits [2:0] = 3'b000 (DIPSW A sw 1-3 OFF)
-  ```
-
-To pick another coinage ratio from the **DIPSW A Switches 1–3** table above,
-set the low 3 bits `dip_b_l[2:0]` (`1` = switch ON, `0` = switch OFF) while
-keeping `dip_b_l[7:3]` at `8'h90` (bonus 20K/70K, 3 fighters). After editing,
-rebuild and flash the Tang Nano 9K following [`docs/programming.md`](programming.md).
-
-### 2. Carrier board with physical DIP switches (when re-enabled)
-
-1. On **SW2** (original **DIPSW A**, RTL `dip_b_n`, FPGA pins `55, 56, 57, 51, 27, 28, 29, 30`):
-   - Set switches **1, 2, 3 = OFF** for **Free Play** (or **ON, ON, ON** for **1 Coin / 1 Play**).
-   - Leave switches 4–8 at factory defaults (5 ON, 8 ON).
-2. Press onboard **S1** (soft reset) or power-cycle the board so the FPGA
-   re-latches the switches — DIP changes never take effect mid-game.
-
-### 3. How Free Play works in RTL
+## Free play credit reporting
 
 - `fpga/tn9k/rtl/galaga_core.sv` asserts `dip_free_play = (dip_b[2:0] == 3'd0)`.
-- `fpga/tn9k/rtl/galaga_io_06xx.sv` also tracks `free_play` when the Galaga
-  main CPU configures the 51xx with `0` coins/credit, and whenever
-  `free_play || dip_free_play` is true it pins `credits` at `100` so every
-  credit-mode read returns BCD `0xA0` (matching the original arcade 51xx).
-
-### 4. How to verify
-
-- On the attract screen, the bottom/HUD banner shows **`FREE PLAY`** instead of
-  `CREDIT 0` / `INSERT COIN`.
-- Pressing **START 1P** starts a game directly without inserting a coin or
-  pressing onboard **S2**.
-
-## For the NFC deployment
-
-When NFC taps should gate credits per play, set coinage to **1 coin → 1 play**
-(`8'h97` / SW2 switches 1–3 **ON**) so each tap adds `NFC_COINS_PER_TAP` credits.
-With **free play** (`8'h90` / SW2 switches 1–3 **OFF**) active instead, players
-can press START freely without coins.
+- `fpga/tn9k/rtl/galaga_io_06xx.sv` also enables free play when the main CPU
+  configures the 51xx with `0` coins per credit. In free play the credit byte
+  normally reads `0xA0` (100). An accepted start reports `0x99` for 1P or
+  `0x98` for 2P for one read so the ROM sees the credit decrease. The next
+  read returns `0xA0`.

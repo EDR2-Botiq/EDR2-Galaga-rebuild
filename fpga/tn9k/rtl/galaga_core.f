@@ -11,4 +11,5 @@ rtl/galaga_io_06xx.sv
 rtl/galaga_sound.sv
 rtl/galaga_video.sv
 rtl/galaga_palette.sv
+rtl/galaga_linebuffer.sv
 rtl/galaga_core.sv

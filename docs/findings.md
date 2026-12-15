@@ -18,13 +18,13 @@ Detail docs: `original-hardware.md` (stock electronics + controls),
 |---|---|
 | 19" 15.7 kHz CRT | 17" LCD, AUO M170ETN01.1, 1280x1024 dual-channel LVDS |
 | Namco board, ROMs on EPROMs | ARM game board; ROMs = licensed firmware blob |
-| Real coin mechs | Arcade1Up coin buttons / free play |
+| Real coin mechs | No dedicated coin switch on this deck |
 | 2-way joystick + fire + start | Arcade1Up joystick + buttons on stock harness |
 
 - Dead machine most likely = dead stock game board or power supply.
-- Rebuild path: replace stock board with **Tang Nano 9K FPGA core** (HDMI out)
-  -> HDMI-to-LVDS driver board -> existing panel. Stock controls re-used via
-  the carrier board (`docs/adapter-pcb.md`).
+- The Tang Nano 9K drives a [standalone HDMI monitor](display.md).
+  The [carrier design](adapter-pcb.md) reuses the original deck harness.
+
 - ROM policy: public repo, so no ROMs committed. Core loads user-provided
   ROM files (standard practice for open-source FPGA arcade cores).
 
@@ -51,11 +51,11 @@ control harness and panel feed, so cabinet wiring can be reused.
 
 1. Stock board **solder side** + close-ups of chip markings (flash, SoC)
 2. **The power brick label** (output volts/amps — decides whether the stock
-   brick can run driver board + 9K) + silkscreen near the DC jack
+   brick can supply the carrier and 9K) + silkscreen near the DC jack
 3. Failure symptoms of the stock board (no power? boot loop? no video?)
 
 Done: cabinet front (`photos/cabinet-front-full.png`), control panel
-(`photos/control-panel-top.png` — 2-way stick, FIRE, 2x start, VOL+/VOL-,
+(`photos/control-panel-top.png` — 2-way stick, FIRE, 2x start, 3-position VOL,
 OFF/ON switch), panel front/back (`photos/panel-front.png`,
 `photos/panel-back-label-2.png`), **control trace session completed by
 Swee Seng 2026-12-03 — 18/40 pins mapped** (`docs/controls-pinout.md`).

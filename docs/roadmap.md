@@ -1,72 +1,43 @@
-# Roadmap (expanded)
+# Roadmap
 
-Summary table lives in README; this is the working breakdown. Statuses:
-**[DONE]** / **[ACTIVE]** / **[NEXT]** / **[BLOCKED-BY]**.
+See the [chronology](chronology.md) for dated bench results and the
+[project board](https://github.com/orgs/EDR2-Botiq/projects/1) for assignments.
 
-## Phase 1 — Identify the machine — [DONE]
+## Phase 1 — Machine identification complete
 
-- [x] Cabinet ID: Arcade1Up Galaga, 2018 (`docs/findings.md`)
-- [x] Display ID: AUO M170ETN01.1 (`docs/display.md`)
-- [x] Stock architecture documented (`docs/original-hardware.md`)
-- [x] Fact-check vs MAME source (`docs/references.md`)
+- [x] Identify the [2018 Arcade1Up cabinet](findings.md) and [stock electronics](original-hardware.md).
 
-## Phase 2 — Display bring-up — [DONE]
+## Phase 2 — Display path selected
 
-- [x] Original panel identified: AUO M170ETN01.1 (`docs/display.md`)
-- [x] Tested HDMI->LVDS driver board kit for M170ETN01.1 — **not working** (no usable video/audio path; superseded)
-- [x] **Display architecture updated:** switched to a standalone **HDMI LCD monitor** driven directly by the Tang Nano 9K (`720x480p59.94` video + `48 kHz` HDMI audio)
-- [ ] Mount / photograph chosen HDMI LCD monitor for cabinet integration (`docs/display.md`)
+- [x] Test the original panel kit and switch to a [standalone HDMI monitor](display.md).
+- [ ] Confirm fit and photograph the selected monitor in the cabinet.
 
-## Phase 3 — FPGA core — [NEXT]
+## Phase 3 — FPGA bench prototype
 
-Order matters: video path first (visible progress), then CPU, then sound.
+- [x] Build and program the Tang Nano 9K using [Gowin](programming.md).
+- [x] Integrate three Z80s, shared memory and user-supplied ROMs.
+- [x] Generate 720p60 video with CRT filtering and 48 kHz HDMI audio.
+- [x] Check Left, Right, Fire and START 1P on hardware.
+- [x] Confirm that pressing S2 during play adds a credit without looping audio.
+- [ ] Compare representative frames against the reference for sprite, tile and starfield behavior.
+- [ ] Verify a full game with the assembled carrier and cabinet deck on the bench.
 
-- [x] **3.1 Toolchain baseline** — Gowin EDA `V1.9.12.04` build (`Build-Galaga.ps1`)
-  plus both SRAM and Embedded Flash programming (`programmer.exe` and
-  `programmer_cli.exe` via `.agents/skills/tn9k-flashing/scripts/Flash-Tn9k.ps1`)
-  verified end-to-end on our Tang Nano 9K (`0x1100481B`, 2026-12-15)
-- [x] **3.2 Clocks** — one rPLL converts 27 MHz to 371.25 MHz for TMDS.
-  The 6.08256 MHz video and 3.04128 MHz CPU clocks lock to the 60 Hz HDMI frame.
-  [Gowin timing and resource results](../fpga/tn9k/README.md#resource-utilization-gw1nr-lv9qn88pc6i5)
-- [x] **3.3 HDMI frame** — the `720p` branch targets `1280×720p60` with a centered
-  3× rotated `864×672` viewport. Monitor verification is pending.
-- [x] **3.4 Z80 integration** (prototype: 3x TV80, `galaga_cpu_board.sv`; sim TBs in `fpga/tn9k/sim`) — — pick core (TV80/T80-class Verilog), instantiate
-  3x, MAME memory map (galaga_map: ROM at 0x0000, videoram 0x8000, work RAM
-  0x8800/9000/9800, I/O 0x7000), shared-bus arbitration for the 3-CPU design
-- [x] **3.5 Video pipeline** (prototype: `galaga_video.sv` + 16-line ring buffer + single-BSRAM line-tagged sprite buffer + Namco 05xx 16-bit LFSR starfield) — 36x28 tilemap (2 bpp), 16x16 sprites (buffered,
-  1-scanline delay), color PROM palette + LUT lookup, starfield per 05xx
-  behavior. Accept: matches MAME screenshots on known frames
-- [~] **3.6 ROM loading** — prototype bakes user ROMs into BRAM at build
-  (`tools/RomImages.ps1`); SPI-flash loader not done. Original plan: user-provided ROM set converted to a flash image;
-  loader tool (Python) writes onboard 32 Mbit SPI flash; CRC check at boot
-- [~] **3.7 Input/I-O** (prototype: 51xx behavioral, debounced GPIO `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; S2 = auto coin+start, S1 = soft reset; NFC tap pulse on pin 36 with `NFC_COINS_PER_TAP` coins per tap, no auto start; **1 coin 1 play** `dip_b = 8'h97`, `dip_a = 8'hF4` hardwired while physical DIP/VOL/START 2P pins are reserved in `galaga.cst`) — 51xx register-level re-implementation reading carrier
-  GPIO (pull-ups + debounce); DIP setting configurable for NFC / Free Play deployment
-- [x] **3.8 Sound** — 3-voice WSG + full Namco 54xx SFX: Fujitsu MB8844 4-bit MCU
-  soft-core in `mb8844.sv` executing `54xx.bin` + 3 MFB bandpass filters sharing
-  one datapath in `galaga_54xx.sv` -> **HDMI 48 kHz stereo PCM audio** directly
-  to the HDMI LCD monitor (I2S / PCM5102 and LVDS driver-board audio removed)
-- [ ] **3.9 Playable milestone** — attract mode + full game on desk bench
-  (carrier + panel, before cab)
+See the [FPGA README](../fpga/tn9k/README.md) for the current architecture,
+timing results and regression tests.
 
-## Phase 4 — Carrier board — [NEXT, parallel with 3.1-3.5]
+## Phase 4 — Carrier board in progress
 
-- [x] **4.1 Trace session** — done 2026-12-03 (Swee Seng): 18/40 pins mapped,
-  `docs/controls-pinout.md`; 4 small bench items remain (pin-1 orientation,
-  L/R direction, VOL polarity, grounds 29-32)
-- [ ] **4.2 Brick label** — 12 V rating confirmed (swap decision if 2 A only)
-- [ ] **4.3 EasyEDA schematic** — from `docs/adapter-pcb.md` block diagram;
-  9K pin assignment from official bit-map
-- [ ] **4.4 v0.9 breakout** — IDC + breakout pads gerbers to JLCPCB
-- [ ] **4.5 v1.0 final carrier** — layout + ENIG order (qty 5); assemble and
-  bench: power rails, IDC loopback, audio path
-- [x] **4.6 Driver board power-in** — dropped / not needed (standalone HDMI LCD
-  monitor uses its own power input; carrier J2/J10/J11/JP3/JP4 unused)
+- [x] Trace the [40-pin deck ribbon](controls-pinout.md) and capture the [carrier schematic](adapter-pcb.md).
+- [ ] Complete the [bench checks](pin-sheet.md#open-checks) and verify the power brick label.
+- [ ] Review module fit, power and protection before layout.
+- [ ] Fabricate and test the v0.9 breakout.
+- [ ] Lay out, fabricate and bench-test the v1.0 carrier.
 
-## Phase 5 — Cabinet integration — [BLOCKED-BY 3.9 + 4.5]
+## Phase 5 — Cabinet integration after carrier and bench testing
 
 - [ ] Mount carrier + standalone HDMI LCD monitor in cab (standoffs, strain relief)
 - [ ] Deck ribbon -> carrier, controls test every switch
-- [ ] Speaker swap-in test, volume pot reachability check
+- [ ] Check HDMI audio and monitor volume access
 - [ ] Cable dressing; re-use stock harness only, no cuts
 - [ ] Safety review (per CONTRIBUTING): no mains on modded parts, fuse check,
   photos documented
@@ -74,7 +45,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
 ## Phase 6 — Public deployment
 
 - [ ] Free play + attract mode config for venue use
-- [ ] Endurance test: 8 h continuous run, thermal check (buck + driver board)
+- [ ] Endurance test: 8 h continuous run, thermal check (buck, FPGA and monitor)
 - [ ] Original artwork install (new art only — trademark-safe)
 - [ ] Venue signage: "rebuilt by EDR2" card + QR code
 - [ ] Public-facing GitHub Pages site (QR target; decision deferred until
@@ -84,7 +55,7 @@ Order matters: video path first (visible progress), then CPU, then sound.
   3D-printed shells with embedded NFC stickers, 1 tap = 1 credit, special
   tokens = 3 credits; reader on the carrier's reserved J5 header. RTL side
   ready: tap pulse input (pin 36), `NFC_COINS_PER_TAP` coins per tap,
-  never auto-starts — player presses START 1P/2P
+  never auto-starts — player presses START 1P
 - [ ] Maintenance guide (docs/): how to power-cycle, replace modules, ROM reload
 - [ ] Handover: play test by non-team members, feedback round
 

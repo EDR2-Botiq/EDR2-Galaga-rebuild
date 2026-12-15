@@ -20,7 +20,9 @@ The reference below documents the setup used, for recreating on a new org.
    `Integration` / `Docs`
 5. Standard workflow columns: **Backlog / In progress / In review / Done**
 
-## Starter issues to open (one per card)
+## Original starter issues (historical)
+
+These titles record the original plan. See the [roadmap](roadmap.md) for current hardware and open work.
 
 | Issue title | Labels | Phase |
 |-------------|--------|-------|
@@ -39,7 +41,7 @@ The reference below documents the setup used, for recreating on a new org.
 | Cabinet: shelf mount + wiring plan | `woodwork` | Integration |
 | Artwork: original marquee/side art proposals | `art` | Integration |
 
-## Labels to create
+## Labels
 
 `fpga` `pcb` `hardware` `woodwork` `art` `docs` + GitHub defaults
 (`good first issue`, `help wanted`) — these two also help contributors find us.

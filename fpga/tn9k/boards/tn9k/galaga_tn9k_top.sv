@@ -14,7 +14,7 @@ module galaga_tn9k_top #(
     parameter PALETTE_PROM   = "palette_prom.hex",
     parameter NAMCO54_ROM    = "54xx.hex",
     // Number of coins inserted per NFC tap (1..15). NFC taps never auto-start;
-    // the player presses START 1P or START 2P to play.
+    // the player presses START 1P separately.
     parameter NFC_COINS_PER_TAP = 4'd1
 ) (
     input  wire       clk,          // 27 MHz crystal (pin 52)
@@ -132,7 +132,7 @@ module galaga_tn9k_top #(
         end
     end
 
-    // Auto Coin -> Start 1P sequencer triggered by onboard S2.
+    // S2 sends coin then START 1P. The 51xx ignores START during play.
     reg        s2_d;
     reg [22:0] start_seq_cnt;
     reg        start_seq_active;
@@ -442,7 +442,6 @@ module galaga_tn9k_top #(
     assign audio_sample_valid = audio_sample_valid_r;
     assign aud_sample_pix     = aud_sample_reg;
 
-    // Audio is HDMI-only (48 kHz stereo PCM directly to the HDMI LCD monitor; no I2S output).
     // -------------------------------------------------------------------------
     // Onboard Active-Low LEDs
     //   [0]=PLL Lock, [1]=Left, [2]=Right, [3]=Fire, [4]=Coin/Start, [5]=Heartbeat

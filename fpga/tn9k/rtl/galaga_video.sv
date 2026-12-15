@@ -1,5 +1,5 @@
 // Galaga video renderer: 36x28 tilemap, 64-sprite line buffer, and scrolling starfield.
-// Outputs 7-bit pixel codes at video_clk (6.144 MHz):
+// Outputs 7-bit pixel codes at video_clk (two pixels per CPU cycle):
 //   bit 6 == 0: palette index pixel_code[4:0] (0..15 sprites, 16..31 tiles)
 //   bit 6 == 1: starfield/background 6-bit RGB222 {B[1:0], G[1:0], R[1:0]} (0 = black)
 module galaga_video #(

@@ -1,5 +1,7 @@
 # CONTROL PIN TRACE FORM — Arcade1Up Galaga (EDR2 rebuild)
 
+Use this blank worksheet for new measurements. The [traced pinout](controls-pinout.md) records the results for this cabinet.
+
 **Technician:** ______________________ **Date:** ____________ **Tools:** multimeter (continuity + ohms), phone camera
 
 **Connector:** 40-pin IDC (2x20, 2.54 mm). Diagram below (printable copy:
@@ -14,8 +16,8 @@
         (red stripe edge)                    (plain edge)
 ```
 
-**Before you start:** main board unplugged (it is dead anyway = safe).
-Photograph EVERY plug before disconnecting anything. Find pin 1 via the
+Disconnect power. Photograph the plugs before unplugging the ribbon.
+Find pin 1 via the
 moulded triangle mark / red stripe. If neither is visible, see the note at
 the bottom of the SVG diagram.
 
@@ -28,8 +30,8 @@ the bottom of the SVG diagram.
 | P3 | START 1P (yellow) | 2 | | |
 | P4 | START 2P (yellow) | 2 | | |
 | P5 | speaker | 2 | | |
-| P6 | VOL+ / VOL- buttons | ? | | |
-| P7 | OFF/ON power switch | 2? | | |
+| P6 | Three-position volume switch | 3 | | |
+| P7 | OFF/ON power switch | 2 | | |
 | P__ | ______________________ | __ | | |
 | P__ | ______________________ | __ | | |
 
@@ -43,21 +45,20 @@ pin NUMBER (see diagram). Re-check every pin a second time before marking Y.
 | Joystick LEFT | | | | | **2-way stick — left/right only, no UP/DOWN** |
 | Joystick RIGHT | | | | | **2-way stick — left/right only, no UP/DOWN** |
 | Joystick common | | | | | |
-| FIRE switch | | | | | one FIRE button visible in panel photo — verify if there are two |
+| FIRE switch | | | | | P1-A |
 | FIRE common | | | | | |
 | START 1P switch (yellow) | | | | | |
 | START 1P common | | | | | |
 | START 2P switch (yellow) | | | | | |
 | START 2P common | | | | | |
-| VOL+ switch | | | | | confirmed on deck |
-| VOL+ common | | | | | |
-| VOL- switch | | | | | confirmed on deck |
-| VOL- common | | | | | |
-| Power switch OFF/ON | | | | | rocker on deck — check if it rides this ribbon |
+| VOL A | | | | | Record LOW or HIGH |
+| VOL B | | | | | Record LOW or HIGH |
+| VOL common | | | | | |
+| Power switch A | | | | | |
+| Power switch B | | | | | |
+
 | Speaker + | | | | | |
 | Speaker - | | | | | |
-| +12 V rail | | | | | |
-| +5 V rail | | | | | |
 | GND | | | | | |
 | GND | | | | | |
 | GND | | | | | |
@@ -77,12 +78,7 @@ pair, then tilt the stick to confirm which pair is which.
 | | | | |
 | | | | |
 
-Speaker sanity check: ohms across the speaker pair should read roughly
-4-8 ohm. Record: ________ ohm.
-
-Power rails: do NOT apply power. Identify 12 V / 5 V by tracing from the
-LED-kit splitter connector or deck power traces instead. If the old board
-must be powered to find them, disconnect everything else first.
+Speaker resistance with power disconnected __________ Ω
 
 ## Sign-off
 

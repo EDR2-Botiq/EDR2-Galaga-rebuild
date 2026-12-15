@@ -14,11 +14,11 @@ module galaga_core #(
     parameter SOUND_PROM     = "",
     parameter NAMCO54_ROM    = ""
 ) (
-    input  wire               cpu_clk,     // 3.072 MHz
-    input  wire               video_clk,   // 6.144 MHz
+    input  wire               cpu_clk,     // 3.04128 MHz at 720p60
+    input  wire               video_clk,   // 6.08256 MHz at 720p60
     input  wire               reset_n,
 
-    // Cabinet DIP switches (active-high bit = switch OFF, matches MAME defaults)
+    // Cabinet DIP switches (1 = ON, dip_a = original B, dip_b = original A)
     input  wire [7:0]         dip_a,
     input  wire [7:0]         dip_b,
 
@@ -41,7 +41,7 @@ module galaga_core #(
     output wire [7:0]         pixel_y,
     output wire [6:0]         pixel_code,
 
-    // Mixed 16-bit signed PCM audio (cpu_clk domain, updated at 96 kHz)
+    // Mixed 16-bit signed PCM audio (cpu_clk domain, updated at cpu_clk / 32)
     output wire signed [15:0] audio_pcm,
 
     // Live telemetry for status displays

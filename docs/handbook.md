@@ -73,7 +73,7 @@ Phase 4 covers fabrication and bench testing. The 96 × 70 mm carrier has been r
 - [ ] **Fabrication and assembly.** After the layout review, export Gerbers, plated drill files and the BOM, order the prototype boards and assemble one HDMI-first carrier for bring-up.
 - [ ] **Power.** Photograph the brick label and confirm capacity for the monitor and loaded carrier. Record startup and steady current. ([#2](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/2)) With the Tang removed, measure 5 V at C8 unloaded and under the estimated 1.5 A peak load. Check ripple, fuse and regulator temperature, J2 polarity and the Tang feed after D2 and 3.3 V at J3 after fitting the Tang. Follow the [power bring-up sequence](#community-build-sequence).
 - [ ] **Ribbon trace.** Confirm connector pin 1 by continuity, identify which of IDC 37/38 grounds on LOW and HIGH, and check IDC 29–32 against ground pin 14. Double-check the trace, photograph the plug orientation and update the [deck pinout](#section-controls-pinout). Left/right, fire and START 1P have already been verified in game. ([#3](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/3))
-- [ ] **Audio.** Try HDMI audio on the actual display first. If needed, populate the optional MAX98357A and verify one 4 Ω speaker across J4 pins 39 and 40.
+- [ ] **Audio.** Check HDMI audio on the actual display. The single-sided carrier has no speaker output.
 - [ ] **High scores.** Implement open-drain I²C save and restore for U4. Verify a blank EEPROM boots normally, a saved score survives power removal and an interrupted write leaves a usable record.
 ### Optional NFC tokens
 
@@ -342,7 +342,7 @@ The seven control inputs reach the FPGA through 330 Ω resistors. Each deck swit
 | 29–32 | Possible deck grounds | — | — | continuity unconfirmed | NC on carrier |
 | 19, 20 | Up/Down connector | — | — | — | unused on Galaga (2-way stick) |
 | 35, 36 | Power rocker | — | — | — | Direct-wired rocker; both carrier pads are NC |
-| 39, 40 | Speaker | — | — | — | optional amplifier via R54/R55 |
+| 39, 40 | Speaker pair | — | — | — | Not connected on the single-sided carrier; audio is HDMI-only |
 
 No coin switch on the deck — coins come from the **NFC reader** (below) or
 the onboard S2 button.
@@ -353,7 +353,7 @@ the onboard S2 button.
 
 #### Carrier EEPROM
 
-U4 SCL and SDA reach J3 pads 38 and 39, respectively (FPGA pins 76 and 77). Each line has a fitted 4.7 kΩ pull-up to 3.3 V. U5 and U6 share this open-drain bus with U4 (7-bit address 0x50). The Tang SPI LCD connector is unused.
+U4 SCL and SDA reach J3 pads 27 and 28, respectively (FPGA pins 32 and 31). R56 and R57 pull each line up to 3.3 V. U4 uses 7-bit address 0x50. The DIP banks no longer share this bus. They connect straight to FPGA pins (see the DIP sections below).
 
 #### ESP32 Coin 1 pulse → FPGA pin 57
 
@@ -367,11 +367,9 @@ Each tap = `NFC_COINS_PER_TAP` coins (top-level parameter, default 1), added
 as 50 ms coin pulses 100 ms apart. **Taps never auto-start** — the player
 presses START 1P or 2P. The ESP32 handles the PN532 locally. [NFC interface](#section-nfc-coin)
 
-#### I2S audio pins (pins 27/28/30) — dual-path option, DNP per bench
+#### Audio
 
-Use HDMI monitor audio by default. For optional speaker audio, the MAX98357A receives BCLK, LRCLK and DATA on FPGA pins 27, 28 and 30. R54 and R55 carry the amplified output to J4 pins 39 (+) and 40 (−).
-
-The monitor HDMI audio check ([Display setup](#section-display)) decides which path ships.
+Audio is HDMI-only. The single-sided carrier has no amplifier, no I²S pins and no speaker output, so J4 pins 39 and 40 are left open. The monitor HDMI audio check ([Display setup](#section-display)) is the only audio path.
 
 ---
 
@@ -395,25 +393,25 @@ The monitor HDMI audio check ([Display setup](#section-display)) decides which p
 Switch **ON = closed to GND** (bit = 1). Changes take effect at power-on or
 after **S1 reset** — never mid-game. Full tables: [DIP switch settings](#section-dip-switches).
 
-#### Bank on pins U6 P0–P7 (RTL `dip_a` = original **DIPSW B**)
+#### SWB, FPGA pins 63, 38, 37, 36, 39, 27, 28, 30 (RTL `dip_a` = original **DIPSW B**)
 
 | Switch | Pin | Setting | off | on |
 |---:|---:|---|---|---|
-| 1+2 | U6 P7, P6 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on/on = Easy |
-| 3 | U6 P4 | unused | | |
-| 4 | U6 P5 | Demo sound | **on** (attract audible) | muted |
-| 5 | U6 P1 | Freeze test | screen freezes | **normal** |
-| 6 | U6 P3 | Rack test | service screens | **normal** |
-| 7 | U6 P2 | unused | | |
-| 8 | U6 P0 | Cabinet | cocktail | **upright** |
+| 1+2 | 63, 38 | Difficulty | off+off = **Medium** | on/off = Hard, off/on = Hardest, on/on = Easy |
+| 3 | 37 | unused | | |
+| 4 | 36 | Demo sound | **on** (attract audible) | muted |
+| 5 | 39 | Freeze test | screen freezes | **normal** |
+| 6 | 27 | Rack test | service screens | **normal** |
+| 7 | 28 | unused | | |
+| 8 | 30 | Cabinet | cocktail | **upright** |
 
-#### Bank on pins U5 P0–P7 (RTL `dip_b` = original **DIPSW A**)
+#### SWA, FPGA pins 77, 76, 40, 35, 41, 53, 48, 49 (RTL `dip_b` = original **DIPSW A**)
 
 | Switch | Pin | Setting |
 |---:|---:|---|
-| 1–3 | U5 P7, P6, P4 | **Coinage** (see below) |
-| 4–6 | U5 P5, P1, P3 | **Bonus fighter** (see below) |
-| 7–8 | U5 P2, P0 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
+| 1–3 | 77, 76, 40 | **Coinage** (see below) |
+| 4–6 | 35, 41, 53 | **Bonus fighter** (see below) |
+| 7–8 | 48, 49 | **Lives**: off+off = 2, on+off = 4, **off+on = 3**, on+on = 5 |
 
 Coinage combos (switches 1/2/3, ON = X):
 
@@ -448,22 +446,20 @@ For one tap per credit, set SWA switches 1, 2 and 3 ON, then reset to load the s
 | 3 | `btn_s2_n` | in | S2 coin+start (onboard) | proven |
 | 4 | `btn_s1_n` | in | S1 soft reset (onboard) | proven |
 | 10–16 | `led_n[0..5]` | out | LEDs (pins 10,11,13,14,15,16) | proven |
-| 27 | `i2s_bclk` | out | I2S bit clock → MAX98357A | new |
-| 28 | `i2s_lrclk` | out | I2S word select | new |
-| 30 | `i2s_dout` | out | I2S data | new |
 | 29 | `fire_n` | in | FIRE (IDC 23) | bench test pending |
 | 42 | `start1_n` | in | START 1P (IDC 12) | bench test pending |
 | 51 | `btn_start2_n` | in | START 2P (IDC 11) | new |
 | 25 | `vol_a_n` | in | VOL line A (IDC 37) | new |
 | 26 | `vol_b_n` | in | VOL line B (IDC 38) | new |
 | 57 | `nfc_coin_n` | in | NFC tap pulse | new |
-| U6 P7,6,4,5,1,3,2,0 | `dip_a[0..7]` | in | SWB bits 0–7 | shared I²C |
+| 63, 38, 37, 36, 39, 27, 28, 30 | `swb_n[0..7]` | in | SWB 1–8, inverted into core `dip_a` | direct, bench check pending |
 | 34 | `left_n` | in | LEFT (IDC 21) | bench test pending |
 | 33 | `right_n` | in | RIGHT (IDC 22) | bench test pending |
 | 50 | `coin1_n` | in | Spare bench Coin 1 (not on carrier) | spare |
 | 52 | `clk` | in | 27 MHz oscillator | proven |
 | 68/69 | `hdmi_clk_n/p` | out | TMDS clock | proven |
-| 76, 77 | save_scl, save_sda | open-drain | U4, U5 and U6 at J3 pads 38, 39 | bench check pending |
+| 77, 76, 40, 35, 41, 53, 48, 49 | `swa_n[0..7]` | in | SWA 1–8, inverted into core `dip_b` | direct, bench check pending |
+| 32, 31 | `save_scl`, `save_sda` | open-drain | U4 EEPROM at J3 pads 27, 28 | bench check pending |
 | 70–75 | `hdmi_data_n/p[0..2]` | out | TMDS data | proven |
 
 See the carrier socket table in [Carrier assembly guide](#section-adapter-pcb) for physical J3 pad numbers. Cabinet Coin 1 comes from the ESP32 on J5 pin 1 via R16, J3 pad 22 and FPGA pin 57. The carrier ties the game core’s Coin 2 input inactive in RTL.
@@ -557,7 +553,7 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 - Switch lines (11, 12, 21, 22, 23) -> 9K GPIO, 3.3 V, internal + external
   10 k pull-up, switch closes to GND (14/18) -> GND.
 - START 2P and both volume-switch lines reach the FPGA. The middle volume position opens both contacts. Identify the LOW and HIGH contacts on the deck during bring-up.
-- Speaker pair (39/40) -> optional MAX98357A output through R54/R55.
+- Speaker pair (39/40) is not connected on the single-sided carrier. Audio is HDMI-only.
 - The cabinet rocker is wired separately in the external power harness. J4 pins 35 and 36 are unused on the carrier.
 - Galaga game needs: LEFT/RIGHT + FIRE + START 1P. Everything else is bonus.
 
@@ -589,8 +585,7 @@ Pin numbers are FPGA package pins.
 
 Onboard buttons: **S2** = auto Insert Coin + Start 1P; **S1** = soft reset
 (also re-latches the DIP banks). Two 8-way DIP banks (16 switches) sit on
-pins U6 (SWB, core dip_a) and U5 (SWA, core dip_b); I2S audio for the
-carrier's MAX98357A uses pins 27/28/30.
+direct FPGA pins (SWB = core dip_a, SWA = core dip_b); audio is HDMI-only.
 
 ### All prototype pins
 
@@ -604,9 +599,9 @@ carrier's MAX98357A uses pins 27/28/30.
 | `btn_start2_n` | 51 | 3.3V | Start 2P |
 | `vol_a_n` / `vol_b_n` | 25 / 26 | 3.3V | VOL 3-position switch lines A/B (LOW/MED/HIGH) |
 | `nfc_coin_n` | 57 | 3.3V | Coin 1 pulse from the ESP32 |
-| `dip_a[0..7]` | U6 P7,6,4,5,1,3,2,0 | 3.3V | RTL bank `dip_a` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see [DIP switch settings](#section-dip-switches) |
-| `dip_b[0..7]` | U5 P7,6,4,5,1,3,2,0 | 3.3V | RTL bank `dip_b` = original **DIPSW A**: coinage, bonus life, lives — see [DIP switch settings](#section-dip-switches) |
-| `i2s_bclk/lrclk/dout` | 27 / 28 / 30 | 3.3V | I²S to optional MAX98357A (46.875 kHz). HDMI carries the primary audio. |
+| `swb_n[0..7]` | 63, 38, 37, 36, 39, 27, 28, 30 | 3.3V | SWB 1–8, RTL bank `dip_a` = original **DIPSW B**: difficulty, demo sound, freeze, rack test, cabinet — see [DIP switch settings](#section-dip-switches) |
+| `swa_n[0..7]` | 77, 76, 40, 35, 41, 53, 48, 49 | 3.3V | SWA 1–8, RTL bank `dip_b` = original **DIPSW A**: coinage, bonus life, lives — see [DIP switch settings](#section-dip-switches) |
+| `save_scl` / `save_sda` | 32 / 31 | 3.3V | U4 EEPROM (4.7 kΩ pull-ups R56/R57). No score save yet. |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | PLL lock, Left, Right, Fire, Coin/Start, heartbeat (active-low) |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | TMDS clock |
 | `hdmi_data_p/n[0..2]` | 71/70, 73/72, 75/74 | 3.3V | TMDS data 0, 1, 2 |
@@ -619,7 +614,7 @@ Left, Right, FIRE and START 1P all verified in game on the actual machine
 2026-12-07 by Victor, Billy and Terence on the earlier bench wiring
 (pins 48/49/31/32). The routed carrier uses the split ports
 `left_n`/`right_n`/`fire_n`/`start1_n` on pins 34/33/29/42.
-START 2P, VOL, NFC, the DIP banks and I2S are
+START 2P, VOL, NFC and the DIP banks are
 wired on the carrier and unverified on the bench — run a Gowin build and check the Sipeed
 bit-map before wiring them.
 
@@ -643,8 +638,8 @@ The RTL port names are **swapped** relative to the original board silk
 
 | RTL port / pins | Original board bank | Contains |
 |---|---|---|
-| `dip_b[0..7]` — U5 P7,6,4,5,1,3,2,0 | **DIPSW A** | Coinage, bonus life, lives |
-| `dip_a[0..7]` — U6 P7,6,4,5,1,3,2,0 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
+| `swa_n[0..7]` → `dip_b` — pins 77, 76, 40, 35, 41, 53, 48, 49 | **DIPSW A** | Coinage, bonus life, lives |
+| `swb_n[0..7]` → `dip_a` — pins 63, 38, 37, 36, 39, 27, 28, 30 | **DIPSW B** | Difficulty, demo sounds, freeze, rack test, cabinet |
 
 Switch 1 of a bank = bit 0, switch 8 = bit 7. Physical convention for the
 prototype: switch **ON** closes to GND and reads as bit = 1. Values are
@@ -693,13 +688,13 @@ Read the switch positions in order 4, 5, 6. K means 1,000 points. In the last tw
 
 | Switch | Bit | Pin | Setting | off | on |
 |---|---|---|---|---|---|
-| 1 + 2 | 0–1 | U6 P7, P6 | Difficulty | off+off = **Medium** ← factory | on+off = Hard, off+on = Hardest, on+on = Easy |
-| 3 | 2 | U6 P4 | unused | — | — |
-| 4 | 3 | U6 P5 | Demo (attract) sound | **sound on** ← factory | sound off |
-| 5 | 4 | U6 P1 | Freeze (test: freezes gameplay) | screen freezes | **normal** ← factory |
-| 6 | 5 | U6 P3 | Rack test (service screens) | rack test screens | **normal** ← factory |
-| 7 | 6 | U6 P2 | unused | — | — |
-| 8 | 7 | U6 P0 | Cabinet type | cocktail mode | **upright** ← factory |
+| 1 + 2 | 0–1 | 63, 38 | Difficulty | off+off = **Medium** ← factory | on+off = Hard, off+on = Hardest, on+on = Easy |
+| 3 | 2 | 37 | unused | — | — |
+| 4 | 3 | 36 | Demo (attract) sound | **sound on** ← factory | sound off |
+| 5 | 4 | 39 | Freeze (test: freezes gameplay) | screen freezes | **normal** ← factory |
+| 6 | 5 | 27 | Rack test (service screens) | rack test screens | **normal** ← factory |
+| 7 | 6 | 28 | unused | — | — |
+| 8 | 7 | 30 | Cabinet type | cocktail mode | **upright** ← factory |
 
 Keep switch 8 **on** (upright): the prototype has no P2 controls wired, and
 cocktail mode flips the screen for a second player.
@@ -768,7 +763,7 @@ for vertical games like Galaga.
 
 ### Cabinet audio check
 
-Play game audio over HDMI during the monitor bench test. If the display setup plays it, leave the carrier speaker circuit unpopulated. Otherwise fit the MAX98357A and wire one 4 Ω speaker across J4 pins 39 and 40. [Audio assembly options](#audio-assembly-options)
+Play game audio over HDMI during the monitor bench test. The single-sided carrier has no speaker output, so the display must play the HDMI audio.
 
 <a id="section-nfc-coin"></a>
 
@@ -953,8 +948,8 @@ read every control with a small adapter: switch -> 9K pin, common -> 9K GND.
 |---|---|
 | Main board SoC + flash | 9K core (ROMs user-provided) |
 | Video to display | 9K HDMI -> standalone HDMI LCD monitor (original panel and HDMI-to-LVDS kit retired) |
-| Control deck ribbon | 40-pin adapter PCB ([Carrier assembly guide](#section-adapter-pcb)) keeps the stock connector: 9K GPIO reads switches (pull-up + debounce), optional onboard amp drives one 4 Ω speaker |
-| Speaker/audio | HDMI audio first. Optional onboard MAX98357A takes I²S from the Tang and drives one 4 Ω speaker on J4 pins 39 and 40. [Assembly guide](#audio-assembly-options) |
+| Control deck ribbon | 40-pin adapter PCB ([Carrier assembly guide](#section-adapter-pcb)) keeps the stock connector: 9K GPIO reads switches (pull-up + debounce) |
+| Speaker/audio | HDMI audio only on the single-sided carrier (no amplifier, no I²S, J4 pins 39/40 open). |
 | 12 V brick | Keep; feeds the carrier 5 V buck for the 9K; J2 supplies protected 12 V for a 12 V display if needed |
 
 Tracing procedure for whoever has the cab (Swee Seng):
@@ -1120,7 +1115,7 @@ These titles record the original board setup. The [project TODO checklist](#sect
 | Video module: 288x224 raster + 90-deg rotation + x4 scale | `fpga` | FPGA core |
 | Namco customs: 51xx I/O re-implementation | `fpga` | FPGA core |
 | Namco 54xx explosion generator (discrete model) | `fpga` | FPGA core |
-| Starfield 05xx + WSG audio + I2S out | `fpga` | FPGA core |
+| Starfield 05xx + WSG audio + HDMI audio | `fpga` | FPGA core |
 | Cabinet: shelf mount + wiring plan | `woodwork` | Integration |
 | Artwork: original marquee/side art proposals | `art` | Integration |
 
@@ -1171,6 +1166,7 @@ docs/photos where they live in the repo.
 | 14i | 2026-12-15 | **Free play, 720p60 CRT build and verified CLI flashing.** Free play now selects from the 51xx coinage or SWA switches 1–3 OFF; Gowin `V1.9.12.04` built cleanly with 0 setup/hold violations. The 720p60 HDMI build uses a 16-line buffer and CRT filter with 3× scaling and 48 kHz HDMI audio. Added `docs/programming.md` and the `tn9k-flashing` skill. |
 | 14j | 2026-12-16 | **S2 sound loop fixed and confirmed on hardware.** Programmed and verified the embedded flash with the 720p CRT build; S2 during play now adds one credit and one chime. ROM simulation confirmed the saved credit could start a second game after game over. [51xx fix and regression tests](../fpga/tn9k/README.md#credit-and-audio-regression-tests) |
 | 15 | 2026-12-17 | **Carrier pins synchronized with RTL; handbook consolidated.** Final carrier pin map: LEFT/RIGHT/FIRE/START 1P on 34/33/29/42, START 2P on 51, VOL on 25/26, NFC Coin 1 on 57, shared I²C on 76/77, I2S on 27/28/30 and spare `coin1_n` on 50. Folded the per-topic docs into this handbook, kept `PRD.md` and `jlcpcb-parts-audit.md`. |
+| 16 | 2026-12-17 | **Pin maps follow the single-sided carrier.** J4 → resistor → J3 pad → FPGA pin → `galaga.cst` traced and matched for every control. SWA and SWB connect directly to FPGA pins 77, 76, 40, 35, 41, 53, 48, 49 and 63, 38, 37, 36, 39, 27, 28, 30. U4 uses pins 32/31. The carrier has no I²S, amplifier or speaker output. The assembly section for the earlier two-sided board is kept for reference. |
 
 <a id="section-references"></a>
 

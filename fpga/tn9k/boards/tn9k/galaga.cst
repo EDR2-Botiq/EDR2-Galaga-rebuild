@@ -42,14 +42,8 @@ IO_PORT "save_scl" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 IO_LOC  "save_sda" 77;
 IO_PORT "save_sda" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-// I2S audio to the carrier's MAX98357A mono amplifier (HDMI carries audio too).
-// Outputs, no pull-ups. MAX98357A uses three-wire I2S.
-IO_LOC  "i2s_bclk" 27;
-IO_PORT "i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
-IO_LOC  "i2s_lrclk" 28;
-IO_PORT "i2s_lrclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
-IO_LOC  "i2s_dout" 30;
-IO_PORT "i2s_dout" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// Audio is HDMI-only since the carrier simplification: the I2S outputs and the
+// MAX98357A amp are gone. Package pins 27, 28 and 30 are now free.
 
 // Onboard LEDs (Bank 3 = 1.8V, active-low)
 IO_LOC  "led_n[0]" 10;
@@ -76,4 +70,4 @@ IO_LOC  "hdmi_data_p[2]" 75, 74;
 IO_PORT "hdmi_data_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 
 // RESERVED / not routed on the carrier (free for future use):
-//   35-41, 53-56, 63. Pins 54-56 are dual-purpose SSPI pins (see use_sspi_as_gpio in build-galaga.tcl).
+//   27, 28, 30 (former I2S), 35-41, 53-56, 63. Pins 54-56 are dual-purpose SSPI pins (see use_sspi_as_gpio in build-galaga.tcl).

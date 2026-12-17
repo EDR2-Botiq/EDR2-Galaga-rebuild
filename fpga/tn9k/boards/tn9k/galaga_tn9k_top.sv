@@ -36,9 +36,6 @@ module galaga_tn9k_top #(
     input  wire       vol_b_n,      // External VOL switch line B (pin 26, active-low)
     inout  wire       save_scl, save_sda, // Shared open-drain bus for U4 EEPROM and U5/U6 DIP expanders
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
-    output wire       i2s_bclk,     // I2S bit clock to carrier MAX98357A (2.25 MHz)
-    output wire       i2s_lrclk,    // I2S word select (46.875 kHz frame)
-    output wire       i2s_dout,     // I2S serial data (16-bit, MSB first)
     output wire       hdmi_clk_p,
     output wire       hdmi_clk_n,
     output wire [2:0] hdmi_data_p,
@@ -241,8 +238,8 @@ module galaga_tn9k_top #(
     // exactly one line; which of A/B is LOW vs HIGH is still unconfirmed
     // (trace open item) - swap the two equations after the bench test if
     // positions come out reversed. The both-grounded combination is treated
-    // as MEDIUM defensively. Reserved for digital volume control. The current
-    // I2S transmitter sends the unscaled PCM sample.
+    // as MEDIUM defensively. Reserved for digital volume control. Game audio
+    // ships over HDMI only (the carrier amp and I2S pins were removed).
     /* verilator lint_off UNUSEDSIGNAL */
     wire ctrl_vol_low  =  ctrl_vol_a && !ctrl_vol_b;
     wire ctrl_vol_med  = !ctrl_vol_a && !ctrl_vol_b;
@@ -487,66 +484,6 @@ module galaga_tn9k_top #(
 
     assign audio_sample_valid = audio_sample_valid_r;
     assign aud_sample_pix     = aud_sample_reg;
-
-    // -------------------------------------------------------------------------
-    // I2S Audio Output for the carrier's MAX98357A mono amplifier (HDMI carries audio too)
-    //   BCLK = 27 MHz / 12 = 2.25 MHz, frame = 48 BCLK -> LRCLK = 46.875 kHz
-    //   (both divide 27 MHz exactly). Philips I2S: MSB first with the 1-BCLK
-    //   delay after the LRCLK edge, 16 data bits then zero LSBs, so the
-    //   MAX98357A's auto-detected 24-bit mode receives our word MSB-aligned.
-    //   The MAX98357A uses BCLK and LRCLK without a separate master clock.
-    //   The stream is free-running from the latest PCM word, so its
-    //   46.875 kHz vs the HDMI path's 48 kHz just re-times samples harmlessly.
-    //   Bit slots: 0..23 = left (LRCLK low), 24..47 = right (LRCLK high);
-    //   data in slots 1..16 of each half-frame.
-    // -------------------------------------------------------------------------
-    reg [2:0]  i2s_div   = 3'd0;    // 6 pixel clocks per BCLK half-period
-    reg        i2s_bclk_r = 1'b0;
-    reg [5:0]  i2s_cnt   = 6'd0;    // BCLK slot within the LRCLK frame (0..47)
-    reg [15:0] i2s_sr    = 16'd0;
-    reg        i2s_lrclk_r = 1'b0;
-    reg        i2s_dout_r = 1'b0;
-
-    always @(posedge pixel_clk) begin
-        if (video_reset) begin
-            i2s_div     <= 3'd0;
-            i2s_bclk_r  <= 1'b0;
-            i2s_cnt     <= 6'd0;
-            i2s_sr      <= 16'd0;
-            i2s_lrclk_r <= 1'b0;
-            i2s_dout_r  <= 1'b0;
-        end else begin
-            if (i2s_div == 3'd5) begin
-                i2s_div    <= 3'd0;
-                i2s_bclk_r <= ~i2s_bclk_r;
-                if (i2s_bclk_r) begin // falling BCLK edge: advance one slot
-                    if (i2s_cnt == 6'd47) begin
-                        // left half-frame: load the sample, WS low, 1-bit delay
-                        i2s_cnt     <= 6'd0;
-                        i2s_sr      <= aud_sample_reg;
-                        i2s_lrclk_r <= 1'b0;
-                        i2s_dout_r  <= 1'b0;
-                    end else if (i2s_cnt == 6'd23) begin
-                        // right half-frame: same mono sample, WS high, 1-bit delay
-                        i2s_cnt     <= 6'd24;
-                        i2s_sr      <= aud_sample_reg;
-                        i2s_lrclk_r <= 1'b1;
-                        i2s_dout_r  <= 1'b0;
-                    end else begin
-                        i2s_cnt    <= i2s_cnt + 6'd1;
-                        i2s_dout_r <= i2s_sr[15];
-                        i2s_sr     <= {i2s_sr[14:0], 1'b0};
-                    end
-                end
-            end else begin
-                i2s_div <= i2s_div + 3'd1;
-            end
-        end
-    end
-
-    assign i2s_bclk  = i2s_bclk_r;
-    assign i2s_lrclk = i2s_lrclk_r;
-    assign i2s_dout  = i2s_dout_r;
 
     // -------------------------------------------------------------------------
     // Onboard Active-Low LEDs

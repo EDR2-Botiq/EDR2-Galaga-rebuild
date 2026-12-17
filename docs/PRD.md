@@ -4,7 +4,7 @@
 
 **Draft for community review · 8 December 2026**
 
-Restore the 2018 Arcade1Up Galaga cabinet to public play at EDR². A visitor should be able to walk up, start a game and play using the original deck. Community members should be able to assemble one carrier with an iron, hot air and a hotplate, then service the cabinet using the project handbook.
+Restore the 2018 Arcade1Up Galaga cabinet to public play at EDR². A visitor should be able to walk up, start a game and play using the original deck. Community members should be able to assemble one carrier with a soldering iron and local hot air, then service the cabinet using the project handbook.
 
 ## People and outcomes
 
@@ -31,10 +31,10 @@ The public repository distributes the design, build instructions and appropriate
 | Area | Requirement | Acceptance test |
 |---|---|---|
 | Gameplay and display | Run Galaga on the team’s Tang Nano 9K using user-supplied ROMs. Drive the existing 17-inch AUO panel through its HDMI-to-LVDS kit. | From cold power-on, reach attract mode and finish a game. Confirm the entire playfield is visible, correctly rotated and stable at a timing the actual scaler accepts. |
-| Controls | Reuse the keyed 40-pin deck harness. Support left, right, fire, both start buttons and the three-position volume switch. Two physical eight-position arcade DIP banks set game options at reset. | Exercise each control in game, confirm the LOW/MED/HIGH positions and verify settings from both DIP banks after reset. |
-| Mechanical fit and assembly | Fit a removable Tang on the 100 × 100 mm carrier. Use five plated M3 mounting holes, including support between the DIP banks. Keep the stock harness intact and leave the optional audio area accessible after manufacture. | Dry-fit the board, standoffs and mating plugs. Operate both DIP banks with the board mounted. Demonstrate access for fitting the amp and screw terminal with the Tang removed. |
+| Controls | Reuse the passive keyed 40-pin deck harness. Wire the rocker separately and leave J4 pins 35 and 36 open. Support left, right, fire, both start buttons and the three-position volume switch. Two physical eight-position arcade DIP banks set game options at reset. | Exercise each control in game, confirm the LOW/MED/HIGH positions and verify settings from both DIP banks after reset. |
+| Mechanical fit and assembly | Fit a removable Tang on the 96 × 91 mm carrier. Use five plated M3 mounting holes, including support between the DIP banks. Keep the stock harness intact and leave the optional audio area accessible after manufacture. | Dry-fit the board, standoffs and mating plugs. Operate both DIP banks with the board mounted. Demonstrate access for fitting the amp and ribbon plug with the Tang removed. |
 | Power and FPGA I/O | Feed protected cabinet 12 V to the display driver. Use the onboard through-hole LM2596T-5.0 to supply the 5 V rail. Reference external control and EEPROM signals to 3.3 V and leave the Tang’s 1.8 V socket signals unconnected. Read SWA and SWB through separate 3.3 V PCF8574N expanders on the shared EEPROM bus. | Check connector polarity and FPGA bank mapping. Before fitting the Tang, measure the output unloaded and at the estimated 1.5 A peak load. Record ripple, temperatures and voltage after the isolation diode. Verify 3.3 V after fitting the Tang. |
-| Audio | Build for HDMI audio first. If the display cannot play it, fit the optional onboard MAX98357A, its zero-ohm isolation links and J12 for one 4 Ω mono speaker. | Play the theme, shots and explosions through the chosen output. For the speaker build, connect the speaker across the two driven J12 terminals and confirm volume operation. |
+| Audio | Build for HDMI audio first. If the display cannot play it, fit the optional onboard MAX98357A and its zero-ohm links for one 4 Ω mono speaker. | Play the theme, shots and explosions through the chosen output. For the speaker build, connect the speaker across J4 pins 39 and 40 and confirm volume operation. |
 | Persistent storage | Use the onboard 24LC02B/P EEPROM for saved settings and high scores. Reserve all four Tang microSD SPI signals for optional card access during gameplay. | Boot without a card and with a blank EEPROM. Save a setting and a qualifying score, power off and verify both after restart. Exercise the controls while reading a card in the optional SD-enabled build. Interrupt a later save and confirm that the cabinet boots with a usable score record. |
 | Public operation and handover | Support free play and attract mode. Give the venue a repeatable power-cycle and recovery procedure. | Complete an eight-hour cabinet run, record regulator and display-driver temperatures, then have a member outside the build team start and play a game using the venue instructions. |
 
@@ -42,7 +42,8 @@ The public repository distributes the design, build instructions and appropriate
 
 - **First assembly.** Reuse the owned Tang and populate the HDMI-first carrier. The fitted-parts estimate is about US$24, plus board fabrication and shipping. For this one-off board, hand assembly and repair access take priority over the lowest part price. [Parts budget](handbook.md#section-budget)
 - **Display and supply.** The scaler bench test determines the HDMI timing and whether to populate the speaker circuit. The brick label, measured combined load and thermal test determine whether the original supply is suitable. [Display procedure](handbook.md#section-display) · [Carrier bring-up](handbook.md#section-adapter-pcb)
-- **Optional NFC.** If the venue chooses token play, an external reader and MCU must issue one credit event per accepted tap at J5 and wait for token removal before rearming. The player then presses START. Reader selection and credit policy remain open. [NFC design](handbook.md#section-nfc-coin)
+- **Tag administration.** An administrator can activate, deactivate and reactivate an individual tag in a web UI. On each new tap the ESP32 checks the tag status. Only an active tag can trigger Coin 1. Unknown and deactivated tags earn no credit. A status change applies on the next tap.
+- **NFC Coin 1.** For token play, the ESP32 must issue one active-low Coin 1 pulse at J5 per accepted tap and wait for token removal before rearming. The carrier has no Coin 2 input. The player then presses START. The default setting is one coin event per pulse. Set the cabinet to one coin per play for one credit per accepted tap. [NFC design](handbook.md#section-nfc-coin)
 
 ## Delivery status
 

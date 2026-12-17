@@ -1,6 +1,6 @@
 # hardware/ — carrier board design files
 
-The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the five carrier schematic sheets and the [carrier PCB](<Galaga Rebuild/pcb/EDR2 Galaga Carrier.epcb2>). The board accepts a socketed Tang Nano 9K and the stock deck harness. U1 supplies 5 V, U3 is the optional mono speaker amplifier and U4 provides 256 bytes of EEPROM. Score persistence requires a firmware update.
+The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the five carrier schematic sheets and the [carrier PCB](<Galaga Rebuild/pcb/EDR2 Galaga Carrier.epcb2>). The 96 × 91 mm board accepts a socketed Tang Nano 9K and the passive deck harness at J4. J4 pins 35/36 are open for the separately wired rocker. The optional speaker uses J4 pins 39/40, and the ESP32 drives Grove J5 pin 1 open-drain for Coin 1. Populate J5 for NFC play. An externally powered ESP32 uses pins 1 (signal) and 4 (ground), leaving pins 2 and 3 open. U1 supplies 5 V, U3 is the optional mono speaker amplifier and U4 provides 256 bytes of EEPROM. Score persistence requires a firmware update.
 
 | Builder resource | Contents |
 |---|---|

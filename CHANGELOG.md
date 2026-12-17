@@ -4,6 +4,13 @@ Format: [semver](https://semver.org/) adapted for a hardware+docs project —
 major = core working / cabinet playable, minor = milestone completed,
 patch = doc/fix corrections. Dates are UTC.
 
+## Unreleased
+
+- Documented the NFC admin web UI requirements and the reader checks for active, inactive and unknown tags.
+
+- Routed the 96 × 91 mm EasyEDA carrier. J4 carries deck controls, ground and optional speaker audio on pins 39/40. The separately wired rocker leaves pads 35/36 open.
+- Synchronized the Tang pin constraints with the carrier. The ESP32 sends one active-low Coin 1 trigger per accepted NFC tap through Grove J5 pin 1, the two DIP banks share I²C with the EEPROM, and the optional amplifier uses FPGA pins 27/28/30.
+
 ## [v0.1.0] — 2026-12-02
 
 Documentation milestone: machine identified, display identified, carrier

@@ -22,6 +22,8 @@ Measured by continuity testing on the control board that connects the control de
 | 7 | Power | 2 |
 | 8 | VOL | 3 |
 
+On the replacement carrier, J4 pads 35 and 36 are open. The rocker uses separate wiring. The table records the original deck continuity measurements.
+
 ## Signals
 
 | IDC pin | Connector | Connector pin | Function | Status |

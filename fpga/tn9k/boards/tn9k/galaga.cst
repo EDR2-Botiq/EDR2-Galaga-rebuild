@@ -20,8 +20,6 @@ IO_LOC  "joy_n[2]" 29;
 IO_PORT "joy_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "joy_n[3]" 42;
 IO_PORT "joy_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_LOC  "joy_n[4]" 50;
-IO_PORT "joy_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // START 2P, cabinet VOL switch (3-position LOW/MED/HIGH) and NFC coin tap —
 // same active-low switch style.

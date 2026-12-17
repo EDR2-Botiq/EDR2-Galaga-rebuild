@@ -19,17 +19,17 @@ module galaga_tn9k_top #(
     input  wire       clk,          // 27 MHz crystal (pin 52)
     input  wire       btn_s1_n,     // Onboard S1 (pin 4, active-low): Soft Reset
     input  wire       btn_s2_n,     // Onboard S2 (pin 3, active-low): Coin + Start 1P
-    input  wire       nfc_coin_n,   // NFC tap pulse from the PN532 reader circuit
+    input  wire       nfc_coin_n,   // J5 Coin 1 strobe from the ESP32
                                     //   (active-low, one pulse per tap): adds
                                     //   NFC_COINS_PER_TAP coins, never auto-starts
     input  wire       vol_a_n,      // External VOL switch line A (IDC 37, active-low):
                                     //   3-position LOW / MED / HIGH volume switch
     input  wire       vol_b_n,      // External VOL switch line B (IDC 38, active-low)
     input  wire       btn_start2_n, // External START 2P button (active-low, 3.3V pull-up)
-    inout  wire       save_scl, save_sda, // Shared 3.3 V bus for U4 and U5
-    input  wire [4:0] joy_n,        // External GPIO buttons (active-low, 3.3V pull-up):
+    inout  wire       save_scl, save_sda, // Shared open-drain bus for U4 EEPROM and U5/U6 DIP expanders
+    input  wire [3:0] joy_n,        // External GPIO buttons (active-low, 3.3V pull-up):
                                     //   [0]=Left (34), [1]=Right (33), [2]=Fire (29),
-                                    //   [3]=Start 1P (42), [4]=Coin 1 (50)
+                                    //   [3]=Start 1P (42)
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
     output wire       i2s_bclk,     // I2S bit clock to carrier MAX98357A (2.25 MHz)
     output wire       i2s_lrclk,    // I2S word select (46.875 kHz frame)
@@ -76,22 +76,22 @@ module galaga_tn9k_top #(
 
     // -------------------------------------------------------------------------
     // Button Debouncing in pixel_clk (27 MHz) domain (~9.7 ms debounce)
-    //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P, [4]=Coin 1,
-    //   btns_db[5]=S1 (Soft Reset), [6]=S2 (Coin+Start),
-    //   btns_db[7]=NFC tap, [8]=VOL B, [9]=VOL A, [10]=START 2P
+    //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P,
+    //   btns_db[4]=S1 (Soft Reset), [5]=S2 (Coin+Start),
+    //   btns_db[6]=NFC tap, [7]=VOL B, [8]=VOL A, [9]=START 2P
     // -------------------------------------------------------------------------
-    wire [10:0] btns_raw = {btn_start2_n, vol_a_n, vol_b_n, nfc_coin_n,
+    wire [9:0] btns_raw = {btn_start2_n, vol_a_n, vol_b_n, nfc_coin_n,
                             btn_s2_n, btn_s1_n, joy_n};
-    reg  [10:0] btns_s0, btns_s1, btns_db;
-    wire soft_reset = btns_db[5];
+    reg  [9:0] btns_s0, btns_s1, btns_db;
+    wire soft_reset = btns_db[4];
     reg [17:0] db_cnt;
     wire       db_tick = (db_cnt == 18'd262143);
 
     always @(posedge pixel_clk) begin
         if (video_reset) begin
-            btns_s0 <= 11'h7FF;
-            btns_s1 <= 11'h7FF;
-            btns_db <= 11'h000;
+            btns_s0 <= 10'h3FF;
+            btns_s1 <= 10'h3FF;
+            btns_db <= 10'h000;
             db_cnt  <= 18'd0;
         end else begin
             btns_s0 <= btns_raw;
@@ -114,8 +114,8 @@ module galaga_tn9k_top #(
             start_seq_cnt    <= 23'd0;
             start_seq_active <= 1'b0;
         end else begin
-            s2_d <= btns_db[6];
-            if (btns_db[6] && !s2_d && !start_seq_active) begin
+            s2_d <= btns_db[5];
+            if (btns_db[5] && !s2_d && !start_seq_active) begin
                 start_seq_active <= 1'b1;
                 start_seq_cnt    <= 23'd0;
             end else if (start_seq_active) begin
@@ -132,21 +132,21 @@ module galaga_tn9k_top #(
     wire seq_coin1  = start_seq_active && (start_seq_cnt < 23'd1350000);
     wire seq_start1 = start_seq_active && (start_seq_cnt >= 23'd4050000) && (start_seq_cnt < 23'd5850000);
 
-    // NFC coin: each tap (falling edge of debounced nfc_coin) emits
+    // NFC coin: each tap (assertion of the debounced active-low input) emits
     // NFC_COINS_PER_TAP coin pulses, 50 ms asserted every 100 ms — the same
     // pulse shape the S2 sequencer uses. Taps never assert Start.
     reg        nfc_d;
     reg [3:0]  nfc_coins_left;
     reg [23:0] nfc_timer;
-    wire       nfc_tap = btns_db[7] & ~nfc_d;
+    wire       nfc_tap = btns_db[6] & ~nfc_d;
 
     always @(posedge pixel_clk) begin
-        if (video_reset) begin
-            nfc_d          <= 1'b0;
+        if (video_reset || soft_reset) begin
+            nfc_d          <= video_reset ? 1'b0 : btns_db[6];
             nfc_coins_left <= 4'd0;
             nfc_timer      <= 24'd0;
         end else begin
-            nfc_d <= btns_db[7];
+            nfc_d <= btns_db[6];
             if (nfc_tap) begin
                 nfc_coins_left <= NFC_COINS_PER_TAP;
                 nfc_timer      <= 24'd0;
@@ -167,8 +167,8 @@ module galaga_tn9k_top #(
     wire ctrl_right  = btns_db[1];
     wire ctrl_fire   = btns_db[2];
     wire ctrl_start1 = btns_db[3] || seq_start1;
-    wire ctrl_start2 = btns_db[10];
-    wire ctrl_coin1  = btns_db[4] || nfc_coin1 || seq_coin1;
+    wire ctrl_start2 = btns_db[9];
+    wire ctrl_coin1  = nfc_coin1 || seq_coin1;
     // 3-position cabinet VOL switch (LOW / MED / HIGH) on two active-low
     // lines. Confirmed by the team: when neither line is grounded the switch
     // sits in the middle position = MEDIUM volume. Each extreme grounds
@@ -177,8 +177,8 @@ module galaga_tn9k_top #(
     // positions come out reversed. The both-grounded combination is treated
     // as MEDIUM defensively. Reserved for digital volume control. The current I2S transmitter
     // sends the unscaled PCM sample.
-    wire ctrl_vol_a = btns_db[9];   // IDC 37
-    wire ctrl_vol_b = btns_db[8];   // IDC 38
+    wire ctrl_vol_a = btns_db[8];   // IDC 37
+    wire ctrl_vol_b = btns_db[7];   // IDC 38
     wire ctrl_vol_low  =  ctrl_vol_a && !ctrl_vol_b;
     wire ctrl_vol_med  = !ctrl_vol_a && !ctrl_vol_b;
     wire ctrl_vol_high = !ctrl_vol_a &&  ctrl_vol_b;
@@ -278,7 +278,7 @@ module galaga_tn9k_top #(
         .dip_a(dip_a_l),
         .dip_b(dip_b_l),
         .coin1(ctrl_coin1),
-        .coin2(1'b0),
+        .coin2(1'b0),  // J5 NFC is Coin 1; there is no second coin input.
         .start1(ctrl_start1),
         .start2(ctrl_start2),
         .p1_left(ctrl_left),

@@ -19,5 +19,5 @@ fpga/project/
 !docs/datasheets/*.pdf
 
 # Sipeed/Gowin manuals: local reference only (32 MB) — download from
-# https://dl.sipeed.com/shareURL/TANG/Nano%209K/ , links in docs/references.md
+# https://dl.sipeed.com/shareURL/TANG/Nano%209K/ , links in docs/handbook.md#section-references
 docs/tang-nano-9k/

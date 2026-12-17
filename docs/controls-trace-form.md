@@ -1,6 +1,6 @@
 # CONTROL PIN TRACE FORM — Arcade1Up Galaga (EDR2 rebuild)
 
-Use this blank worksheet for new measurements. The [traced pinout](controls-pinout.md) records the results for this cabinet.
+Use this blank worksheet for new measurements. The [traced pinout](handbook.md#section-controls-pinout) records the results for this cabinet.
 
 **Technician:** ______________________ **Date:** ____________ **Tools:** multimeter (continuity + ohms), phone camera
 
@@ -84,6 +84,6 @@ Speaker resistance with power disconnected __________ Ω
 
 - [ ] All pins re-checked twice
 - [ ] Plug photos saved to `photos/`
-- [ ] Results transcribed to `docs/controls-pinout.md`
+- [ ] Results transcribed to `docs/handbook.md#section-controls-pinout`
 
 **Done by:** ______________

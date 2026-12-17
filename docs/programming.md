@@ -26,8 +26,9 @@ Step-by-step contributor guide to building the Galaga bitstream from RTL + user-
 ## 1. Build the Bitstream
 
 Run PowerShell from the repository root. The default build uses one coin
-per play. For free play, change the [coinage setting](dip-switches.md#coinage-and-free-play)
-before building.
+per play and reads the cabinet DIP banks at reset. For free play, set SWA
+switches 1-3 OFF and latch them with S1 or a power cycle; see the
+[coinage setting](handbook.md#section-dip-switches).
 
 ```powershell
 .\fpga\tn9k\boards\tn9k\Build-Galaga.ps1
@@ -148,7 +149,7 @@ Check the board immediately after programming:
     1. Press S2 at the title screen. A one-player game should start.
     2. Press S2 once during active play. Listen for one coin chime.
        Gameplay should continue without repeated chimes.
-    3. After game over, press the cabinet **START 1P** button (pin 32)
+    3. After game over, press the cabinet **START 1P** button (pin 42)
        to use the saved credit. Pressing S2 here would insert another coin.
 - Check for **1280×720p60 HDMI** with a centered 3× rotated viewport and `48 kHz` embedded stereo PCM audio.
 - **Persistence Check** *(after `embFlash` programming)*: Unplug USB power, wait a couple of seconds, replug, and confirm `LED0` stays solid ON and `LED5` resumes blinking without re-flashing.

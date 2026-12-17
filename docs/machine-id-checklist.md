@@ -1,6 +1,6 @@
 # Machine ID Checklist
 
-> Status: **completed** — result in `docs/findings.md` (Arcade1Up Galaga,
+> Status: **completed** — result in [Machine identification](handbook.md#section-findings) (Arcade1Up Galaga,
 > 2018). Kept as methodology reference / for future machines.
 
 Goal: determine exactly what the machine is — original Namco Galaga, licensed

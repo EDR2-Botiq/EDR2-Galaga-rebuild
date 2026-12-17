@@ -338,7 +338,7 @@ module galaga_tn9k_top #(
         .video_clk(galaga_video_clk),
         .reset_n(galaga_reset_n),
         .dip_a(dip_a_l),
-        .dip_b(dip_b_l),
+        .dip_b(dip_b_l & 8'hF8), // ponytail: free play forced (coinage bits 0) until DIP switches are fitted; drop the mask then
         .coin1(ctrl_coin1),
         .coin2(1'b0),  // J5 is Coin 1; there is no second coin input.
         .start1(ctrl_start1),

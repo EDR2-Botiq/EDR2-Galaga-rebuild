@@ -70,7 +70,7 @@ and bitstreams containing them out of the public repository.
 docs/            handbook, PRD, field records and datasheets
 docs/datasheets/ panel datasheets
 docs/img/        connector diagrams
-hardware/        carrier board schematic and PCB layout (EasyEDA Pro + KiCad)
+hardware/        carrier board schematic and PCB layout (EasyEDA Pro)
 fpga/tn9k/       Tang Nano 9K Galaga core (see fpga/tn9k/README.md)
 photos/          machine photos (build log evidence)
 ```

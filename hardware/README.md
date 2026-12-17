@@ -14,7 +14,6 @@ The [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) contains the fi
 | Path | What lives here |
 |---|---|
 | `Galaga Rebuild/` | The **live** EasyEDA Pro project and PCB (two-way synced with the editor) |
-| `KiCad/` | KiCad snapshot of the same carrier schematic and PCB, plus the project footprint and symbol libraries |
 | `Galaga-carrier-3D.png` | Rendered review image of the routed carrier |
 | `Galaga Rebuild_backup/` | Dated EasyEDA project backups taken while routing |
 | `exports/` (planned) | Versioned snapshots for people **without** EasyEDA: schematic PDF, Gerbers, BOM CSV, netlist |

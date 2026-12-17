@@ -58,16 +58,16 @@ The prototype integrates three TV80 CPUs, video, controls and sound. The 720p60 
 - [x] Reproduce the Gowin build and programming baseline on the team’s Tang, including the verified CLI workflow and the `tn9k-flashing` skill. Re-run place-and-route on the revised carrier constraints and check the pin and timing reports. ([#6](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/6))
 - [x] Confirm the 720p60 frame with CRT filtering on a bench monitor. Compare known frames with MAME for tilemap, sprite, palette and starfield behavior. ([#7](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/7), [#9](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/9), [#12](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/12))
 - [x] Verify S2 during play adds one credit with a single chime. The fix was confirmed on hardware after programming embedded flash. ([#10](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/10))
-- [ ] Verify 51xx input behavior on the carrier, including START 2P, the DIP banks over I²C at reset and the cabinet volume switch. The deck controls, NFC and speaker audio still need a bench check on the revised carrier pins. ([#10](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/10))
+- [ ] Verify 51xx input behavior on the carrier, including START 2P, the direct DIP inputs at reset and the cabinet volume switch. The deck controls, NFC and HDMI audio still need a bench check on the revised carrier pins. ([#10](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/10))
 - [ ] Compare the WSG music, shots and 54xx explosion with the arcade reference. Verify recognizable sound through the cabinet’s selected audio path. ([#11](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/11), [#12](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/12))
 - [ ] Complete an attract-mode run and a full game on the desk with carrier and monitor before installing them in the cabinet.
 - [ ] For the planned SPI-flash ROM loader, create the user-ROM image and programming tool and verify CRC at boot. The prototype already supports build-time ROM loading.
 
 ### Carrier TODOs
 
-**Pin allocation before fabrication.** Reserve Tang package pins 36 (SCLK), 37 (MOSI), 38 (CS) and 39 (MISO) for optional card access during play. Both DIP banks reach the FPGA through the U5/U6 PCF8574 expanders, leaving all four microSD signals free. Test controls during SD traffic when SD firmware is available. Use U4 EEPROM for persistent settings and high scores.
+**Single-sided carrier revision (96 × 70 mm).** Leave the microSD slot empty. SWB uses pins 36–39 and both DIP banks connect directly to FPGA inputs. U4 uses pins 32 and 31. Follow the [current wiring and fabrication guide](../hardware/README.md) for this board. The earlier two-sided assembly and pin tables below are historical.
 
-Phase 4 covers fabrication and bench testing. The 96 × 91 mm carrier has been routed and checked in EasyEDA Pro.
+Phase 4 covers fabrication and bench testing. The 96 × 70 mm carrier has been routed and checked in EasyEDA Pro.
 
 - [ ] **Before ordering.** Dry-fit the Tang, keyed ribbon, power connectors and five M3 standoffs using a 1:1 print. Check cabinet clearance above the upright regulator and capacitors. Review the buck routing, and inspect the fabrication plots and drill files. [Mechanical dimensions](#standoff-centers)
 - [ ] **Fabrication and assembly.** After the layout review, export Gerbers, plated drill files and the BOM, order the prototype boards and assemble one HDMI-first carrier for bring-up.
@@ -130,6 +130,8 @@ Begin after the desk playtest and carrier bench checks. [Cabinet controls](#sect
 <a id="section-adapter-pcb"></a>
 
 ## Carrier assembly guide
+
+> The following assembly section covers the previous two-sided board. For the USB-powered single-sided build use the [DIY carrier guide](../hardware/README.md).
 
 The 96 × 91 mm carrier plugs into the stock cabinet harness and accepts a removable Tang Nano 9K. The LM2596 supplies 5 V, two arcade DIP banks configure the game and an optional MAX98357A drives one 4 Ω speaker. U4 provides EEPROM storage for future score-saving firmware.
 
@@ -202,6 +204,17 @@ Fit a TI PCF8574N (C2879047) below each switch bank. U5 reads SWA at 0x20 with A
 #### High-score EEPROM
 
 U4 is a Microchip 24LC02B/P (C1349252), a socketable 256-byte PDIP-8 EEPROM. Fit C12 (100 nF) and R56/R57 (4.7 kΩ) with U4. Both I²C lines pull up to the Tang’s 3.3 V rail. Use 7-bit address `0x50`, open-drain signalling and an empty SPI LCD connector on the Tang, which shares these pins. The current bitstream lacks score save and restore. [EEPROM specifications](https://www.microchip.com/en-us/product/24lc02b)
+
+Galaga’s five-entry high-score table occupies **45 bytes**. Each score uses six digit bytes and each name uses three initial bytes, for 30 bytes of scores and 15 bytes of initials. The top score also appears separately in display RAM. Preserving both ranges takes **51 bytes** per save, following [MAME’s Galaga high-score definition](https://github.com/mamedev/mame/blob/master/plugins/hiscore/hiscore.dat#L8854-L8864).
+
+| Main CPU address range (inclusive) | Contents | Bytes |
+|---|---|---:|
+| `0x8A20–0x8A4C` | Five scores and initials | 45 |
+| `0x83ED–0x83F2` | Top-score display copy | 6 |
+
+**Proposed EEPROM layout.** Reserve two 64-byte slots at `0x00–0x3F` and `0x40–0x7F`. Each slot fits the 51 raw bytes in the order above, leaving 13 bytes for a format version, sequence number, checksum and validity marker. This leaves 128 bytes at `0x80–0xFF` available for settings.
+
+To tolerate interrupted writes, keep the last valid slot intact while updating the other. Invalidate the target slot first, write and verify its contents, then mark it valid. At startup, wait for the game to initialize its score table before restoring the newest valid copy. If neither slot passes validation, keep the game defaults.
 
 #### Audio assembly options
 
@@ -1153,7 +1166,7 @@ docs/photos where they live in the repo.
 | 14d | 2026-12-07 | **Field note:** after a few games the direction stick feels a bit sticky. Directions still register correctly, so it is mechanical (stock 2-way stick), not wiring/RTL. Follow-up: clean and silicone-lube the shaft, inspect microswitches and dust cover; replacement stick is the fallback. |
 | 14e | 2026-12-07 | **Controls expansion designed into the RTL** (not yet bench-built): S2 = coin+1P / S1 = soft reset (swapped); START 2P button (pin 33); 3-position VOL switch lines on pins 34/35 (LOW/MED/HIGH decode; both open = MED confirmed, A/B = LOW/HIGH unconfirmed); **NFC coin tap input** (pin 36) — 1 tap = `NFC_COINS_PER_TAP` coins (parameter, default 1), **never auto-starts**; two 8-way **real DIP banks** on 16 pins (37-44, 45/46/47/51/27-30), latched at reset, replacing the hardcoded F4/97; **I2S output** (pins 19/20/21, 46.875 kHz 16-bit). Pin budget now ~28/35. New IO_LOCs unverified — needs a Gowin build + Sipeed bit-map check. |
 | 14f | 2026-12-07 | **Audio architecture: dual path, DNP per bench.** Path 1 (primary): 9K HDMI audio → LCD driver board (extracts the embedded 48 kHz PCM) → analog → jumper → PAM8403 → speaker. Path 2 (fallback): 9K I2S (pins 19/20/21, RTL keeps driving) → PCM5102 module → SB1 solder jumper (cut = HDMI-audio only) → same PAM8403. **If HDMI audio passes the bench test the PCM5102 is not populated**. **EasyEDA Pro carrier schematic started** (`hardware/Galaga Rebuild/`): power page placed (J1 barrel, MF-RX300 PTC, SS34 reverse block, LM2596 module header, SS34 → 9K 5 V, 12 V daisy-chain out, power LED), J4 IDC40 2.54 mm THT + full 40-pin breakout headers (HB1/HB2) with all pins net-labeled, spare headers H9/H10. Toolchain: official EasyEDA Pro MCP ([EasyEDA project workflow](#section-easyeda-mcp)). |
-| 14g | 2026-12-08 | **Routed carrier revision.** The 96 × 91 mm EasyEDA carrier with five plated M3 holes, a through-hole LM2596, SWA/SWB DIP banks on PCF8574 expanders, optional MAX98357A and a 3.3 V 24LC02B/P EEPROM passed schematic and PCB checks. Fabrication, bench tests and high-score firmware remain pending. [Carrier TODOs](#carrier-todos) |
+| 14g | 2026-12-08 | **Routed carrier revision.** The 96 × 91 mm EasyEDA carrier with five plated M3 holes, a through-hole LM2596, SWA/SWB DIP banks on PCF8574 expanders, optional MAX98357A and a 3.3 V 24LC02B/P EEPROM passed schematic and PCB checks. The KiCad snapshot of this revision is available in Git history. [Current carrier](../hardware/README.md) |
 | 14h | 2026-12-12 | **Control ports split and optional I/O reserved.** Replaced `joy_n[4:0]` with `left_n`/`right_n`/`fire_n`/`start1_n`/`coin1_n`; updated `Build-Galaga.ps1` to auto-detect `gw_sh.exe` and `build-galaga.tcl` to release the SSPI pins. The later carrier revision restored START 2P, VOL, the DIP banks (over I²C) and I2S on the carrier pins. |
 | 14i | 2026-12-15 | **Free play, 720p60 CRT build and verified CLI flashing.** Free play now selects from the 51xx coinage or SWA switches 1–3 OFF; Gowin `V1.9.12.04` built cleanly with 0 setup/hold violations. The 720p60 HDMI build uses a 16-line buffer and CRT filter with 3× scaling and 48 kHz HDMI audio. Added `docs/programming.md` and the `tn9k-flashing` skill. |
 | 14j | 2026-12-16 | **S2 sound loop fixed and confirmed on hardware.** Programmed and verified the embedded flash with the 720p CRT build; S2 during play now adds one credit and one chime. ROM simulation confirmed the saved credit could start a second game after game over. [51xx fix and regression tests](../fpga/tn9k/README.md#credit-and-audio-regression-tests) |

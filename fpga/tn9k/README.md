@@ -2,7 +2,7 @@
 
 Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former TN9K-Galaga repo). Full Namco **Galaga** arcade hardware port for the **Sipeed Tang Nano 9K** (`GW1NR-LV9QN88PC6/I5`), ported from `ACG525 Galaga`.
 
-The carrier uses FPGA package pins 76 (SCL) and 77 (SDA) for the shared 3.3 V PCF8574N and 24LC02B/P bus. High scores clear at power-off until the core implements save and restore. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
+The single-sided carrier reserves pins 32 (SCL) and 31 (SDA) for the 24LC02B/P EEPROM. Leave the microSD slot empty because SWB uses its pins. High scores clear at power-off until the core implements save and restore. The [high-score memory map and proposed EEPROM layout](../../docs/handbook.md#high-score-eeprom) cover the 45-byte table and 6-byte display copy. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
 
 ## Architecture
 
@@ -10,7 +10,7 @@ The carrier uses FPGA package pins 76 (SCL) and 77 (SDA) for the shared 3.3 V PC
 - **Frame-locked line buffer (`rtl/galaga_linebuffer.sv`)** stores 16 rows in three BSRAM banks covering columns 0–127, 128–255 and 256–287. The core runs for 101,376 video clocks (6.08256 MHz) per 1,237,500 HDMI pixel clocks. Starting the core at HDMI line 20 keeps writes ahead of the 3× viewport throughout each frame.
 - **CRT filter (`boards/tn9k/crt_filter.sv`)** uses three `MULT9X9` multipliers, one per RGB channel. The first two rows of each 3× pixel use `BRIGHT_GAIN` (230/256) and the third uses `DARK_GAIN` (140/256). A soft glow adds 1/16 of each horizontal neighbor and 1/32 of each pixel two positions away. The first and third rows also pick up 1/16 of the source row above and below respectively. These reads reuse the line buffer. Each channel saturates at 255 and the margins stay black.
 - **HDMI output (`boards/tn9k/tn9k_hdmi_output.sv`)** targets 1280×720 at 60 Hz (CTA VIC 4) with a 3× rotated viewport (864×672, starting at `(208, 24)`) and 48 kHz 16-bit stereo PCM. The `rPLL` generates 371.25 MHz for `OSER10` and `CLKDIV /5` supplies the 74.25 MHz pixel clock. This is 742.5 Mb/s per TMDS lane. Gowin lists 650 Mb/s as the stable DVI rate for the C6/I5 speed grade, so monitor compatibility requires a bench check. [Gowin DVI TX/RX guide](https://www.gowinsemi.com/upload/database_doc/2720/document/69cab0e35c660.pdf#page=22)
-- **Controls** use active-low inputs. S1 resets the game. S2 inserts a coin and requests a one-player start. An NFC pulse adds coins only. The carrier reads both DIP banks over I²C (PCF8574) and drives the optional MAX98357A over I²S. See the [pin sheet](../../docs/handbook.md#section-pin-sheet) for active and reserved inputs and [game settings](../../docs/handbook.md#section-dip-switches) for coinage and free play.
+- **Controls** use active-low inputs. S1 resets the game. S2 inserts a coin and requests a one-player start. An NFC pulse adds coins only. The FPGA samples both DIP banks directly at reset. Audio uses HDMI. See the [pin sheet](../../docs/handbook.md#section-pin-sheet) for active and reserved inputs and [game settings](../../docs/handbook.md#section-dip-switches) for coinage and free play.
 
 ## Build and program
 
@@ -46,7 +46,7 @@ and `vvp` on PATH. The first command runs all five ROM-free checks.
 
 | Suite | Inputs | Checks |
 |---|---|---|
-| Unit (default) | None | CPU arbitration and interrupts, credit reporting, DAC and mixer timing, CRT gain, glow and viewport alignment, DIP reader I²C timing and fallback |
+| Unit (default) | None | CPU arbitration and interrupts, credit reporting, DAC and mixer timing, CRT gain, glow and viewport alignment, direct DIP capture and reset |
 | Boot | Main, motion and sound ROMs | Early tile RAM traffic and watchdog. A longer run checks secondary CPU checksums at the first 06xx transfer. |
 | Full | [All 14 files](ROMS/galaga/README.md) | Integrated core, watchdog and video output, including unknown pixel detection |
 
@@ -91,7 +91,7 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `clk` | 52 | 3.3V | 27 MHz onboard oscillator |
 | `btn_s1_n` | 4 | 1.8V | Onboard **S1** — Soft Reset Galaga core (also re-latches the DIP banks) |
 | `btn_s2_n` | 3 | 1.8V | Onboard **S2** — Auto Insert Coin + Start 1P |
-| `nfc_coin_n` | 57 | 3.3V | Cabinet **Coin 1** from the ESP32 at Grove J5 pin 1, through R16 to J3 pad 22 — one 50 ms open-drain low pulse per accepted tap, followed by at least 100 ms released high at the default setting, adds `NFC_COINS_PER_TAP` coins (top-level parameter, default 1); **never auto-starts** |
+| `nfc_coin_n` | 57 | 3.3V | [J5 coin terminal](../../hardware/README.md#j5-coin-input) via R16 and J3 pad 22. A normally open switch or open-drain pulse inserts one coin by default without auto-start. |
 | `vol_a_n` | 25 | 3.3V | Cabinet **VOL** switch line A (IDC 37) — 3-position LOW/MED/HIGH; both lines open = MED (confirmed), A/B = LOW/HIGH assignment unconfirmed. LOW/HIGH contact identity awaits bench confirmation |
 | `vol_b_n` | 26 | 3.3V | Cabinet **VOL** switch line B (IDC 38) |
 | `btn_start2_n` | 51 | 3.3V | External **Start 2P** |
@@ -100,12 +100,9 @@ Connect each normally open joystick or button switch between its GPIO and board 
 | `fire_n` | 29 | 3.3V | External **Fire** |
 | `start1_n` | 42 | 3.3V | External **Start 1P** |
 | `coin1_n` | 50 | 3.3V | Spare bench Coin 1 input (not routed on the carrier) |
-| `save_scl` / `save_sda` | 76 / 77 | 3.3V | Shared open-drain I²C, J3 pads 38 / 39, external 4.7 kΩ pull-ups |
-| `dip_a[0..7]` | U6 P7,6,4,5,1,3,2,0 | 3.3V | **SWB** — switch ON = 1; latched while the core is in reset |
-| `dip_b[0..7]` | U5 P7,6,4,5,1,3,2,0 | 3.3V | **SWA** — switch ON = 1; latched while the core is in reset |
-| `i2s_bclk` | 27 | 3.3V | I2S bit clock (2.25 MHz) to carrier MAX98357A |
-| `i2s_lrclk` | 28 | 3.3V | I2S word select (46.875 kHz frame) |
-| `i2s_dout` | 30 | 3.3V | I2S serial data (16-bit mono duplicated to both channels) |
+| `save_scl` / `save_sda` | 32 / 31 | 3.3V | EEPROM, J3 pads 27 / 28, external 4.7 kΩ pull-ups |
+| `swb_n[0..7]` | 63, 38, 37, 36, 39, 27, 28, 30 | 3.3V | SWB 1–8, inverted into core dip_a |
+| `swa_n[0..7]` | 77, 76, 40, 35, 41, 53, 48, 49 | 3.3V | SWA 1–8, inverted into core dip_b |
 | `led_n[0..5]` | 10, 11, 13, 14, 15, 16 | 1.8V | Active-low LEDs: PLL Lock, Left, Right, Fire, Coin/Start, Heartbeat |
 | `hdmi_clk_p/n` | 69 / 68 | 3.3V | HDMI TMDS Clock |
 | `hdmi_data_p/n[0]` | 71 / 70 | 3.3V | HDMI TMDS Data 0 |
@@ -120,6 +117,6 @@ swapped vs the original board silk — `dip_a` carries original **DIPSW B**
 Factory-default ON patterns: bank `dip_b` = switches 1, 2, 3, 5, 8
 (`8'h97`); bank `dip_a` = switches 3, 5, 6, 7, 8 (`8'hF4`).
 
-SWA is at 7-bit I²C address 0x20, SWB at 0x21 and the EEPROM at 0x50. J4 has no coin or power input. The core’s Coin 2 input is tied low. The onboard S2 bench shortcut generates Coin 1 followed by START 1P. The decoded volume contacts currently leave PCM gain fixed.
+An unpopulated bank reads all switches OFF. The EEPROM is at address 0x50. J4 has no coin or power input. The core’s Coin 2 input is tied low. The onboard S2 bench shortcut generates Coin 1 followed by START 1P. The decoded volume contacts currently leave PCM gain fixed.
 
-The revised carrier pin assignments need a matching FPGA build and a bench check of the deck controls, NFC input and speaker audio.
+The revised carrier pin assignments need a matching FPGA build and a bench check of the deck controls, NFC input, both DIP banks and HDMI audio.

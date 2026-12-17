@@ -25,7 +25,7 @@ IO_PORT "start1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "coin1_n" 50;
 IO_PORT "coin1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// START 2P, cabinet VOL switch (3-position LOW/MED/HIGH) and NFC coin tap —
+// START 2P, cabinet VOL switch (3-position LOW/MED/HIGH) and J5 coin switch or NFC pulse —
 // same active-low switch style.
 IO_LOC  "btn_start2_n" 51;
 IO_PORT "btn_start2_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
@@ -36,14 +36,46 @@ IO_PORT "vol_b_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "nfc_coin_n" 57;
 IO_PORT "nfc_coin_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// Both DIP expanders and the EEPROM share external 4.7k pull-ups.
-IO_LOC  "save_scl" 76;
+// U4 EEPROM only. R56 and R57 pull both lines up to 3.3 V.
+IO_LOC  "save_scl" 32;
 IO_PORT "save_scl" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
-IO_LOC  "save_sda" 77;
+IO_LOC  "save_sda" 31;
 IO_PORT "save_sda" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-// Audio is HDMI-only since the carrier simplification: the I2S outputs and the
-// MAX98357A amp are gone. Package pins 27, 28 and 30 are now free.
+// Switches 1 through 8, active low. Leave the microSD slot empty.
+IO_LOC  "swa_n[0]" 77;
+IO_PORT "swa_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[1]" 76;
+IO_PORT "swa_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[2]" 40;
+IO_PORT "swa_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[3]" 35;
+IO_PORT "swa_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[4]" 41;
+IO_PORT "swa_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[5]" 53;
+IO_PORT "swa_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[6]" 48;
+IO_PORT "swa_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swa_n[7]" 49;
+IO_PORT "swa_n[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC  "swb_n[0]" 63;
+IO_PORT "swb_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[1]" 38;
+IO_PORT "swb_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[2]" 37;
+IO_PORT "swb_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[3]" 36;
+IO_PORT "swb_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[4]" 39;
+IO_PORT "swb_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[5]" 27;
+IO_PORT "swb_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[6]" 28;
+IO_PORT "swb_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "swb_n[7]" 30;
+IO_PORT "swb_n[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // Onboard LEDs (Bank 3 = 1.8V, active-low)
 IO_LOC  "led_n[0]" 10;
@@ -69,5 +101,4 @@ IO_PORT "hdmi_data_p[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 IO_LOC  "hdmi_data_p[2]" 75, 74;
 IO_PORT "hdmi_data_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 
-// RESERVED / not routed on the carrier (free for future use):
-//   27, 28, 30 (former I2S), 35-41, 53-56, 63. Pins 54-56 are dual-purpose SSPI pins (see use_sspi_as_gpio in build-galaga.tcl).
+// Unused header GPIOs 54-56 are dual-purpose SSPI pins.

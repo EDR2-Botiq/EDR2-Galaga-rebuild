@@ -33,8 +33,8 @@ try {
         Invoke-GalagaTest crt_filter_tb -Sources @(
             'boards/tn9k/rotated_viewport.sv', 'boards/tn9k/crt_filter.sv'
         )
-        Invoke-GalagaTest pcf8574_dip_reader_tb -Sources @(
-            'boards/tn9k/pcf8574_dip_reader.sv'
+        Invoke-GalagaTest direct_dip_reader_tb -Sources @(
+            'boards/tn9k/direct_dip_reader.sv'
         )
     } else {
         $boot = $Suite -eq 'Boot'

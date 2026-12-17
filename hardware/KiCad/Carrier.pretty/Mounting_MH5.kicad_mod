@@ -1,1 +1,0 @@
-(footprint "Mounting_MH5" (version 20241229) (generator pcbnew) (layer "F.Cu") (attr board_only exclude_from_pos_files exclude_from_bom) (pad "" thru_hole circle (at 0 0 0) (size 6.000001 6.000001) (drill 3.200001) (layers "*.Cu" "*.Mask") ))

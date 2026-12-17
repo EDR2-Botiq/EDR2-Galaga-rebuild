@@ -31,11 +31,9 @@ public exhibit.
 
 ## Carrier board
 
-The 96 × 91 mm carrier connects a removable Tang Nano 9K to the cabinet’s keyed 40-pin control harness. The ribbon carries passive controls, ground and the optional speaker pair. The rocker is wired separately, and the external ESP32 reads NFC tags and pulses Grove J5 pin 1 once per accepted tap for Coin 1. The NFC design calls for an admin web UI to activate or deactivate tags. Only active tags earn credit. Two 8-position DIP switches set game options. Five plated M3 holes support the board, including one between the DIP banks.
+The 96 × 70 mm DIY carrier uses single-sided FR-4 and through-hole parts. The Tang Nano 9K takes USB-C power and sends video and audio over HDMI. The board connects the 40-pin control harness, two DIP banks, an EEPROM and a two-position coin screw terminal for a coin mechanism, pushbutton or NFC pulse. Five M3 mounting holes support the board.
 
-The through-hole LM2596 supplies 5 V from the cabinet’s 12 V brick. Use HDMI audio for the first build. If the display cannot play audio, populate the onboard MAX98357A and connect one 4 Ω speaker across J4 pins 39 and 40. A socketable 24LC02B/P EEPROM is wired for high scores. The current firmware loses scores at power-off.
-
-Budget about US$24 for fitted parts when reusing a Tang, plus PCB and shipping. [Build guide](docs/handbook.md#section-adapter-pcb) · [Parts budget](docs/handbook.md#section-budget) · [Carrier TODOs](docs/handbook.md#carrier-todos)
+Use the [laser artwork, drill sizes and assembly guide](hardware/README.md) for this revision. The handbook’s earlier power and speaker circuits belong to the previous carrier.
 
 ## Roadmap
 
@@ -70,7 +68,7 @@ and bitstreams containing them out of the public repository.
 docs/            handbook, PRD, field records and datasheets
 docs/datasheets/ panel datasheets
 docs/img/        connector diagrams
-hardware/        carrier board schematic and PCB layout (EasyEDA Pro + KiCad)
+hardware/        EasyEDA Pro carrier project, laser artwork and drill guide
 fpga/tn9k/       Tang Nano 9K Galaga core (see fpga/tn9k/README.md)
 photos/          machine photos (build log evidence)
 ```

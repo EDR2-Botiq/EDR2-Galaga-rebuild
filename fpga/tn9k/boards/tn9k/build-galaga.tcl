@@ -26,7 +26,7 @@ if {[catch {
         tn9k_hdmi_output.sv
         rotated_viewport.sv
         crt_filter.sv
-        pcf8574_dip_reader.sv
+        direct_dip_reader.sv
         galaga_tn9k_top.sv
         galaga.cst
         galaga.sdc

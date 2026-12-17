@@ -13,28 +13,25 @@ module galaga_tn9k_top #(
     parameter SOUND_PROM     = "sound_prom.hex",
     parameter PALETTE_PROM   = "palette_prom.hex",
     parameter NAMCO54_ROM    = "54xx.hex",
-    // Number of coins inserted per NFC tap (1..15). NFC taps never auto-start;
-    // the player presses START 1P separately.
+    // Coins per J5 switch closure or NFC pulse (1..15). To start,
+    // press START 1P separately.
     parameter NFC_COINS_PER_TAP = 4'd1
 ) (
     input  wire       clk,          // 27 MHz crystal (pin 52)
     input  wire       btn_s1_n,     // Onboard S1 (pin 4, active-low): Soft Reset
     input  wire       btn_s2_n,     // Onboard S2 (pin 3, active-low): Coin + Start 1P
-    input  wire       nfc_coin_n,   // J5 Coin 1 strobe from the ESP32
-                                    //   (active-low, one pulse per tap): adds
-                                    //   NFC_COINS_PER_TAP coins, never auto-starts
+    input  wire       nfc_coin_n,   // J5 pin 1, active-low coin contact or NFC pulse
     input  wire       left_n,       // External Left (pin 34, active-low, 3.3V pull-up)
     input  wire       right_n,      // External Right (pin 33)
     input  wire       fire_n,       // External Fire (pin 29)
     input  wire       start1_n,     // External Start 1P (pin 42)
-    input  wire       coin1_n,      // Spare bench Coin 1 input (pin 50). The
-                                    //   carrier has no coin switch; J5 NFC is
-                                    //   Coin 1.
+    input  wire       coin1_n,      // Spare bench Coin 1 input (pin 50)
     input  wire       btn_start2_n, // External START 2P button (pin 51, active-low, 3.3V pull-up)
     input  wire       vol_a_n,      // External VOL switch line A (pin 25, active-low):
                                     //   3-position LOW / MED / HIGH volume switch
     input  wire       vol_b_n,      // External VOL switch line B (pin 26, active-low)
-    inout  wire       save_scl, save_sda, // Shared open-drain bus for U4 EEPROM and U5/U6 DIP expanders
+    input  wire [7:0] swa_n, swb_n, // Direct switches, bit 0 = physical switch 1
+    inout  wire       save_scl, save_sda, // U4 EEPROM, released until persistence is implemented
     output wire [5:0] led_n,        // Onboard LEDs (pins 10,11,13,14,15,16, active-low)
     output wire       hdmi_clk_p,
     output wire       hdmi_clk_n,
@@ -80,7 +77,7 @@ module galaga_tn9k_top #(
     // Button Debouncing in the 27 MHz domain (~9.7 ms debounce)
     //   btns_db[0]=Left, [1]=Right, [2]=Fire, [3]=Start 1P,
     //   [4]=S1 (Soft Reset), [5]=S2 (Coin+Start),
-    //   [6]=NFC tap, [7]=VOL B, [8]=VOL A, [9]=START 2P
+    //   [6]=J5 coin, [7]=VOL B, [8]=VOL A, [9]=START 2P
     // -------------------------------------------------------------------------
     reg [1:0] controls_ready = 2'b00;
     always @(posedge clk or negedge pll_locked) begin
@@ -101,9 +98,10 @@ module galaga_tn9k_top #(
     reg  [17:0] db_cnt;
     wire        db_tick = (db_cnt == 18'd262143);
 
-    // Longer (~48.5 ms, 5 consecutive db_tick samples) stability debouncer for
-    // coin1_n (btns_s1[4]) and nfc_coin_n (btns_s1[7]) so noisy switches/wires
-    // do not double-trigger credits.
+    // J5 accepts short coin-switch closures. Sample every 2.43 ms and
+    // require four consecutive matching samples on both press and release.
+    // The spare bench input retains its five-sample 48.5 ms filter.
+    wire [1:0] credit_tick = {&db_cnt[15:0], db_tick};
     wire [1:0] credit_raw = ~{btns_s1[7], btns_s1[4]};
     reg  [1:0] credit_db;
     reg  [2:0] stable_count [0:1];
@@ -127,14 +125,15 @@ module galaga_tn9k_top #(
     end
 
     for (genvar i = 0; i < 2; i++) begin : debounce_credit
+        localparam [2:0] LAST_SAMPLE = (i == 1) ? 3'd3 : 3'd4;
         always @(posedge clk) begin
             if (controls_reset) begin
                 credit_db[i] <= 1'b0;
                 stable_count[i] <= 3'd0;
-            end else if (db_tick) begin
+            end else if (credit_tick[i]) begin
                 if (credit_raw[i] == credit_db[i]) begin
                     stable_count[i] <= 3'd0;
-                end else if (stable_count[i] == 3'd4) begin
+                end else if (stable_count[i] == LAST_SAMPLE) begin
                     credit_db[i] <= credit_raw[i];
                     stable_count[i] <= 3'd0;
                 end else begin
@@ -173,7 +172,7 @@ module galaga_tn9k_top #(
     wire seq_coin1  = start_seq_active && (start_seq_cnt < 23'd1350000);
     wire seq_start1 = start_seq_active && (start_seq_cnt >= 23'd4050000) && (start_seq_cnt < 23'd5850000);
 
-    // NFC coin: each tap (rising edge of ~48.5 ms stability-debounced nfc_db)
+    // J5 coin: a debounced closing edge from a switch or open-drain source
     // emits NFC_COINS_PER_TAP coin pulses: 50 ms asserted with a 250 ms
     // lockout window (re-trigger blocked while nfc_coins_left != 0).
     reg        nfc_d;
@@ -248,10 +247,8 @@ module galaga_tn9k_top #(
 
     // -------------------------------------------------------------------------
     // Physical DIP switches (2x8, active-low)
-    //   Read over I2C in the pixel domain, inverted (ON = 1), then
-    //   latched while the core is in reset: flips only apply after power-on or
-    //   Soft Reset (S1), never mid-game. If the expanders do not answer (bare
-    //   bench board), the reader times out and keeps its factory defaults.
+    //   Capture once after power-on or S1 reset. Open inputs read high.
+    //   Leave the microSD slot empty because SWB uses all four card signals.
     //   NOTE: the port names follow the FPGA core, not the original board
     //   silk: dip_a = original DIPSW B (difficulty/demo sound/freeze/rack
     //   test/cabinet), dip_b = original DIPSW A (coinage/bonus/lives).
@@ -262,9 +259,11 @@ module galaga_tn9k_top #(
     // -------------------------------------------------------------------------
     wire [7:0] dip_a_l, dip_b_l;
     wire dips_ready;
-    pcf8574_dip_reader dip_reader (
+    assign save_scl = 1'bz;
+    assign save_sda = 1'bz;
+    direct_dip_reader dip_reader (
         .clk(pixel_clk), .reset(video_reset || soft_reset),
-        .scl(save_scl), .sda(save_sda),
+        .swa_n(swa_n), .swb_n(swb_n),
         .swa_switches(dip_b_l), .swb_switches(dip_a_l), .done(dips_ready)
     );
 
@@ -341,7 +340,7 @@ module galaga_tn9k_top #(
         .dip_a(dip_a_l),
         .dip_b(dip_b_l),
         .coin1(ctrl_coin1),
-        .coin2(1'b0),  // J5 NFC is Coin 1; there is no second coin input.
+        .coin2(1'b0),  // J5 is Coin 1; there is no second coin input.
         .start1(ctrl_start1),
         .start2(ctrl_start2),
         .p1_left(ctrl_left),

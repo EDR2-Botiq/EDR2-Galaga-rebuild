@@ -13,8 +13,7 @@ The original forms refer to the machine findings and controls pinout by their ea
 ## Contents
 
 - [Project TODO checklist](#section-roadmap)
-- [Carrier assembly guide](#section-adapter-pcb)
-- [Parts budget](#section-budget)
+- [Carrier board](#section-adapter-pcb)
 - [Technician pin sheet](#section-pin-sheet)
 - [Cabinet ribbon trace](#section-controls-pinout)
 - [Control-to-FPGA mapping](#section-controls-pin-map)
@@ -33,7 +32,7 @@ The original forms refer to the machine findings and controls pinout by their ea
 
 ## Project TODO checklist
 
-Start with the monitor check, the brick rating and the carrier fit check. These can run in parallel. The display result determines the final HDMI format and whether to fit the speaker amplifier. Complete the carrier layout review before ordering boards.
+Start with the monitor check, the brick rating and the carrier fit check. These can run in parallel. The display result determines the final HDMI format and whether it plays the HDMI audio. Complete the carrier layout review before ordering boards.
 
 This checklist brings together the repository build notes and all 14 GitHub issues open on 8 December 2026. Issue numbers link to the original discussions. Check boxes here record the remaining work on the current design.
 
@@ -65,16 +64,15 @@ The prototype integrates three TV80 CPUs, video, controls and sound. The 720p60 
 
 ### Carrier TODOs
 
-**Single-sided carrier revision (96 × 70 mm).** Leave the microSD slot empty. SWB uses pins 36–39 and both DIP banks connect directly to FPGA inputs. U4 uses pins 32 and 31. Follow the [current wiring and fabrication guide](../hardware/README.md) for this board. The earlier two-sided assembly and pin tables below are historical.
+**Single-sided carrier (96 × 70 mm).** Follow the [DIY carrier guide](../hardware/README.md). Phase 4 covers fabrication and bench testing. The carrier has been routed and checked in EasyEDA Pro.
 
-Phase 4 covers fabrication and bench testing. The 96 × 70 mm carrier has been routed and checked in EasyEDA Pro.
-
-- [ ] **Before ordering.** Dry-fit the Tang, keyed ribbon, power connectors and five M3 standoffs using a 1:1 print. Check cabinet clearance above the upright regulator and capacitors. Review the buck routing, and inspect the fabrication plots and drill files. [Mechanical dimensions](#standoff-centers)
-- [ ] **Fabrication and assembly.** After the layout review, export Gerbers, plated drill files and the BOM, order the prototype boards and assemble one HDMI-first carrier for bring-up.
-- [ ] **Power.** Photograph the brick label and confirm capacity for the monitor and loaded carrier. Record startup and steady current. ([#2](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/2)) With the Tang removed, measure 5 V at C8 unloaded and under the estimated 1.5 A peak load. Check ripple, fuse and regulator temperature, J2 polarity and the Tang feed after D2 and 3.3 V at J3 after fitting the Tang. Follow the [power bring-up sequence](#community-build-sequence).
+- [ ] **Fabrication.** Make the carrier from the laser files and drill guide, check isolation and continuity, then dry-fit the Tang, ribbon plug and the five M3 standoffs.
+- [ ] **Power.** Power the Tang from USB-C only. Check for shorts across J3 pads 25 and 26 before inserting the module, then confirm 3.3 V at J3 pad 25.
 - [ ] **Ribbon trace.** Confirm connector pin 1 by continuity, identify which of IDC 37/38 grounds on LOW and HIGH, and check IDC 29–32 against ground pin 14. Double-check the trace, photograph the plug orientation and update the [deck pinout](#section-controls-pinout). Left/right, fire and START 1P have already been verified in game. ([#3](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/3))
-- [ ] **Audio.** Check HDMI audio on the actual display. The single-sided carrier has no speaker output.
+- [ ] **DIP banks.** Check each switch of SWA and SWB in both positions after a reset, then build and flash the direct-input bitstream.
+- [ ] **Audio.** Check HDMI audio on the actual display. The carrier has no speaker output.
 - [ ] **High scores.** Implement open-drain I²C save and restore for U4. Verify a blank EEPROM boots normally, a saved score survives power removal and an interrupted write leaves a usable record.
+
 ### Optional NFC tokens
 
 - [ ] Select the PN532 breakout for the ESP32. Measure active current and check the budget at J5 before powering them from the Tang.
@@ -97,7 +95,7 @@ Begin after the desk playtest and carrier bench checks. [Cabinet controls](#sect
 ### Phase 6 — Public deployment
 
 - [ ] Free play + attract mode config for venue use
-- [ ] Endurance test: 8 h continuous run, thermal check (buck + monitor)
+- [ ] Endurance test: 8 h continuous run, thermal check (monitor)
 - [ ] Propose and install original marquee and side artwork. ([#14](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/14))
 - [ ] Venue signage: "rebuilt by EDR2" card + QR code
 - [ ] Public-facing GitHub Pages site (QR target; decision deferred until
@@ -129,175 +127,48 @@ Begin after the desk playtest and carrier bench checks. [Cabinet controls](#sect
 
 <a id="section-adapter-pcb"></a>
 
-## Carrier assembly guide
+## Carrier board
 
-> The following assembly section covers the previous two-sided board. For the USB-powered single-sided build use the [DIY carrier guide](../hardware/README.md).
+The 96 × 70 mm single-sided carrier holds a removable Tang Nano 9K, the 40-pin deck ribbon (J4), two 8-position DIP banks (SWA, SWB), a 24LC02B/P EEPROM (U4) and a two-position screw terminal for the NFC Coin 1 pulse (J5). USB-C powers the Tang and HDMI carries video and audio. Build, laser and mounting instructions are in the [DIY carrier guide](../hardware/README.md). The schematic and PCB are in the [EasyEDA Pro project](<../hardware/Galaga Rebuild/Galaga Rebuild.eprj3>).
 
-The 96 × 91 mm carrier plugs into the stock cabinet harness and accepts a removable Tang Nano 9K. The LM2596 supplies 5 V, two arcade DIP banks configure the game and an optional MAX98357A drives one 4 Ω speaker. U4 provides EEPROM storage for future score-saving firmware.
+| Ref | Connection |
+|---|---|
+| J3 | Tang Nano 9K sockets. Pad 25 = 3.3 V out, pad 26 = GND. |
+| J4 | Passive 40-pin deck ribbon: switch contacts and ground only. IDC 14 and 18 are GND. All other pins are open. |
+| J5 | Two-position terminal. 1 = COIN (open-drain pulse from the ESP32 or a switch), 2 = GND. |
+| SWA, SWB | DIP banks wired straight to FPGA pins. Both close to ground. |
+| U4, C12, R56, R57 | 24LC02B/P EEPROM, bypass capacitor and 4.7 kΩ I²C pull-ups. |
+| R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω series resistors for the seven deck inputs and the NFC input. |
 
-The five-sheet schematic and routed PCB are in the [EasyEDA Pro project](<../hardware/Galaga Rebuild/Galaga Rebuild.eprj3>). See the [carrier TODOs](#carrier-todos) for pre-fabrication checks and bench work.
-
-**Fabrication: JLCPCB** (EasyEDA exports go straight to JLCPCB ordering).
-Proposed fab specs:
-
-| Parameter | Value | Why |
-|-----------|-------|-----|
-| Board outline | 96 × 91 mm, 4 mm corner radii | Fits JLCPCB’s 100 × 100 mm standard prototype size bracket |
-| Main mounting | Four 3.2 mm plated holes on 7.0 mm isolated copper pads | The four corner standoffs form an 86.00 × 76.82 mm rectangle |
-| DIP switch support, MH5 | 3.2 mm plated hole on a 6.0 mm isolated pad | Use a standoff the same height as the other four and hardware no wider than 6 mm between SWB and SWA |
-| Layers | 2 | Nothing needs more |
-| Material / thickness | FR-4, 1.6 mm | Standard, sturdy for a machine that gets touched |
-| Copper | 1 oz | Estimated 5 V peak load is 1.5 A. Verify temperature and ripple under load. |
-| Surface finish | Standard HASL for the budget quote | Compare ENIG separately if a flatter finish is desired for the optional amplifier |
-| Solder mask | Black | Matches the Arcade1Up cab internals; silkscreen white |
-| Min trace/space | 6/6 mil default | No high-speed constraints on this board |
-| Quantity | 5 | Public machine = spares on the shelf |
-
-#### Standoff centers
-
-Dimensions are in millimetres, viewed from the component side with J1 at the top and J4 at the bottom. Measure X from the left board edge and Y from the bottom edge.
-
-| Hole | X | Y |
-|---|---:|---:|
-| MH1 | 91.00 | 84.20 |
-| MH2 | 5.00 | 84.20 |
-| MH3 | 91.00 | 7.37 |
-| MH4 | 5.00 | 7.37 |
-| MH5, DIP support | 36.59 | 83.23 |
-
-Dry-fit the four corner standoffs and the DIP support between the switch banks. Check clearance with the actual fasteners and connectors.
-
-### Community build sequence
-
-See the [one-board parts budget](#section-budget) for the HDMI-first build and optional speaker circuit.
-
-1. **Parts and fit.** Lay out the parts by reference designator. With the board unpowered, dry-fit the Tang socket, ribbon connector and DIP banks. Try the five standoffs on the shelf and check access to the Tang connectors. Set aside parts marked DNP (do not populate), including the optional speaker amplifier for the first HDMI build.
-2. **Surface-mount soldering.** Start with the 0805 resistors. Check both SS34 diode bands against the schematic before soldering. Fit these low-profile parts before the tall connectors.
-3. **Through-hole soldering.** Share the DIP banks, fuse, LED, sockets and terminals among builders. Tack one pin of each connector, check that the body sits flat and the ribbon key faces the intended direction, then finish the remaining pins. Leave the Tang unplugged for the power check.
-4. **Power bring-up.** Pair a builder with a meter reader. With power disconnected, check J1 polarity and look for shorts between supply and ground. Before fitting the Tang, check the regulated 5.0 V across C8 (pad 1 positive, pad 2 ground), first unloaded and then under a test load up to the estimated 1.5 A peak. Check voltage drop, ripple and regulator temperature. Check polarity and voltage at J3 pad 31 relative to pad 26; D2 introduces a forward drop. Disconnect power before inserting the Tang. For USB programming, disconnect the cabinet supply and remove the Tang from its sockets before attaching powered USB-C. On cabinet power, verify 3.3 V at J3 pad 25 relative to pad 26.
-5. **Cabinet testing.** One member operates the controls and DIP switches while another records the results. Test HDMI picture and audio first, then verify each DIP bank after reset. If the monitor cannot play audio, use the optional speaker assembly instructions below.
-
-### Current carrier schematic
-
-The five EasyEDA Pro sheets under `hardware/Galaga Rebuild/sch/Carrier` implement the following connector schedule. Pin lists read from pad 1 upwards. Fit two 24-position socket strips at J3. The Tang module is DNP for assembly and plugs into the sockets after power checks. The LM2596T-5.0/NOPB buck converter is fitted directly to the carrier. The optional MAX98357A mono amplifier is on the carrier. The carrier itself uses through-hole connectors, DIP switches and F1, plus surface-mount SS34 diodes and 0805 resistors. For a retrofit on a populated carrier, use local hot air to reflow U3 and its exposed ground pad. See the audio assembly steps below. Fit the surface-mount L1 before the upright TO-220 regulator, axial D3 and radial electrolytics. Check the diode band, capacitor polarity and cabinet clearance above U1 and C7.
-
-| Ref | Connection | Pad order or function |
+| Function, in signal order | FPGA package pins | J3 pads |
 |---|---|---|
-| J1 | DC-005C-20A barrel jack | 1 = center positive 12 V, 2 = sleeve return, 3 = unused switch contact. Verify the barrel polarity with a meter. |
-| J2 | Protected 12 V display output | 1 = protected 12 V, 2 = GND. Downstream of F1 and D1. |
-| J3 | Removable Tang Nano 9K | Physical pads below. The Tang provides the 3.3 V pull-up and reader supply. |
-| J4 | Passive 40-pin deck ribbon | Carries switch contacts, ground and the speaker pair. No supply rail is connected. IDC 14 and 18 are GND. Unassigned contacts, including IDC 29–32, are left open. |
-| J5 | NFC pulse interface | Four-pin Grove, DNP. 1 = active-low open-drain pulse, 2 = NC, 3 = 3.3 V, 4 = GND. Populate J5 for token play. The ESP32 reads the PN532 and drives pin 1. Verify available 3.3 V current for the chosen reader. |
+| Left, right, fire, start 1P, start 2P | 34, 33, 29, 42, 51 | 12, 11, 9, 16, 17 |
+| Volume A, volume B, NFC tap | 25, 26, 57 | 5, 6, 22 |
+| SWA 1–8 (core `dip_b`) | 77, 76, 40, 35, 41, 53, 48, 49 | 39, 38, 13, 14, 15, 18, 30, 29 |
+| SWB 1–8 (core `dip_a`) | 63, 38, 37, 36, 39, 27, 28, 30 | 48, 1, 2, 3, 4, 7, 8, 10 |
+| U4 SCL, SDA | 32, 31 | 27, 28 |
 
-#### SWA I²C expander
+Leave the Tang microSD slot and LCD connectors empty because SWB and U4 use their pins.
 
-U6 sits below SWB on the left. U5 sits below SWA on the right. Both expanders face the same way.
+### High-score EEPROM
 
-| References | Value | What they do |
-|---|---|---|
-| R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω | One series resistor for each of seven cabinet controls and the NFC input. |
-| R50–R55 | 0 Ω | Optional audio links. R50 supplies the amp, R51–R53 carry I²S and R54/R55 connect the speaker pair to the ribbon. See the audio assembly options below. |
-| R56, R57 | 4.7 kΩ | Pull SCL and SDA up to 3.3 V for the EEPROM and both DIP expanders. |
+U4 uses 7-bit address `0x50` with open-drain signalling. The current bitstream lacks score save and restore. [EEPROM specifications](https://www.microchip.com/en-us/product/24lc02b)
 
-Fit a TI PCF8574N (C2879047) below each switch bank. U5 reads SWA at 0x20 with A0–A2 grounded. U6 reads SWB at 0x21 with A0 high and A1–A2 grounded. On both banks, switches 1–8 connect to P7, P6, P4, P5, P1, P3, P2 and P0 respectively. The RTL restores switch-number order before handing the byte to the game. C13 and C14 bypass the two supplies. Both expanders share R56 and R57 with the EEPROM. At reset the reader samples each bank once. A missing bank retains its factory setting (SWA 0x97 or SWB 0xF4). [TI datasheet](https://www.ti.com/lit/ds/symlink/pcf8574.pdf)
-
-#### High-score EEPROM
-
-U4 is a Microchip 24LC02B/P (C1349252), a socketable 256-byte PDIP-8 EEPROM. Fit C12 (100 nF) and R56/R57 (4.7 kΩ) with U4. Both I²C lines pull up to the Tang’s 3.3 V rail. Use 7-bit address `0x50`, open-drain signalling and an empty SPI LCD connector on the Tang, which shares these pins. The current bitstream lacks score save and restore. [EEPROM specifications](https://www.microchip.com/en-us/product/24lc02b)
-
-Galaga’s five-entry high-score table occupies **45 bytes**. Each score uses six digit bytes and each name uses three initial bytes, for 30 bytes of scores and 15 bytes of initials. The top score also appears separately in display RAM. Preserving both ranges takes **51 bytes** per save, following [MAME’s Galaga high-score definition](https://github.com/mamedev/mame/blob/master/plugins/hiscore/hiscore.dat#L8854-L8864).
+Galaga's five-entry high-score table occupies **45 bytes**. Each score uses six digit bytes and each name uses three initial bytes. The top score also appears separately in display RAM, so preserving both ranges takes **51 bytes** per save, following [MAME's Galaga high-score definition](https://github.com/mamedev/mame/blob/master/plugins/hiscore/hiscore.dat#L8854-L8864).
 
 | Main CPU address range (inclusive) | Contents | Bytes |
 |---|---|---:|
 | `0x8A20–0x8A4C` | Five scores and initials | 45 |
 | `0x83ED–0x83F2` | Top-score display copy | 6 |
 
-**Proposed EEPROM layout.** Reserve two 64-byte slots at `0x00–0x3F` and `0x40–0x7F`. Each slot fits the 51 raw bytes in the order above, leaving 13 bytes for a format version, sequence number, checksum and validity marker. This leaves 128 bytes at `0x80–0xFF` available for settings.
+**Proposed EEPROM layout.** Reserve two 64-byte slots at `0x00–0x3F` and `0x40–0x7F`. Each slot holds the 51 raw bytes in the order above, leaving 13 bytes for a format version, sequence number, checksum and validity marker. The 128 bytes at `0x80–0xFF` stay free for settings.
 
 To tolerate interrupted writes, keep the last valid slot intact while updating the other. Invalidate the target slot first, write and verify its contents, then mark it valid. At startup, wait for the game to initialize its score table before restoring the newest valid copy. If neither slot passes validation, keep the game defaults.
-
-#### Audio assembly options
-
-Use audio from the HDMI monitor for the first build. Leave U3, C10, C11, R50–R55 unpopulated. The FPGA can continue to transmit I²S with the three input links open.
-
-To add audio after assembly, unplug cabinet power and USB and lift the Tang out of its socket. Apply paste locally and reflow U3 first with hot air, aligning its pin-one mark. Its exposed ground pad needs solder underneath. Fit C10 at the supply pins, then C11 and the six links. Check for a short between the amplifier supply and ground before powering up.
-
-For ribbon audio, fit U3 (MAX98357AETE+T), C10 (100 nF), C11 (10 µF), R50 (1206 supply link), R51–R53 (0805 I²S links) and R54/R55 (1206 output links). All six links are 0 Ω. Connect one 4 Ω speaker across J4 pin 39 (+) and pin 40 (−). Keep both wires isolated from ground.
-
-The 5 V amplifier accepts the Tang's 3.3 V I²S directly. U3 selects the left slot and 6 dB gain. The FPGA sends game audio in both slots at 2.25 MHz BCLK and 46.875 kHz LRCLK. [MAX98357A datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf)
-
-#### Input protection and fuse estimate
-
-J1 positive feeds F1, then the D1 series Schottky. The protected 12 V rail feeds J2 and the buck in parallel. The 5 V output feeds the optional amplifier through R50 and the Tang through D2 directly to J3 pin 31. Check D1 temperature at maximum load and the voltage at J2 at minimum brick voltage.
-
-U1 is the fixed 5 V TI LM2596T-5.0/NOPB (C9714), rated 3 A at the chip. The carrier design load is 1.5 A peak pending bench measurements. L1 is a Bourns SRR1210-680M shielded 68 µH inductor (C2041823). D3 is an SB560 catch diode (C139684) with its band toward BUCK_SW. C7 is the 330 µF, 35 V input capacitor (C407958). C8 is the 330 µF, 25 V output capacitor (C407891). [TI regulator datasheet](https://www.ti.com/product/LM2596)
-
-**F1 is provisionally Bourns MF-RX300/72-0-14.** At 12 V, a 1.3 A display load and a 1 A load at 5 V draw about 1.81 A from the brick assuming 85% buck efficiency and 0.5 V of input-path loss. At 11 V, a 1.5 A display and 1.5 A at 5 V draw approximately 2.39 A assuming 80% efficiency and the same loss. These are design estimates.
-
-The 3 A PPTC holds 3.00 A at 23 °C, 2.43 A at 40 °C and 2.16 A at 50 °C. Its nominal trip current is 6 A at 23 °C. A current-limited 2 A brick can enter protection before F1 trips and cannot supply the upper load estimate. Confirm the brick rating, cable and connector ratings, measured steady current, startup peak and local fuse temperature before release. If the cabinet sustains the upper load near 50 °C, revisit protection and cooling together. [Bourns thermal derating and time-to-trip curves](https://www.bourns.com/docs/product-datasheets/mf-rx72.pdf)
-
-#### Socket and controls
-
-| Function, in signal order | FPGA package pins | J3 physical pads |
-|---|---|---|
-| Left, right, fire, start 1P, start 2P | 34, 33, 29, 42, 51 | 12, 11, 9, 16, 17 |
-| Volume A, volume B, NFC tap | 25, 26, 57 | 5, 6, 22 |
-| SWB, core dip_a bits 0–7 | Shared I²C | U6 P7, P6, P4, P5, P1, P3, P2, P0 |
-| SWA, core dip_b bits 0–7 | Shared I²C | U5 P7, P6, P4, P5, P1, P3, P2, P0 |
-| I²S BCLK, LRCLK, DATA | 27, 28, 30 | 7, 8, 10 |
-| Shared I²C SCL, SDA | 76, 77 | 38, 39 |
-| Tang 5 V in, GND, 3.3 V out | — | 31, 26, 25 |
-
-The seven deck inputs and the NFC input each have a 330 Ω series resistor and use the FPGA’s internal pull-up. Each DIP bank closes its expander inputs directly to ground. The expanders hold open switches high. During bring-up, check each switch in both positions at reset. The Tang LCD expansion connectors share carrier GPIOs and must stay empty. Pins 36–39 are dedicated to optional microSD. Verify header orientation on the physical module before ordering the PCB.
 
 ### Why this beats rewiring
 
 - Cabinet harness, deck, joystick and buttons stay stock
-- The core becomes a plug-in module: swap/upgrade the 9K without touching the cab
-
-### Tang GPIO allocation
-
-The carrier routes 13 external FPGA signals: seven cabinet controls, one NFC pulse, three I²S outputs and two shared I²C lines. The connector table above lists the physical J3 pads. The I²C bus reads both DIP banks at reset and provides the hardware connection for EEPROM persistence. The current RTL implements the controls and I²S outputs. HDMI uses the Tang’s dedicated connector.
-
-### Verification record
-
-- [x] The routed PCB passed strict EasyEDA DRC after rebuilding both ground pours.
-- [x] Trace session (Swee Seng, 2026-12-03): 18 pins mapped —
-      [Cabinet ribbon trace](#section-controls-pinout). L/R direction confirmed in game
-      (2026-12-07); 3 small open items remain (pin-1 orientation,
-      VOL LOW/HIGH line ID, grounds 29-32)
-- [x] Ribbon carries **no power rails** — carrier takes 12 V straight from
-      the brick (as designed)
-- [x] Cabinet speaker impedance: 4 Ω nominal. A replacement speaker is acceptable.
-- [ ] Dry-fit the five standoffs on the cabinet shelf and check clearance with the actual Tang and mating cable plugs.
-- [x] Capture the carrier in EasyEDA Pro and check the exported schematic connectivity.
-- [ ] Confirm module fit and polarity, measure brick current and fuse temperature, prove the firmware pinout, and review the power layout before fabrication.
-
-<a id="section-budget"></a>
-
-## Parts budget
-
-Allow **US$24 in parts for one HDMI-first carrier**, with an estimated range of **US$21–28** as of 8 December 2026. This build reuses the Tang Nano 9K, cabinet power brick, display hardware and wiring harness.
-
-| Parts for one carrier | Estimated cost (USD) |
-|---|---:|
-| Tang Nano 9K, already owned | $0 |
-| LM2596T-5.0, 68 µH inductor, SB560 and two radial capacitors | $5.23 |
-| 24LC02B/P EEPROM, bypass capacitor and two I²C pull-ups | $1.10 |
-| Two PCF8574N expanders and two 100 nF bypass capacitors | $8.72 |
-| Two 8-position arcade DIP switches, SWB and SWA | $1 |
-| Resettable fuse, two SS34 diodes, LED and fitted resistors | $1–3 |
-| Tang sockets, 40-pin ribbon header, barrel input jack, output terminal with mating plug, headers | $3–6 |
-| Five M3 standoffs and screws, including the support between the DIP banks | $1–3 |
-| **Total** | **$21–28** |
-
-The connector allowance includes the barrel input jack and both halves of the output terminal. Allow separately for bare PCB fabrication, shipping, tax and supplier minimum order quantities. The optional NFC reader/controller is outside this estimate.
-
-### Optional speaker output
-
-Use the monitor’s HDMI audio for the first build and leave the speaker circuit unpopulated. If the monitor cannot play audio, add **US$1.32** for the MAX98357A mono amplifier, capacitors and six links. Budget separately for a 4 Ω speaker if the cabinet needs one.
-
-Pricing references: [arcade DIP switch](https://www.lcsc.com/product-detail/C458084.html), [LM2596 regulator](https://www.lcsc.com/product-detail/C9714.html), [68 µH inductor](https://www.lcsc.com/product-detail/C2041823.html), [24LC02B/P EEPROM](https://www.lcsc.com/product-detail/C1349252.html) and [MAX98357A amplifier](https://www.lcsc.com/product-detail/C910544.html).
+- The core becomes a plug-in module: swap or upgrade the 9K without touching the cab
 
 <a id="section-pin-sheet"></a>
 
@@ -327,7 +198,7 @@ The revised carrier requires a bitstream built with its matching `galaga.cst`. E
 
 ### 2. Cabinet ribbon hookup (40-pin IDC → FPGA)
 
-The seven control inputs reach the FPGA through 330 Ω resistors. Each deck switch closes to ribbon ground. The optional speaker uses J4 pins 39/40. The rocker is wired separately.
+The seven control inputs reach the FPGA through 330 Ω resistors. Each deck switch closes to ribbon ground. The rocker is wired separately.
 
 | IDC | Deck switch | → FPGA pin | Signal | Verify | Note |
 |---:|---|---:|---|---|---|
@@ -462,7 +333,7 @@ For one tap per credit, set SWA switches 1, 2 and 3 ON, then reset to load the s
 | 32, 31 | `save_scl`, `save_sda` | open-drain | U4 EEPROM at J3 pads 27, 28 | bench check pending |
 | 70–75 | `hdmi_data_n/p[0..2]` | out | TMDS data | proven |
 
-See the carrier socket table in [Carrier assembly guide](#section-adapter-pcb) for physical J3 pad numbers. Cabinet Coin 1 comes from the ESP32 on J5 pin 1 via R16, J3 pad 22 and FPGA pin 57. The carrier ties the game core’s Coin 2 input inactive in RTL.
+See the carrier socket table in [Carrier board](#section-adapter-pcb) for physical J3 pad numbers. Cabinet Coin 1 comes from the ESP32 on J5 pin 1 via R16, J3 pad 22 and FPGA pin 57. The carrier ties the game core’s Coin 2 input inactive in RTL.
 
 ---
 
@@ -581,7 +452,7 @@ Pin numbers are FPGA package pins.
 | NFC coin tap | none | 57 | `nfc_coin_n` | 3.3V | One pulse per tap from the ESP32 = `NFC_COINS_PER_TAP` coins (default 1). **No auto start** — press START 1P/2P to play |
 | Ground | 14, 18 | board GND | - | - | 29-32 probable, unchecked |
 | Power rocker | 35, 36 | — | — | — | External rocker wiring; both carrier pads are NC |
-| Speaker | 39, 40 | — | — | — | Optional mono speaker output via R54/R55 |
+| Speaker | 39, 40 | — | — | — | Not connected on the carrier |
 
 Onboard buttons: **S2** = auto Insert Coin + Start 1P; **S1** = soft reset
 (also re-latches the DIP banks). Two 8-way DIP banks (16 switches) sit on
@@ -846,7 +717,7 @@ Detail docs: [Original cabinet hardware](#section-original-hardware) (stock elec
 - Rebuild path: replace stock board with **Tang Nano 9K FPGA core** (HDMI out)
   -> standalone HDMI LCD monitor. The original panel and its failed
   HDMI-to-LVDS driver kit are retired. Stock controls are re-used via the
-  carrier board ([Carrier assembly guide](#section-adapter-pcb)).
+  carrier board ([Carrier board](#section-adapter-pcb)).
 - ROM policy: public repo, so no ROMs committed. Core loads user-provided
   ROM files (standard practice for open-source FPGA arcade cores).
 
@@ -948,9 +819,9 @@ read every control with a small adapter: switch -> 9K pin, common -> 9K GND.
 |---|---|
 | Main board SoC + flash | 9K core (ROMs user-provided) |
 | Video to display | 9K HDMI -> standalone HDMI LCD monitor (original panel and HDMI-to-LVDS kit retired) |
-| Control deck ribbon | 40-pin adapter PCB ([Carrier assembly guide](#section-adapter-pcb)) keeps the stock connector: 9K GPIO reads switches (pull-up + debounce) |
+| Control deck ribbon | 40-pin adapter PCB ([Carrier board](#section-adapter-pcb)) keeps the stock connector: 9K GPIO reads switches (pull-up + debounce) |
 | Speaker/audio | HDMI audio only on the single-sided carrier (no amplifier, no I²S, J4 pins 39/40 open). |
-| 12 V brick | Keep; feeds the carrier 5 V buck for the 9K; J2 supplies protected 12 V for a 12 V display if needed |
+| 12 V brick | Keep; powers the HDMI monitor. The carrier takes 5 V from USB-C. |
 
 Tracing procedure for whoever has the cab (Swee Seng):
 1. Unplug the deck ribbon; with a multimeter in continuity mode, map each
@@ -975,7 +846,7 @@ Tracing procedure for whoever has the cab (Swee Seng):
 
 ## EasyEDA project workflow
 
-What the team uses to design the carrier board ([Carrier assembly guide](#section-adapter-pcb)), and
+What the team uses to design the carrier board ([Carrier board](#section-adapter-pcb)), and
 how AI agents (OpenCode etc.) drive it. Set up on Terence Ang's machine
 2026-12-07.
 
@@ -1043,7 +914,7 @@ the session.
 4. Every response has a top-level `ok`; agents must check it and inspect
    `value` before continuing.
 5. Typical carrier workflow: create project → draw schematic (block diagram
-   in [Carrier assembly guide](#section-adapter-pcb)) → layout → DRC → export Gerbers/BOM → JLCPCB
+   in [Carrier board](#section-adapter-pcb)) → layout → DRC → export Gerbers/BOM → JLCPCB
    order.
 
 ### What the agent gets access to
@@ -1056,8 +927,7 @@ and manufacturing-file export (`PCB_ManufactureData`,
 
 ### Ground rules for the carrier design
 
-- Keep the power path (LM2596T-5.0 → 5 V rail → SS34 → Tang feed) and the ribbon inputs
-  (330 Ω series resistance per input) **human-reviewed** — treat any
+- Keep the ribbon inputs (330 Ω series resistance per input) **human-reviewed** — treat any
   agent-driven autorouting as a suggestion layer only.
 - Route per the pin allocation in [Technician pin sheet](#section-pin-sheet) /
   `fpga/tn9k/boards/tn9k/galaga.cst` — new FPGA pins are unverified until a
@@ -1148,8 +1018,8 @@ docs/photos where they live in the repo.
 | 5a | 2026-12-02 | **Tang Nano 9K ordered** by Terence Ang. On arrival: install Gowin EDA, run blink + TN9K_HDMI examples (roadmap 3.1), confirm onboard HDMI output before anything else. |
 | 6 | 2026-12-02 | **Dead main board photo** received, rotated/cropped into `photos/stock-board-top-cropped.png`; stock-board observations logged. → [Machine identification](#section-findings), [Original cabinet hardware](#section-original-hardware) |
 | 7 | 2026-12-02 | Hardware research: Arcade1Up Gen1 architecture (main board + control deck + switch wiring); panel interface facts (dual-channel LVDS, 30-pin, 5 V, WLED 6-pin); **no public pinout exists for the 40-pin deck ribbon** — we document it first. → [Original cabinet hardware](#section-original-hardware), [Sources and attributions](#section-references) |
-| 8 | 2026-12-02 | **Carrier board concept adopted**: replace the dead main board 1:1 with a mountable PCB holding the 9K, 40-pin IDC header, power (LM2596-5.0 buck from the original 12 V brick), audio (I2S → PCM5102 → analog volume pot → PAM8403). → [Carrier assembly guide](#section-adapter-pcb) |
-| 9 | 2026-12-02 | Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed IDC**. 9K pin budget verified: ~16 of ~35 GPIO used. → [Carrier assembly guide](#section-adapter-pcb) |
+| 8 | 2026-12-02 | **Carrier board concept adopted**: replace the dead main board 1:1 with a mountable PCB holding the 9K, 40-pin IDC header, power (LM2596-5.0 buck from the original 12 V brick), audio (I2S → PCM5102 → analog volume pot → PAM8403). → [Carrier board](#section-adapter-pcb) |
+| 9 | 2026-12-02 | Ribbon connector identified from photo: **40-pin (2x20) 2.54 mm keyed IDC**. 9K pin budget verified: ~16 of ~35 GPIO used. → [Carrier board](#section-adapter-pcb) |
 | 10 | 2026-12-02 | Trace worksheet + connector diagram created for the field session: `docs/controls-trace-form.md`, `docs/img/idc40-pinout.svg`, guess table in [Cabinet ribbon trace](#section-controls-pinout). |
 | 11 | 2026-12-02 | Pre-commit review + fact-check against the MAME `galaga.cpp` driver source: corrected CPU count (3x Z80, not 2x), corrected Namco customs list (no 58xx in Galaga; 06xx/07xx/08xx/51xx/54xx + video 02xx/04xx/05xx), raster note (native 288x224, rotated in cab), refresh 60.606 Hz. Sources committed in [Sources and attributions](#section-references). Git initialized. |
 | 12 | 2026-12-02 | **GitHub Project created**: "Galaga rebuild" at github.com/orgs/EDR2-Botiq/projects/1 — Status + Phase fields, 6 labels, 14 starter issues (#1-#14) opened and linked as cards with phases. |
@@ -1275,11 +1145,7 @@ when the 9K arrives and use the matching schematic/designator set.
 
 ### Component facts (design references)
 
-- Fixed 5 V TO-220 regulator U1. [TI LM2596](https://www.ti.com/product/LM2596)
-- Shielded 68 µH inductor L1. [Bourns SRR1210](https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf)
-- Optional mono I²S speaker amplifier U3. [Analog Devices MAX98357A](https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf)
 - 256-byte I²C EEPROM U4. [Microchip 24LC02B](https://www.microchip.com/en-us/product/24lc02b)
-- SS34 = 40 V / 3 A Schottky (generic; any equivalent)
 
 ### Search notes
 

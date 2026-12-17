@@ -66,4 +66,4 @@ Leave the microSD slot and LCD connectors empty. SWB uses the four microSD signa
 | SWB 1–8, core dip_a | 48, 1, 2, 3, 4, 7, 8, 10 | 63, 38, 37, 36, 39, 27, 28, 30 |
 | U4 SCL, SDA | 27, 28 | 32, 31 |
 
-For factory settings turn on SWA 1, 2, 3, 5, 8 and SWB 3, 5, 6, 7, 8. Leave the other switches off. With no switches fitted, both banks read zero. Use the matching direct-input FPGA build. The earlier expander firmware uses different pins.
+For factory settings turn on SWA 1, 2, 3, 5, 8 and SWB 3, 5, 6, 7, 8. Leave the other switches off. With no switches fitted, both banks read zero. Use the matching direct-input FPGA build.

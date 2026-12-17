@@ -33,7 +33,7 @@ public exhibit.
 
 The 96 × 70 mm DIY carrier uses single-sided FR-4 and through-hole parts. The Tang Nano 9K takes USB-C power and sends video and audio over HDMI. The board connects the 40-pin control harness, two DIP banks, an EEPROM and a two-position coin screw terminal for a coin mechanism, pushbutton or NFC pulse. Five M3 mounting holes support the board.
 
-Use the [laser artwork, drill sizes and assembly guide](hardware/README.md) for this revision. The handbook’s earlier power and speaker circuits belong to the previous carrier.
+Use the [laser artwork, drill sizes and assembly guide](hardware/README.md) for this revision.
 
 ## Roadmap
 

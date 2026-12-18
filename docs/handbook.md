@@ -137,7 +137,7 @@ The 96 × 70 mm 2-layer carrier holds a removable Tang Nano 9K, the 40-pin deck 
 | J4 | Passive 40-pin deck ribbon: switch contacts and ground only. IDC 14 and 18 are GND. All other pins are open. |
 | J5 | Two-position terminal. 1 = COIN (open-drain pulse from the ESP32 or a switch), 2 = GND. |
 | SWA, SWB | DIP banks wired straight to FPGA pins. Both close to ground. |
-| U4, C12, R56, R57 | 24LC02B/SN SOIC-8 EEPROM (copper-side SMD), bypass capacitor and 4.7 kΩ I²C pull-ups. |
+| U4, C12, R56, R57 | 24LC02B/SN SOIC-8 EEPROM (copper-side SMD), 0805 bypass capacitor (copper-side SMD) and 4.7 kΩ I²C pull-ups. |
 | R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω series resistors for the seven deck inputs and the NFC input. |
 
 | Function, in signal order | FPGA package pins | J3 pads |

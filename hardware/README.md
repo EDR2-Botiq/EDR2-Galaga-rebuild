@@ -31,7 +31,7 @@ The component-side legend reads `EDR2 / 2 LAYER / USB POWER`. With J5 at the bot
 | U4 | Microchip 24LC02B/SN, SOIC-8 (150 mil body) | 2 Kbit I²C EEPROM, address `0x50`. Any pin-compatible SOIC-8 I²C 2 Kbit EEPROM (for example AT24C02C-SSHM-B or M24C02-WMN6T) fits the same footprint because A0–A2 and WP are grounded. |
 | R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω, 1/4 W metal film, axial | |
 | R56, R57 | 4.7 kΩ, 1/4 W metal film, axial | I²C pull-ups |
-| C12 | 100 nF, 50 V, monolithic, 5 mm pitch | |
+| C12 | 100 nF, 50 V, X7R, 0805 (e.g. Samsung CL21B104KBCNNNC) | Soldered on the copper side next to U4 |
 | J3 | Two 24-position, 2.54 mm socket strips | The Tang plugs in; dry-fit first |
 | J4 | 40-pin, 2.54 mm shrouded IDC header (2×20, keyed) | Deck ribbon |
 | J5 | Two-position, 5.08 mm screw terminal, side entry | Coin input |
@@ -55,7 +55,7 @@ Measure from the left and bottom edges on the component side with J4 at the bott
 
 ## Assembly
 
-Fit the through-hole parts on the bare side and solder on the copper side, except U4, which sits on the copper side itself. The top-side silkscreen marks every component; U4's pin-1 dot and the pin-1 legend are on the bottom (copper) silkscreen. Fit R2, R4, R6, R8, R10, R12, R14 and R16 as 330 Ω, R56 and R57 as 4.7 kΩ, and C12 as 100 nF. Use two 24-position socket strips for J3. Dry-fit the Tang and both cables before soldering the sockets.
+Fit the through-hole parts on the bare side and solder on the copper side, except U4 and C12, which sit on the copper side itself. The top-side silkscreen marks every component; U4's pin-1 dot and the pin-1 legend are on the bottom (copper) silkscreen. Fit R2, R4, R6, R8, R10, R12, R14 and R16 as 330 Ω, R56 and R57 as 4.7 kΩ, and C12 as a 100 nF 0805 beside U4. Use two 24-position socket strips for J3. Dry-fit the Tang and both cables before soldering the sockets.
 
 Soldering U4 (SOIC-8): place the chip on the copper side with pin 1 toward the top-left, next to R57 — the dot and the `1` legend on the copper silkscreen mark the corner. Tack one pad, align the other seven, then drag-solder the row and clean the joints. C12 sits to its right and R56/R57 above; fit those first so the EEPROM can sit flat.
 

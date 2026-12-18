@@ -2,7 +2,7 @@
 
 Standalone Tang Nano 9K prototype of the Galaga core (integrated from the former TN9K-Galaga repo). Full Namco **Galaga** arcade hardware port for the **Sipeed Tang Nano 9K** (`GW1NR-LV9QN88PC6/I5`), ported from `ACG525 Galaga`.
 
-The single-sided carrier reserves pins 32 (SCL) and 31 (SDA) for the 24LC02B/P EEPROM. Leave the microSD slot empty because SWB uses its pins. High scores clear at power-off until the core implements save and restore. The [high-score memory map and proposed EEPROM layout](../../docs/handbook.md#high-score-eeprom) cover the 45-byte table and 6-byte display copy. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
+The 2-layer carrier reserves pins 32 (SCL) and 31 (SDA) for the 24LC02B/SN EEPROM. Leave the microSD slot empty because SWB uses its pins. High scores clear at power-off until the core implements save and restore. The [high-score memory map and proposed EEPROM layout](../../docs/handbook.md#high-score-eeprom) cover the 45-byte table and 6-byte display copy. [Carrier TODOs](../../docs/handbook.md#carrier-todos)
 
 ## Architecture
 

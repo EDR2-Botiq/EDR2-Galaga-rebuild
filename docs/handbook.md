@@ -64,9 +64,9 @@ The prototype integrates three TV80 CPUs, video, controls and sound. The 720p60 
 
 ### Carrier TODOs
 
-**Single-sided carrier (96 × 70 mm).** Follow the [DIY carrier guide](../hardware/README.md). Phase 4 covers fabrication and bench testing. The carrier has been routed and checked in EasyEDA Pro.
+**Single-sided carrier (96 × 70 mm).** Follow the [carrier fabrication guide](../hardware/README.md). Phase 4 covers fabrication and bench testing. The carrier has been routed and checked in EasyEDA Pro and is ordered PCB-only from JLCPCB.
 
-- [ ] **Fabrication.** Make the carrier from the laser files and drill guide, check isolation and continuity, then dry-fit the Tang, ribbon plug and the five M3 standoffs.
+- [ ] **Fabrication.** Export Gerbers from the EasyEDA project, order the PCB from JLCPCB (PCB only, no assembly), hand-solder the parts and check continuity, then dry-fit the Tang, ribbon plug and the five M3 standoffs.
 - [ ] **Power.** Power the Tang from USB-C only. Check for shorts across J3 pads 25 and 26 before inserting the module, then confirm 3.3 V at J3 pad 25.
 - [ ] **Ribbon trace.** Confirm connector pin 1 by continuity, identify which of IDC 37/38 grounds on LOW and HIGH, and check IDC 29–32 against ground pin 14. Double-check the trace, photograph the plug orientation and update the [deck pinout](#section-controls-pinout). Left/right, fire and START 1P have already been verified in game. ([#3](https://github.com/EDR2-Botiq/EDR2-Galaga-rebuild/issues/3))
 - [ ] **DIP banks.** Check each switch of SWA and SWB in both positions after a reset, then build and flash the direct-input bitstream.
@@ -129,7 +129,7 @@ Begin after the desk playtest and carrier bench checks. [Cabinet controls](#sect
 
 ## Carrier board
 
-The 96 × 70 mm single-sided carrier holds a removable Tang Nano 9K, the 40-pin deck ribbon (J4), two 8-position DIP banks (SWA, SWB), a 24LC02B/P EEPROM (U4) and a two-position screw terminal for the NFC Coin 1 pulse (J5). USB-C powers the Tang and HDMI carries video and audio. Build, laser and mounting instructions are in the [DIY carrier guide](../hardware/README.md). The schematic and PCB are in the [EasyEDA Pro project](<../hardware/Galaga Rebuild/Galaga Rebuild.eprj3>).
+The 96 × 70 mm 2-layer carrier holds a removable Tang Nano 9K, the 40-pin deck ribbon (J4), two 8-position DIP banks (SWA, SWB), a 24LC02B/SN SOIC-8 EEPROM (U4, soldered on the copper side) and a two-position screw terminal for the NFC Coin 1 pulse (J5). USB-C powers the Tang and HDMI carries video and audio. Fabrication, assembly and mounting instructions are in the [carrier guide](../hardware/README.md). The schematic and PCB are in the [EasyEDA Pro project](<../hardware/Galaga Rebuild/Galaga Rebuild.eprj3>).
 
 | Ref | Connection |
 |---|---|
@@ -137,7 +137,7 @@ The 96 × 70 mm single-sided carrier holds a removable Tang Nano 9K, the 40-pin 
 | J4 | Passive 40-pin deck ribbon: switch contacts and ground only. IDC 14 and 18 are GND. All other pins are open. |
 | J5 | Two-position terminal. 1 = COIN (open-drain pulse from the ESP32 or a switch), 2 = GND. |
 | SWA, SWB | DIP banks wired straight to FPGA pins. Both close to ground. |
-| U4, C12, R56, R57 | 24LC02B/P EEPROM, bypass capacitor and 4.7 kΩ I²C pull-ups. |
+| U4, C12, R56, R57 | 24LC02B/SN SOIC-8 EEPROM (copper-side SMD), bypass capacitor and 4.7 kΩ I²C pull-ups. |
 | R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω series resistors for the seven deck inputs and the NFC input. |
 
 | Function, in signal order | FPGA package pins | J3 pads |
@@ -152,7 +152,7 @@ Leave the Tang microSD slot and LCD connectors empty because SWB and U4 use thei
 
 ### High-score EEPROM
 
-U4 uses 7-bit address `0x50` with open-drain signalling. The current bitstream lacks score save and restore. [EEPROM specifications](https://www.microchip.com/en-us/product/24lc02b)
+U4 uses 7-bit address `0x50` with open-drain signalling. The part is a 24LC02B/SN in SOIC-8 on the copper side of the carrier; any pin-compatible SOIC-8 I²C 2 Kbit EEPROM fits because A0–A2 and WP are grounded. The current bitstream lacks score save and restore. [EEPROM specifications](https://www.microchip.com/en-us/product/24lc02b)
 
 Galaga's five-entry high-score table occupies **45 bytes**. Each score uses six digit bytes and each name uses three initial bytes. The top score also appears separately in display RAM, so preserving both ranges takes **51 bytes** per save, following [MAME's Galaga high-score definition](https://github.com/mamedev/mame/blob/master/plugins/hiscore/hiscore.dat#L8854-L8864).
 
@@ -213,7 +213,7 @@ The seven control inputs reach the FPGA through 330 Ω resistors. Each deck swit
 | 29–32 | Possible deck grounds | — | — | continuity unconfirmed | NC on carrier |
 | 19, 20 | Up/Down connector | — | — | — | unused on Galaga (2-way stick) |
 | 35, 36 | Power rocker | — | — | — | Direct-wired rocker; both carrier pads are NC |
-| 39, 40 | Speaker pair | — | — | — | Not connected on the single-sided carrier; audio is HDMI-only |
+| 39, 40 | Speaker pair | — | — | — | Not connected on the 2-layer carrier; audio is HDMI-only |
 
 No coin switch on the deck — coins come from the **NFC reader** (below) or
 the onboard S2 button.
@@ -240,7 +240,7 @@ presses START 1P or 2P. The ESP32 handles the PN532 locally. [NFC interface](#se
 
 #### Audio
 
-Audio is HDMI-only. The single-sided carrier has no amplifier, no I²S pins and no speaker output, so J4 pins 39 and 40 are left open. The monitor HDMI audio check ([Display setup](#section-display)) is the only audio path.
+Audio is HDMI-only. The 2-layer carrier has no amplifier, no I²S pins and no speaker output, so J4 pins 39 and 40 are left open. The monitor HDMI audio check ([Display setup](#section-display)) is the only audio path.
 
 ---
 
@@ -424,7 +424,7 @@ Down/UP pins 2+4, Right/Left pins 2+4, VOL pin 3.
 - Switch lines (11, 12, 21, 22, 23) -> 9K GPIO, 3.3 V, internal + external
   10 k pull-up, switch closes to GND (14/18) -> GND.
 - START 2P and both volume-switch lines reach the FPGA. The middle volume position opens both contacts. Identify the LOW and HIGH contacts on the deck during bring-up.
-- Speaker pair (39/40) is not connected on the single-sided carrier. Audio is HDMI-only.
+- Speaker pair (39/40) is not connected on the 2-layer carrier. Audio is HDMI-only.
 - The cabinet rocker is wired separately in the external power harness. J4 pins 35 and 36 are unused on the carrier.
 - Galaga game needs: LEFT/RIGHT + FIRE + START 1P. Everything else is bonus.
 
@@ -634,7 +634,7 @@ for vertical games like Galaga.
 
 ### Cabinet audio check
 
-Play game audio over HDMI during the monitor bench test. The single-sided carrier has no speaker output, so the display must play the HDMI audio.
+Play game audio over HDMI during the monitor bench test. The 2-layer carrier has no speaker output, so the display must play the HDMI audio.
 
 <a id="section-nfc-coin"></a>
 
@@ -820,7 +820,7 @@ read every control with a small adapter: switch -> 9K pin, common -> 9K GND.
 | Main board SoC + flash | 9K core (ROMs user-provided) |
 | Video to display | 9K HDMI -> standalone HDMI LCD monitor (original panel and HDMI-to-LVDS kit retired) |
 | Control deck ribbon | 40-pin adapter PCB ([Carrier board](#section-adapter-pcb)) keeps the stock connector: 9K GPIO reads switches (pull-up + debounce) |
-| Speaker/audio | HDMI audio only on the single-sided carrier (no amplifier, no I²S, J4 pins 39/40 open). |
+| Speaker/audio | HDMI audio only on the 2-layer carrier (no amplifier, no I²S, J4 pins 39/40 open). |
 | 12 V brick | Keep; powers the HDMI monitor. The carrier takes 5 V from USB-C. |
 
 Tracing procedure for whoever has the cab (Swee Seng):

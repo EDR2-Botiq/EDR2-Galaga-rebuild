@@ -31,9 +31,9 @@ public exhibit.
 
 ## Carrier board
 
-The 96 × 70 mm DIY carrier uses single-sided FR-4 and through-hole parts. The Tang Nano 9K takes USB-C power and sends video and audio over HDMI. The board connects the 40-pin control harness, two DIP banks, an EEPROM and a two-position coin screw terminal for a coin mechanism, pushbutton or NFC pulse. Five M3 mounting holes support the board.
+The 96 × 70 mm carrier uses 2-layer FR-4: a ground pour on both sides stitched through the plated GND pins, signal traces on the bottom, through-hole parts plus one SOIC-8 EEPROM on the copper side. The board is ordered PCB-only from JLCPCB and hand-assembled. The Tang Nano 9K takes USB-C power and sends video and audio over HDMI. The board connects the 40-pin control harness, two DIP banks, an EEPROM and a two-position coin screw terminal for a coin mechanism, pushbutton or NFC pulse. Five M3 mounting holes support the board.
 
-Use the [laser artwork, drill sizes and assembly guide](hardware/README.md) for this revision.
+Use the [fabrication and assembly guide](hardware/README.md) for this revision.
 
 ## Roadmap
 
@@ -68,7 +68,7 @@ and bitstreams containing them out of the public repository.
 docs/            handbook, PRD, field records and datasheets
 docs/datasheets/ panel datasheets
 docs/img/        connector diagrams
-hardware/        EasyEDA Pro carrier project, laser artwork and drill guide
+hardware/        EasyEDA Pro carrier project and fabrication guide
 fpga/tn9k/       Tang Nano 9K Galaga core (see fpga/tn9k/README.md)
 photos/          machine photos (build log evidence)
 ```

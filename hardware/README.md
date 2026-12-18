@@ -1,33 +1,47 @@
-# Single-sided DIY carrier
+# Carrier PCB — JLCPCB fabrication and hand assembly
 
-Open the [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) and select **Carrier → EDR2 Galaga Carrier**. The 17-component board has a two-position screw terminal at J5. Use the [laser files](laser/) and [component placement map](laser/assembly.png) for this revision.
+Open the [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) and select **Carrier → EDR2 Galaga Carrier**. The 17-component board has a two-position screw terminal at J5. The board is ordered PCB-only from JLCPCB and hand-assembled; nothing is machine-placed.
 
-## Laser setup
+From revision 15 onward the EEPROM (U4) is a surface-mount 24LC02B/SN in SOIC-8 soldered on the copper side, the board is fabbed by JLCPCB as a 2-layer PCB, and the earlier hand-etch laser artwork has been removed from the repository.
 
-All five SVGs use a 96 × 70 mm page. The copper, drill centres, mask and drill guide show the solder side. The text file shows the component side. **Do not mirror any file.** The EasyEDA outline has 4 mm corner radii.
+## Ordering the PCB from JLCPCB
 
-1. Register the blank against fixed stops. Import [01-remove-copper.svg](laser/01-remove-copper.svg) at 1:1 in millimetres. Use filled engraving. Black removes copper. The isolation artwork comes from the EasyEDA bottom Gerber, including the GND pour and thermal reliefs. It removes about 12.6% of the blank. The pour connects all 26 ground pads. Two temporary 1.6 mm copper disks inside the Tang mounting holes give the laser copper to mark. The 2.2 mm drill removes both disks. Check the preview for filled artwork with the internal cutouts preserved.
-2. Test the process on scrap first. Minimum trace width and minimum copper clearance are both 0.3048 mm (12 mil) in the design. The smallest nominal copper ring around a drilled pin is 0.263 mm on J4. Check signal isolation and trace continuity before applying mask.
-   - For hand drilling, run [01b-drill-centres.svg](laser/01b-drill-centres.svg) as a separate filled pass on the copper side before masking. It marks all 159 centres with 0.35 mm dots. Keep the board registered at 1:1. If the importer crops to the marks, place the artwork at X 4.82448 mm, Y 2.87507 mm from the upper-left board corner.
-   - Aim for a shallow centre mark in the copper. The SVG sets diameter only. Verify the mark on scrap with the smallest 0.70 mm drill. Use the drill guide below for final hole sizes.
-3. Apply the solder mask and register [02-open-mask.svg](laser/02-open-mask.svg) to the same page origin. Ablate the 152 black disks to expose the pads. Each opening extends 0.102 mm beyond its pad. If the importer crops to visible objects, position the mask artwork’s upper-left bound at X 5.07740 mm, Y 2.11027 mm from the blank’s upper-left corner. J4 pin 1 is at X 27.150 mm, Y 61.132 mm in both passes.
-4. Use the [drill guide](laser/drill-guide.svg) for mechanical drilling. The circles show nominal diameters. Keep the same page origin and verify the fit of the actual leads. If the guide is cropped, the upper-left bound of the circle geometry before stroke is X 3.39948 mm, Y 2.70006 mm. All holes are unplated. The two mechanical holes at J3 and five standoff holes have no solder-mask openings.
-5. Flip the board left to right, keeping the same edge at the top. Register [03-component-text.svg](laser/03-component-text.svg) on the bare component side at 1:1. The black letter outlines are filled paths from the EasyEDA top silkscreen text. If your software crops to the artwork, place its upper-left corner at X 7.54202 mm, Y 1.11434 mm from the upper-left board corner. Check that SWB is on the left, SWA on the right and J4 at the bottom before marking.
+1. Open the PCB **EDR2 Galaga Carrier** in the EasyEDA Pro project.
+2. Run **Fabrication → PCB Fabrication File (Gerber)** and let EasyEDA generate the Gerber package.
+3. Upload the package to JLCPCB and order **PCB only** — no SMT assembly.
 
-| Drill diameter | Count | Positions |
-|---|---:|---|
-| 0.70 mm | 20 | Axial resistors |
-| 0.813 mm | 16 | SWA and SWB pins 9–16 |
-| 0.90 mm | 10 | U4 and C12 |
-| 1.00 mm | 64 | J3 and SWA/SWB pins 1–8 |
-| 1.10 mm | 40 | J4 |
-| 1.40 mm | 2 | J5 screw terminal |
-| 2.20 mm | 2 | Tang mechanical holes |
-| 3.20 mm | 5 | M3 standoffs |
+| Parameter | Value |
+|---|---|
+| Size | 96 × 70 mm (outline with 4 mm corner radii is in the Gerbers) |
+| Layers | 2. Both layers carry a GND pour, stitched together through the plated GND pins; signal traces stay on the bottom (solder) side. |
+| Material | FR-4, 1.6 mm, 1 oz copper |
+| Minimum trace / clearance | 0.3048 mm (12 mil) |
+| Holes | Plated through holes for all parts; the five M3 and two Tang mechanical holes are NPTH and stay unplated |
+| Surface finish | HASL (lead-free or leaded) |
+| Solder mask | Both sides |
+| Silkscreen | Component legend on the top side; U4 pin-1 dot and the pin-1 legend on the bottom (copper) side |
+| Assembly | None — hand solder everything |
+
+The component-side legend reads `EDR2 / 2 LAYER / USB POWER`. With J5 at the bottom and the copper facing you, SWB is on the left, SWA on the right and J4 runs across the bottom.
+
+## Parts to source separately
+
+| Ref | Part | Notes |
+|---|---|---|
+| U4 | Microchip 24LC02B/SN, SOIC-8 (150 mil body) | 2 Kbit I²C EEPROM, address `0x50`. Any pin-compatible SOIC-8 I²C 2 Kbit EEPROM (for example AT24C02C-SSHM-B or M24C02-WMN6T) fits the same footprint because A0–A2 and WP are grounded. |
+| R2, R4, R6, R8, R10, R12, R14, R16 | 330 Ω, 1/4 W metal film, axial | |
+| R56, R57 | 4.7 kΩ, 1/4 W metal film, axial | I²C pull-ups |
+| C12 | 100 nF, 50 V, monolithic, 5 mm pitch | |
+| J3 | Two 24-position, 2.54 mm socket strips | The Tang plugs in; dry-fit first |
+| J4 | 40-pin, 2.54 mm shrouded IDC header (2×20, keyed) | Deck ribbon |
+| J5 | Two-position, 5.08 mm screw terminal, side entry | Coin input |
+| SWA, SWB | 8-position DIP switch, 2.54 mm pitch (e.g. DS-08RP) | |
+| — | Sipeed Tang Nano 9K module | USB-C power, HDMI out |
+| — | 5 × M3 standoffs and screws | |
 
 ## Mounting the compact carrier
 
-The board is 96 × 70 mm. J3, J4 and the lower pair of mounting holes retain their positions relative to the bottom edge. MH1, MH2 and MH5 moved 21 mm toward that edge. Use the new drill guide for the upper standoffs.
+The board is 96 × 70 mm. J3, J4 and the lower pair of mounting holes retain their positions relative to the bottom edge. MH1, MH2 and MH5 moved 21 mm toward that edge. The Gerbers include the current hole positions for the upper standoffs.
 
 Measure from the left and bottom edges on the component side with J4 at the bottom.
 
@@ -41,15 +55,17 @@ Measure from the left and bottom edges on the component side with J4 at the bott
 
 ## Assembly
 
-Fit parts on the bare side and solder on the copper side. The [placement map](laser/assembly.png) marks pin 1 in orange. Fit R2, R4, R6, R8, R10, R12, R14 and R16 as 330 Ω, R56 and R57 as 4.7 kΩ, and C12 as 100 nF. Use two 24-position socket strips for J3. Dry-fit the Tang and both cables before soldering the sockets.
+Fit the through-hole parts on the bare side and solder on the copper side, except U4, which sits on the copper side itself. The top-side silkscreen marks every component; U4's pin-1 dot and the pin-1 legend are on the bottom (copper) silkscreen. Fit R2, R4, R6, R8, R10, R12, R14 and R16 as 330 Ω, R56 and R57 as 4.7 kΩ, and C12 as 100 nF. Use two 24-position socket strips for J3. Dry-fit the Tang and both cables before soldering the sockets.
+
+Soldering U4 (SOIC-8): place the chip on the copper side with pin 1 toward the top-left, next to R57 — the dot and the `1` legend on the copper silkscreen mark the corner. Tack one pad, align the other seven, then drag-solder the row and clean the joints. C12 sits to its right and R56/R57 above; fit those first so the EEPROM can sit flat.
 
 Power the Tang through USB-C. J3 pad 25 supplies 3.3 V to the carrier and pad 26 is ground. Check for shorts across these pads before inserting the module. Audio goes through HDMI. J4 carries the passive deck controls and ground.
 
 ## J5 coin input
 
-J5 sits to the right of J4, below the HDMI cable path. Face the wire openings toward the right edge. The pad pair is centred 89.42 mm from the left edge and 17.50 mm from the bottom edge. Pin 1 (COIN) is the lower pad and pin 2 (GND) is the upper pad. Use the revised copper, mask and drill files together because both J5 and R16 moved.
+J5 sits to the right of J4, below the HDMI cable path. Face the wire openings toward the right edge. The pad pair is centred 89.42 mm from the left edge and 17.50 mm from the bottom edge. Pin 1 (COIN) is the lower pad and pin 2 (GND) is the upper pad. The current Gerbers already include the final J5 and R16 positions.
 
-Fit a two-position, 5.08 mm pitch through-hole screw terminal with side entry facing the right edge. The footprint allows a 10.4 × 9.65 mm body with 1.4 mm lead holes. Check the actual part against the drill guide. With J4 at the bottom and the components facing you, the lower terminal is pin 1.
+Fit a two-position, 5.08 mm pitch through-hole screw terminal with side entry facing the right edge. The footprint allows a 10.4 × 9.65 mm body with 1.4 mm plated holes. With J4 at the bottom and the components facing you, the lower terminal is pin 1.
 
 | J5 | Mechanical coin switch or pushbutton | Electronic coin acceptor or NFC reader |
 |---|---|---|

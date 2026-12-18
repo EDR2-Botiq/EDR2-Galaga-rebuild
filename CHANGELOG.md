@@ -6,6 +6,7 @@ patch = doc/fix corrections. Dates are UTC.
 
 ## Unreleased
 
+- Reworked the carrier for JLCPCB manufacture (PCB only, no assembly). U4 switched from the through-hole 24LC02B/P (PDIP-8, unavailable) to a SOIC-8 24LC02B/SN soldered on the copper side, with the U4 traces re-routed and PCB DRC passing. The board is now a 2-layer PCB: both layers carry a GND pour stitched through the plated GND pins, signal traces stay on the bottom, and the copper legend reads `EDR2 / 2 LAYER / USB POWER`. Removed the obsolete laser artwork and drill guide; Gerbers come straight from the EasyEDA Pro project. Updated the [carrier guide](hardware/README.md), [handbook](docs/handbook.md) and [PRD](docs/PRD.md).
 - Rebuilt the display path around a standalone HDMI LCD monitor after the HDMI-to-LVDS kit failed. The FPGA now outputs 1280 × 720p60 with a 3× CRT-filtered viewport and 48 kHz HDMI audio; the 720p CRT build with the S2 fix was programmed and checked on hardware on 2026-12-16. Consolidated the per-topic docs into the [project handbook](docs/handbook.md), keeping [PRD.md](docs/PRD.md) and [jlcpcb-parts-audit.md](docs/jlcpcb-parts-audit.md).
 - Documented the NFC admin web UI requirements and the reader checks for active, inactive and unknown tags.
 - Routed the 96 × 91 mm EasyEDA carrier. J4 carries deck controls, ground and optional speaker audio on pins 39/40. The separately wired rocker leaves pads 35/36 open.

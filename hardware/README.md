@@ -22,7 +22,7 @@ From revision 15 onward the EEPROM (U4) is a surface-mount 24LC02B/SN in SOIC-8 
 | Silkscreen | Component legend, EDR2 badge and credit line on the top side; U4 pin-1 dot and the pin-1 legend on the bottom (copper) side |
 | Assembly | None — hand solder everything |
 
-The component-side legend reads `EDR2 / 2 LAYER / USB POWER`. The EDR2 badge (`hardware/edr21EDR2 Logo Black@4x.png`) and the credit line `Community Rebuild - Galaga.` / `A project by EDR²` are rotated 90° clockwise and run down the left edge beside USB-C, clear of the Tang Nano 9K module. With J5 at the bottom and the copper facing you, SWB is on the left, SWA on the right and J4 runs across the bottom.
+The component-side legend reads `EDR2 / 2 LAYER / USB POWER`. The EDR2 badge is printed as white silkscreen (artwork source `hardware/edr21EDR2 Logo Black@4x.png`) at the top-left corner, and the credit text `Community Rebuild - Galaga` / `A project by EDR²` runs rotated 90° clockwise down the left edge beside USB-C, clear of the Tang Nano 9K module. With J5 at the bottom and the copper facing you, SWB is on the left, SWA on the right and J4 runs across the bottom.
 
 ## Parts to source separately
 

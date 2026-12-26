@@ -1,5 +1,7 @@
 # Carrier PCB — JLCPCB fabrication and hand assembly
 
+> **Before ordering**, review the [U4-corrected fabrication candidate](fab/91309f9-U4fix/README.md). The project below has a mirrored bottom-side EEPROM footprint. The candidate includes corrected Gerbers, a separate EasyEDA project and updated pin 1 instructions. It has not been bench-tested.
+
 Open the [EasyEDA Pro project](<Galaga Rebuild/Galaga Rebuild.eprj3>) and select **Carrier → EDR2 Galaga Carrier**. The 17-component board has a two-position screw terminal at J5. The board is ordered PCB-only from JLCPCB and hand-assembled; nothing is machine-placed.
 
 From revision 15 onward the EEPROM (U4) is a surface-mount 24LC02B/SN in SOIC-8 soldered on the copper side, the board is fabbed by JLCPCB as a 2-layer PCB, and the earlier hand-etch laser artwork has been removed from the repository.

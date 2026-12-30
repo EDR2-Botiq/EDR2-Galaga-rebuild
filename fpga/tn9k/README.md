@@ -47,12 +47,11 @@ and `vvp` on PATH. The first command runs all five ROM-free checks.
 | Suite | Inputs | Checks |
 |---|---|---|
 | Unit (default) | None | CPU arbitration and interrupts, credit reporting, DAC and mixer timing, CRT gain, glow and viewport alignment, direct DIP capture and reset |
-| Boot | Main, motion and sound ROMs | Early tile RAM traffic and watchdog. A longer run checks secondary CPU checksums at the first 06xx transfer. |
+| Boot | Main, motion and sound ROMs | Requires both secondary CPU checksum markers before the first 06xx transfer. Watchdog reset or timeout fails the test. |
 | Full | [All 14 files](ROMS/galaga/README.md) | Integrated core, watchdog and video output, including unknown pixel detection |
 
-Boot and Full default to 12 frames. Use `-Frames` for a longer run and
-`-RomDirectory` for a different ROM folder. A short run exercises startup
-only. The boot test reports whether it reached the checksum checkpoint.
+Boot allows up to 600 frames to reach the checkpoint. Full defaults to 12 frames.
+Use `-Frames` to override the limit and `-RomDirectory` for a different ROM folder.
 Generated files stay under `fpga/tn9k/build/sim/`.
 
 For standalone hex conversion use `tools/Prepare-GalagaRoms.ps1` with

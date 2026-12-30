@@ -6,15 +6,20 @@ if {[catch {
 
     create_project -name galaga_tn9k -dir [pwd] -pn GW1NR-LV9QN88PC6/I5 -device_version C
 
-    # Share the ordered RTL list with simulation. Preserve the tested board
-    # configuration: TV80_REFRESH is enabled only by the simulation file list.
+    # Keep Z80 instruction behaviour identical to the simulation manifest.
+    set defines {}
     set manifest [open [file join $rtl_dir galaga_core.f] r]
     while {[gets $manifest source] >= 0} {
         set source [string trim $source]
-        if {$source eq "" || $source eq "+define+TV80_REFRESH"} { continue }
+        if {$source eq ""} { continue }
+        if {[regexp {^\+define\+([A-Za-z0-9_]+)$} $source -> macro]} {
+            lappend defines "${macro}=1"
+            continue
+        }
         add_file [file join $repo_dir $source]
     }
     close $manifest
+    set_option -verilog_define $defines
 
     # HDMI encoder
     foreach source [glob -directory $hdmi_dir *.sv] {

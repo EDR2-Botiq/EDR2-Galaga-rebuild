@@ -25,7 +25,7 @@ module galaga_rom_boot_tb;
 
     initial begin
         if (!$value$plusargs("rom_dir=%s", rom_dir)) $fatal(1, "Provide +rom_dir=<hex directory>");
-        if (!$value$plusargs("frames=%d", frames_to_run)) frames_to_run = 12;
+        if (!$value$plusargs("frames=%d", frames_to_run)) frames_to_run = 600;
         $readmemh({rom_dir, "/main.hex"}, dut.main_rom);
         $readmemh({rom_dir, "/motion.hex"}, dut.motion_rom);
         $readmemh({rom_dir, "/sound.hex"}, dut.sound_rom);
@@ -52,13 +52,9 @@ module galaga_rom_boot_tb;
         if (raster_line == 224 && raster_pair == 0) begin
             frames = frames + 1;
             if (frames % 20 == 0) $display("ROM boot reached frame %0d", frames);
-            if (frames == frames_to_run) begin
-                if (tile_reads == 0 || tile_writes == 0) $fatal(1, "ROM did not exercise tile RAM");
-                $display("PASS: %0d frames of early boot, %0d tile RAM writes and %0d reads, no watchdog reset",
-                         frames, tile_writes, tile_reads);
-                $display("06xx transfer checkpoint not reached in this run");
-                $finish;
-            end
+            if (frames == frames_to_run)
+                $fatal(1, "No 06xx transfer in %0d frames (tile writes=%0d reads=%0d motion=%b sound=%b)",
+                       frames, tile_writes, tile_reads, motion_checksum_ok, sound_checksum_ok);
         end
     end
 endmodule

@@ -70,7 +70,12 @@ module galaga_cpu_board_tb;
         {dut.main_rom[17],dut.main_rom[18],dut.main_rom[19]} = 24'h320180;
         {dut.main_rom[20],dut.main_rom[21],dut.main_rom[22]} = 24'h322068;
         {dut.main_rom[23],dut.main_rom[24],dut.main_rom[25]} = 24'h3205a0;
-        dut.main_rom[26] = 8'h76;
+        // LD R,80h via A, then LD A,R. Two opcode fetches increment R.
+        {dut.main_rom[26],dut.main_rom[27]} = 16'h3e80;
+        {dut.main_rom[28],dut.main_rom[29]} = 16'hed4f;
+        {dut.main_rom[30],dut.main_rom[31]} = 16'hed5f;
+        {dut.main_rom[32],dut.main_rom[33],dut.main_rom[34]} = 24'h320280;
+        dut.main_rom[35] = 8'h76;
 
         // Motion: write and read shared work RAM, then copy the result into the next bank.
         {dut.motion_rom[0],dut.motion_rom[1],dut.motion_rom[2]} = 24'h31ff90;
@@ -93,9 +98,10 @@ module galaga_cpu_board_tb;
         #1;
         if (periph_reset_n !== 0) $fatal(1, "Peripheral reset was not asserted");
         reset_n = 1;
-        repeat (150) @(posedge cpu_clk);
+        repeat (200) @(posedge cpu_clk);
         check_video_byte(13'h0000, 8'hc3);
         check_video_byte(13'h0001, 8'h03);
+        check_video_byte(13'h0002, 8'h82);
         check_video_byte(13'h0800, 8'h55);
         check_video_byte(13'h0c00, 8'h55);
         check_video_byte(13'h1000, 8'hab);

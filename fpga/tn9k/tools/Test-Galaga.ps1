@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param (
     [ValidateSet('Unit', 'Boot', 'Full')] [string] $Suite = 'Unit',
-    [ValidateRange(1, 2000)] [int] $Frames = 12,
+    [ValidateRange(1, 2000)] [int] $Frames = $(if ($Suite -eq 'Boot') { 600 } else { 12 }),
     [string] $RomDirectory
 )
 
